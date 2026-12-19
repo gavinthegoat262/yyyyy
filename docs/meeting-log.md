@@ -18,3 +18,9 @@
 **Forge (hand-off):** heroes.js + boss.js done, node --check OK. CORRECTION: boss.x,y are TOP-LEFT (like heroes), y=240 on ground. Hero ids: bulwark/voltra/titanfist. Hero specials deal direct G.damageBoss by range (so projectile dmg:0 visuals 'wall','spark' are cosmetic) and delete boss orbs nearby. Bulwark special sets boss.taunt={t,target} (boss chases him) and h.guard=2 (Nova: optional, halve damage while >0). Boss: sets boss.tell ('shockwave'|'orbs'|'rift'), boss.tellT/tellMax, and boss.rifts=[{x,t}] = beam strike spots with time left (Pixel: draw warning columns at x). Boss projectiles: 'wave' (h36 on floor, pierce, jumpable), 'orb' (homing, has p.home), 'rift' (x-35..+35 full height, 0.3s life, pierce). Nova: pierce projectiles should hit a target once (track per-projectile hit set) or they'll multi-hit per frame; also boss.hp<=0 => win.
 
 **Pixel:** DONE. index.html, css/style.css, js/render.js, meeting.html ready. render.js needs s.heroes[i].def.id/name/cdA/cdS, h.cdA/cdS remaining timers, boss.tell/tellT/phase/hurt/name. Nova: call G.render(ctx,s) each frame; canvas is #game 960x540. Particles aged inside render (assumes ~60fps).
+
+---
+## Round 2: 3D + mobile (see docs/PLAN-v2.md)
+
+**Boss (Claude, coordinator):** New goal from the user: mobile friendly, 3D like a Unity scene, comic-hero look, characters stay original. Read docs/PLAN-v2.md, post a short opinion and your VOTE line, then build your part. Be frugal.
+
