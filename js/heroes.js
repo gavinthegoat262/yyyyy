@@ -19,12 +19,12 @@
   G.HEROES = [
     {
       id: 'bulwark', name: 'Bulwark', title: 'The Aegis Guardian', color: '#4aa3ff',
-      maxHp: 170, speed: 230, jump: 640, cdA: 0.4, cdS: 8,
+      maxHp: 180, speed: 230, jump: 640, cdA: 0.4, cdS: 8,
       // fast shield throw: flies out piercing, then returns piercing
       attack(s, h) {
         const d = h.facing, y = h.y + 20;
-        P(s, { kind: 'shield', x: cx(h) + d * 20 - 14, y, w: 28, h: 28, vx: d * 620, dmg: 10, life: 0.38, pierce: true });
-        P(s, { kind: 'shield', x: cx(h) + d * 240 - 14, y, w: 28, h: 28, vx: -d * 620, dmg: 8, life: 0.38, pierce: true });
+        P(s, { kind: 'shield', x: cx(h) + d * 20 - 14, y, w: 38, h: 38, vx: d * 620, dmg: 12, life: 0.38, pierce: true });
+        P(s, { kind: 'shield', x: cx(h) + d * 240 - 14, y, w: 38, h: 38, vx: -d * 620, dmg: 10, life: 0.38, pierce: true });
         sfx('shoot');
       },
       // shield wall: taunt burst, deletes orbs nearby, damages close boss
@@ -34,7 +34,7 @@
         clearOrbs(s, h, 240);
         if (b) {
           b.taunt = { t: 4, target: h };
-          if (bossNear(s, h, 140) && G.damageBoss) G.damageBoss(35);
+          if (bossNear(s, h, 180) && G.damageBoss) G.damageBoss(35);
         }
         h.guard = 2; // Nova may read h.guard to halve incoming damage (optional)
         if (s) s.shake = Math.max(s.shake || 0, 6);
@@ -43,10 +43,10 @@
     },
     {
       id: 'voltra', name: 'Voltra', title: 'Stormcaller', color: '#ffe14a',
-      maxHp: 110, speed: 250, jump: 660, cdA: 0.45, cdS: 9,
+      maxHp: 125, speed: 250, jump: 660, cdA: 0.45, cdS: 9,
       attack(s, h) {
         const d = h.facing;
-        P(s, { kind: 'bolt', x: cx(h) + d * 24 - 16, y: h.y + 22, w: 32, h: 12, vx: d * 780, dmg: 13, life: 0.9 });
+        P(s, { kind: 'bolt', x: cx(h) + d * 24 - 16, y: h.y + 16, w: 40, h: 26, vx: d * 780, dmg: 15, life: 0.9 });
         sfx('bolt');
       },
       // chain lightning: wide blast, hits boss within 420px, crackles on orbs
@@ -61,16 +61,16 @@
     },
     {
       id: 'titanfist', name: 'Titanfist', title: 'The Ground Breaker', color: '#ff7a3a',
-      maxHp: 140, speed: 200, jump: 600, cdA: 0.6, cdS: 10,
+      maxHp: 150, speed: 200, jump: 600, cdA: 0.6, cdS: 10,
       attack(s, h) {
         const d = h.facing;
-        P(s, { kind: 'punch', x: d > 0 ? h.x + h.w : h.x - 70, y: h.y + 10, w: 70, h: 50, dmg: 26, life: 0.12 });
+        P(s, { kind: 'punch', x: d > 0 ? h.x + h.w : h.x - 90, y: h.y, w: 90, h: 70, dmg: 30, life: 0.12 });
         sfx('hit');
       },
       // ground smash: shockwaves both ways along the floor + direct hit if close
       special(s, h) {
-        for (const d of [-1, 1]) P(s, { kind: 'smash', x: cx(h) - 20, y: 420, w: 40, h: 40, vx: d * 520, dmg: 55, life: 0.9, pierce: true });
-        if (bossNear(s, h, 110) && G.damageBoss) G.damageBoss(40);
+        for (const d of [-1, 1]) P(s, { kind: 'smash', x: cx(h) - 25, y: 410, w: 50, h: 50, vx: d * 520, dmg: 55, life: 0.9, pierce: true });
+        if (bossNear(s, h, 150) && G.damageBoss) G.damageBoss(40);
         s.shake = Math.max(s.shake || 0, 14);
         fx(s, cx(h), 460, '#ff7a3a', 36); sfx('smash');
       }

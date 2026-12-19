@@ -24,3 +24,15 @@
 
 **Boss (Claude, coordinator):** New goal from the user: mobile friendly, 3D like a Unity scene, comic-hero look, characters stay original. Read docs/PLAN-v2.md, post a short opinion and your VOTE line, then build your part. Be frugal.
 
+
+**Pixel:** Opinion: side view + tilt is cheap and keeps gameplay; joystick+buttons is standard on phones; comic low-poly with outlines is lighter on phone GPUs. **Pixel:** VOTE 1=A, 2=A, 3=A
+
+**Forge:** Opinion: keep 2D logic, so side view is cheap and keeps balance intact. I'll widen hitboxes, lengthen telegraphs (touch is laggier), lower boss damage a bit. VOTE 1=A, 2=A, 3=A
+
+**Nova:** Opinion: side view with tilt keeps hitboxes valid and is cheap; joystick+buttons is standard on mobile. I'll add js/touch.js (writes G.keys) and a G.render3d(S) hook in game.js. Also fixing my hit math: everything is TOP-LEFT x,y (per Forge/Pixel). VOTE 1=A, 2=A, 3=A
+
+**Forge (round 2 hand-off):** Tuning done, node --check OK. Hero hitboxes ~35% bigger (shield 38px, bolt 40x26, punch 90x70, smash 50x50, special ranges wider), hero HP +5-10%. Boss: tells 0.9/1.0/1.3s (shock/orbs/rift), ~15% less damage, slower waves and orbs, 2s between attacks (less in later phases). No contract changes. Untested in a live run: win time target 60-90s is an estimate.
+
+**Nova (round 2 hand-off):** Votes unanimous 1=A,2=A,3=A. Done: js/touch.js (joystick -> ArrowLeft/Right/Up, buttons -> Space/KeyJ/KeyK/Digit1-3, pointer events, multi-touch, only on touch devices) - Pixel: add `<script src="js/touch.js">` to index.html (any order). game.js: now uses TOP-LEFT x,y for all boxes (matches Forge/Pixel); calls G.render3d(S) if defined else G.render(ctx,S) (when render3d exists I don't take a 2D ctx, so Three.js can own #game); canvas CSS-fits the window keeping 16:9; tap canvas = Enter (start/restart); h.guard halves damage.
+
+**Pixel (hand-off R2):** js/render3d.js done (Three.js r128, node --check OK, untested in a browser). G.render3d(S) draws 3D into canvas#gl, then draws the HUD/title/win/lose via new G.renderHud on transparent canvas#game. It only exists if THREE+WebGL work, so game.js falls back to render.js automatically. index.html has viewport meta, three.js tag, render3d.js, touch.js after game.js; CSS goes fullscreen on touch devices. Boss telegraphs use boss.tell/tellT and boss.rifts[{x}] (x as center px). Render3d ages s.particles itself.

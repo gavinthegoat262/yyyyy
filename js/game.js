@@ -8,7 +8,7 @@ window.G = window.G || {};
   const sfx = n => call(G.sfx, n);
   const parts = (x, y, c, n) => call(G.spawnParticles, S, x, y, c, n);
 
-  G.makeHero = def => ({ def, x: 200, y: GROUND - 70, w: 40, h: 70, vx: 0, vy: 0, facing: 1, hp: def.maxHp, maxHp: def.maxHp,
+  G.makeHero = def => ({ def, x: 150, y: GROUND - 70, w: 40, h: 70, vx: 0, vy: 0, facing: 1, hp: def.maxHp, maxHp: def.maxHp,
     onGround: true, cdA: 0, cdS: 0, hurt: 0, inv: 0, ko: false });
   G.activeHero = () => S.heroes[S.active];
 
@@ -21,6 +21,7 @@ window.G = window.G || {};
 
   G.damageHero = (h, dmg) => {
     if (!h || h.ko || h.inv > 0 || S.scene !== 'play') return;
+    if (h.guard > 0) dmg = Math.ceil(dmg / 2);
     h.hp = Math.max(0, h.hp - dmg); h.hurt = 0.3; h.inv = 0.4; S.shake = Math.max(S.shake, 6);
     sfx('hit'); parts(h.x + h.w / 2, h.y + h.h / 2, '#ff5050', 8);
     if (h.hp <= 0) {
@@ -49,7 +50,7 @@ window.G = window.G || {};
   function updateHero(h, dt, isActive) {
     const k = S.keys, d = h.def;
     h.cdA = Math.max(0, h.cdA - dt); h.cdS = Math.max(0, h.cdS - dt);
-    h.hurt = Math.max(0, h.hurt - dt); h.inv = Math.max(0, h.inv - dt);
+    h.hurt = Math.max(0, h.hurt - dt); if (h.guard > 0) h.guard -= dt; h.inv = Math.max(0, h.inv - dt);
     if (h.ko) return;
     const L = k.KeyA || k.ArrowLeft, R = k.KeyD || k.ArrowRight;
     if (isActive) {
@@ -113,12 +114,22 @@ window.G = window.G || {};
   function frame(ts) {
     const dt = Math.min(0.033, (ts - last) / 1000 || 0.016); last = ts;
     update(dt);
-    const c = document.getElementById('game'), ctx = c && c.getContext('2d');
-    if (ctx) call(G.render, ctx, S);
+    const c = document.getElementById('game'), ctx = (c && !G.render3d) ? c.getContext('2d') : null;
+    if (typeof G.render3d === 'function') call(G.render3d, S); else if (ctx) call(G.render, ctx, S);
     requestAnimationFrame(frame);
   }
+  function fit() {
+    const c = document.getElementById('game'); if (!c) return;
+    const k = Math.min(innerWidth / W, innerHeight / H);
+    c.style.width = Math.floor(W * k) + 'px'; c.style.height = Math.floor(H * k) + 'px';
+  }
+  addEventListener('resize', fit); addEventListener('orientationchange', fit);
   window.addEventListener('load', () => {
-    const c = document.getElementById('game'); if (c) { c.width = W; c.height = H; }
+    const c = document.getElementById('game'); if (c) { if (!c.width || c.width === 300) { c.width = W; c.height = H; }
+      c.style.touchAction = 'none';
+      }
+    document.addEventListener('pointerdown', () => { if (S.scene !== 'play' && S.t > 0.3) start(); });
+    fit();
     requestAnimationFrame(frame);
   });
 })();

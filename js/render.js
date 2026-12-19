@@ -214,6 +214,16 @@ var G = window.G = window.G || {};
     c.globalAlpha = 0.5 + 0.5 * Math.sin(t * 5); c.fillStyle = '#ffd24a'; c.font = 'bold 24px sans-serif'; c.fillText('Press ENTER', 480, 440); c.globalAlpha = 1;
   }
 
+  // HUD-only overlay for 3D mode (transparent canvas)
+  G.renderHud = function (c, s) {
+    c.clearRect(0, 0, W, H);
+    var t = s.t || 0;
+    if (s.scene === 'title') { title(c, t, 90, '', '#c58bff', ['Korvax, the Void Tyrant, wears the Void Crown.', 'Swap between Bulwark, Voltra and Titanfist to take him down.', 'Touch: stick + buttons   Keys: A/D W J K 1/2/3']); return; }
+    hud(c, s);
+    if (s.scene === 'win') title(c, t, 60, 'VICTORY', '#ffd24a', ['The Void Crown shatters. The Vanguard stands.']);
+    else if (s.scene === 'lose') title(c, t, 60, 'DEFEATED', '#ff4a4a', ['Korvax rules the void...', 'Rise again, Vanguard.']);
+  };
+
   // ---------- main ----------
   G.render = function (c, s) {
     frame++;

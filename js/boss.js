@@ -22,27 +22,27 @@ G.makeBoss = function () {
     if (b.phase >= 3) pool.push('rift', 'rift');
     if (far < 160) pool.push('shockwave');
     const a = pool[Math.floor(Math.random() * pool.length)];
-    startTell(a, a === 'rift' ? 1.0 : a === 'orbs' ? 0.8 : 0.7);
+    startTell(a, a === 'rift' ? 1.3 : a === 'orbs' ? 1.0 : 0.9);
     if (a === 'rift') { // mark spots under heroes now so Pixel can draw warnings
       b.rifts = [];
       const xs = alive(s).map(h => h.x + h.w / 2);
       if (tg) xs.push(tg.x + tg.w / 2 + (Math.random() < 0.5 ? -90 : 90));
-      for (const x of xs.slice(0, 3)) b.rifts.push({ x, t: 1.0 });
+      for (const x of xs.slice(0, 3)) b.rifts.push({ x, t: 1.3 });
     }
   }
   function fire(s, tg) {
     const dir = b.facing, cy = b.y + 90;
     if (b.pending === 'shockwave') {
       const dirs = b.phase >= 2 ? [-1, 1] : [b.facing];
-      const sp = 330 + 40 * b.phase;
-      for (const d of dirs) push(s, { kind: 'wave', x: cxB() - 20, y: GROUND - 36, w: 40, h: 36, vx: d * sp, dmg: 18 + b.phase * 2, life: 3, pierce: true });
+      const sp = 290 + 40 * b.phase;
+      for (const d of dirs) push(s, { kind: 'wave', x: cxB() - 20, y: GROUND - 36, w: 40, h: 36, vx: d * sp, dmg: 15 + b.phase * 2, life: 3, pierce: true });
       s.shake = Math.max(s.shake || 0, 12);
       G.sfx && G.sfx('boom');
     } else if (b.pending === 'orbs') {
       const n = b.phase === 1 ? 2 : b.phase === 2 ? 3 : 4;
       for (let i = 0; i < n; i++) {
-        const a = (-0.5 + i / Math.max(1, n - 1)) * 0.9, sp = 150;
-        push(s, { kind: 'orb', x: cxB() + dir * 60 - 13, y: cy - 13 + i * 6, w: 26, h: 26, vx: dir * Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, dmg: 14, life: 6, home: 2.2 + 0.3 * b.phase });
+        const a = (-0.5 + i / Math.max(1, n - 1)) * 0.9, sp = 130;
+        push(s, { kind: 'orb', x: cxB() + dir * 60 - 13, y: cy - 13 + i * 6, w: 26, h: 26, vx: dir * Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, dmg: 11, life: 6, home: 2.2 + 0.3 * b.phase });
       }
       G.sfx && G.sfx('shoot');
     }
@@ -76,7 +76,7 @@ G.makeBoss = function () {
     for (let i = b.rifts.length - 1; i >= 0; i--) {
       const rf = b.rifts[i]; rf.t -= dt;
       if (rf.t <= 0) {
-        push(s, { kind: 'rift', x: rf.x - 35, y: 0, w: 70, h: GROUND, dmg: 22, life: 0.3, pierce: true });
+        push(s, { kind: 'rift', x: rf.x - 35, y: 0, w: 70, h: GROUND, dmg: 18, life: 0.3, pierce: true });
         s.shake = Math.max(s.shake || 0, 8); G.sfx && G.sfx('boom');
         b.rifts.splice(i, 1);
       }
@@ -89,7 +89,7 @@ G.makeBoss = function () {
       // melee swipe when hero hugs the boss
       b.melee -= dt;
       if (tg && b.melee <= 0 && Math.abs(dist) < 130 && tg.y + tg.h > b.y + 80) {
-        b.melee = 1.4; if (G.damageHero) G.damageHero(tg, 16); s.shake = Math.max(s.shake || 0, 5);
+        b.melee = 1.8; if (G.damageHero) G.damageHero(tg, 12); s.shake = Math.max(s.shake || 0, 5);
       }
       b.timer -= dt;
       if (b.timer <= 0) chooseAttack(s, tg);
@@ -98,7 +98,7 @@ G.makeBoss = function () {
       if (b.tellT <= 0) {
         fire(s, tg);
         b.tell = ''; b.tellT = 0; b.state = 'walk';
-        b.timer = (b.pending === 'rift' ? 1.8 : 1.6) - 0.25 * b.phase; b.pending = '';
+        b.timer = (b.pending === 'rift' ? 2.2 : 2.0) - 0.25 * b.phase; b.pending = '';
       }
     }
   };

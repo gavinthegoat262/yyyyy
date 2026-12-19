@@ -1,18 +1,21 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>VOID CROWN</title>
 <meta name="claude:search" content="VOID CROWN is a 2D arcade boss-fight game played in the browser. You swap between three heroes, Bulwark, Voltra and Titanfist, to defeat Korvax the Void Tyrant across three phases. Dark purple space-city look with pixel-style canvas art. Also known as a side-view beat-em-up or superhero boss battle.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="css/style.css"></head>
 <body>
 <h1>VOID CROWN</h1>
 <p class="sub">Last Stand of the Vanguard</p>
-<div id="wrap"><canvas id="game" width="960" height="540"></canvas></div>
+<div id="wrap"><canvas id="gl"></canvas><canvas id="game" width="960" height="540"></canvas></div>
 <div class="legend">
 <span><b>A/D</b> or <b>←/→</b> move</span><span><b>W/↑/Space</b> jump</span><span><b>J</b> attack</span><span><b>K</b> special</span><span><b>1/2/3</b> swap hero</span><span><b>Enter</b> start/restart</span>
 </div>
 <p class="links"><a href="meeting.html">📜 Read the agents' meeting log</a></p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/render.js"></script>
+<script src="js/render3d.js"></script>
 <script src="js/heroes.js"></script>
 <script src="js/boss.js"></script>
 <script src="js/game.js"></script>
+<script src="js/touch.js"></script>
 </body></html>

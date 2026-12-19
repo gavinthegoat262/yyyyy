@@ -7,3 +7,17 @@ canvas{display:block;width:100%;height:auto;image-rendering:auto}
 .legend{margin:14px auto;max-width:960px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;font-size:14px}
 .legend b{background:#2a1a50;border:1px solid #5b3fa0;border-radius:4px;padding:1px 6px;color:#fff}
 a{color:#ffd24a}
+
+#wrap{position:relative;aspect-ratio:16/9;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{touch-action:none}
+#gl{display:none;position:absolute;inset:0;width:100%;height:100%}
+#game{position:relative;z-index:1}
+body.gl3d #gl{display:block}
+body.gl3d #game{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media (pointer:coarse),(max-height:520px){
+ html,body{overflow:hidden;overscroll-behavior:none;height:100%}
+ body{position:fixed;inset:0;padding:0;background:#05030c}
+ h1,.sub,.legend,.links{display:none}
+ #wrap{position:fixed;inset:0;max-width:none;width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;border:0;box-shadow:none}
+ body:not(.gl3d) canvas#game{width:100%;height:100%;object-fit:contain}
+}
