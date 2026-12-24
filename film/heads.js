@@ -1,0 +1,2 @@
+// close views of both heads from several angles, for design checks
+const{mG,sG}=require('./stills.js');const S={};for(const[n,y,h]of[['f',0,0],['q',38,0],['low',30,-1.3],['side',80,0]]){S['m_'+n]={cam:{pos:[0,5.5+h,4],look:[0,5.45,0],fov:26},light:[.8,.6,.35],blur:2,dim:.15,magma:{...mG,pos:[0,0,0],yaw:-y,pose:{},hip:[0,0,0],hL:null,hR:null,jaw:n=='q'?.8:0}};S['s_'+n]={cam:{pos:[0,4.75+h,3.7],look:[0,4.72,0],fov:26},light:[.8,.6,.35],blur:2,dim:.15,metal:{...sG,pos:[0,0,0],yaw:-y,pose:{},hip:[0,0,0],hL:null,hR:null}}}module.exports=S;
