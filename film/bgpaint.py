@@ -53,7 +53,9 @@ def hills(n,seed,H,W,layers,haze,taper):
     for i in range(layers):
         f=i/max(1,layers-1);x=np.arange(W);top=(.90-.62*(1-f)*.95)*np.ones(W)
         for k,am in((1.3,.16),(2.7,.09),(5.1,.035)): top=top-am*(1-f*.55)*np.sin(x/W*6.283*k+rs.uniform(0,6.28))
-        ed=np.clip((W-x)/(W*taper),0,1) if taper else np.ones(W); ed=ed*ed*(3-2*ed); top=1-(1-np.clip(top,.05,.97))*ed
+        ed=np.clip((W-x)/(W*taper),0,1) if taper else np.ones(W)
+        if n!='hills_far': ed=np.minimum(ed,np.minimum(np.clip(x/(W*.22),0,1),np.clip((W-x)/(W*.22),0,1)))
+        ed=ed*ed*(3-2*ed); top=1-(1-np.clip(top,.05,.97))*ed
         T=(top*H)[None,:];dp=(Y-T)/H;sl=np.gradient(top)*W/6.283
         lt=.72-dp*1.25-sl[None,:]*.42+(noise(H,W,520,rs,oct=3)-.5)*.95+br*.10
         c=ramp(lt,[(0,'#3c6e35'),(.28,'#55893c'),(.52,'#74a946'),(.76,'#93c257'),(1,'#b4d670')])

@@ -17,6 +17,7 @@ export function perform(S){
     // breathing and weight drift keep holds alive
     const b=Math.sin(j/24*TAU*.62+ph),w=Math.sin(j/24*TAU*.31+ph*1.7),am=calm*(S.breath??1);
     if(n=='chest')x[0]-=2.4*b*am;if(n=='spine'){x[0]+=1.3*b*am;x[2]+=1.8*w*am}if(n=='pelvis')x[2]-=2.2*w*am;if(n=='hip'){x[0]+=.07*w*am;x[1]+=.045*b*am}if(n=='hL'||n=='hR'){x[1]+=.07*Math.sin(j/24*TAU*.62+ph-.7)*am;x[2]+=.06*Math.cos(j/24*TAU*.62+ph-(n=='hL'?.2:1.2))*am};
+    if(S.step&&!frozen&&s.pos[1]<.12){const u=cl(h===undefined?1:vic?(j<h?1:(j-h-hold-10)/8):(j<h?1-(j-1)/5:(j-h-hold-9)/6))*(S.bob??1),p=j/24*TAU,a1=Math.sin(p*1.05+ph),a2=Math.sin(p*2.1+ph);if(n=='hip'){x[0]+=.17*a1*u;x[1]-=.10*(1+a2)*u;x[2]+=.08*Math.cos(p*1.05+ph)*u}if(n=='pelvis'){x[1]+=5*a1*u;x[2]-=4*a1*u}if(n=='spine')x[2]+=3.5*a1*u;if(n=='chest'){x[1]-=8*a1*u;x[0]+=3*a2*u;x[2]+=2.5*a1*u}if(n=='hL'){x[1]+=.13*Math.sin(p*2.1+ph+.6)*u;x[2]+=.12*a1*u}if(n=='hR'){x[1]+=.13*Math.sin(p*2.1+ph+2.2)*u;x[2]-=.12*a1*u}}
     const fast=att&&h!==undefined&&j>=h-4&&j<=h,om=TAU*f0*(fast?1.9:1),dt=1/24/6*(frozen?(hold>6?.34:.2):1);
     if(j)for(let u=0;u<6;u++)for(let i=0;i<3;i++){q.v[i]+=(om*om*(x[i]-q.y[i])-2*z*om*q.v[i])*dt;q.y[i]+=q.v[i]*dt}
     if(j==h&&(att||vic)){const e=get(h,n),p=get(h-1,n),g=vic?{head:11,neck:8,chest:4,spine:2,pelvis:1}[n]||1:2;const t=vic?1:n[0]=='h'&&n.length==2?1:.75;q.y=mixA(q.y,e,t).slice(0,3);q.v=e.map((v,i)=>cl((v-p[i])*g,-260,260)).slice(0,3)}
@@ -32,10 +33,11 @@ export function perform(S){
    if(S.step){const yaw=(a)=>(a.yaw||0)*D,W=(a,n)=>{const f=a[n]||[n=='fL'?.62:-.62,0,0],c=Math.cos(yaw(a)),q=Math.sin(yaw(a));return[a.pos[0]+K[k]*(f[0]*c+f[2]*q),a.pos[2]+K[k]*(-f[0]*q+f[2]*c),(f[3]||0)+(a.yaw||0)]};
     for(const n of['fL','fR']){const f=s[n]||[0,0,0],air=s.pos[1]>.12||f[1]>.14,w=W(s,n);let F=foot[n];if(!F||air){foot[n]={P:w,s:null,air};if(air)continue;F=foot[n]}
      const drive=att&&h!==undefined&&j>=h-6&&j<=h+hold+6;if(drive&&!F.s)F.P=[F.P[0],F.P[1],F.P[2]+(w[2]-F.P[2])*.4];const fr=vic&&j>=h&&j<=h+hold;if(!F.s&&!fr){const g=W(at(j+5),n),e=Math.hypot(g[0]-F.P[0],g[1]-F.P[1]),ot=foot[n=='fL'?'fR':'fL'];if((e>.26||Math.abs(g[2]-F.P[2])>24)&&!(ot&&ot.s&&ot.s.t<ot.s.d*.6))F.s={a:F.P,t:0,d:e>1?5:7,e}}
-     let lift=0,pit=0;if(F.s){F.s.t++;const t=F.s.t/F.s.d,u=t*t*(3-2*t),g=W(at(j+F.s.d-F.s.t),n);F.P=mixA(F.s.a,g,u);lift=Math.sin(Math.PI*t)*cl(.14+F.s.e*.2,0,.5);pit=26*Math.sin(TAU*cl(t))*(t<.5?1:.6);const sd=n=='fL'?-1:1;r.hip=[r.hip[0]+sd*.13*Math.sin(Math.PI*t),r.hip[1]-.05*Math.sin(Math.PI*t),r.hip[2]];r.pose.pelvis[2]+=sd*4*Math.sin(Math.PI*t);if(t>=1)F.s=null}
+     let lift=0,pit=0;if(F.s){F.s.t++;const t=F.s.t/F.s.d,u=t*t*(3-2*t),g=W(at(j+F.s.d-F.s.t),n);F.P=mixA(F.s.a,g,u);lift=Math.sin(Math.PI*t)*cl(.10+F.s.e*.12,0,.24);pit=26*Math.sin(TAU*cl(t))*(t<.5?1:.6);const sd=n=='fL'?-1:1;r.hip=[r.hip[0]+sd*.13*Math.sin(Math.PI*t),r.hip[1]-.05*Math.sin(Math.PI*t),r.hip[2]];r.pose.pelvis[2]+=sd*4*Math.sin(Math.PI*t);if(t>=1)F.s=null}
      // knocked back too far for a step: the foot is dragged
      const e=[w[0]-F.P[0],w[1]-F.P[1]],m=Math.hypot(...e);if(m>.95&&!F.s){F.P=[F.P[0]+e[0]*(1-.95/m),F.P[1]+e[1]*(1-.95/m),F.P[2]]}
      const dx=(F.P[0]-s.pos[0])/K[k],dz=(F.P[1]-s.pos[2])/K[k],c=Math.cos(yaw(s)),q=Math.sin(yaw(s)),lx=dx*c-dz*q,lz=dx*q+dz*c,heel=cl((-(lz)-.75)*34,0,34);r[n]=[lx,(f[1]||0)+lift+heel*.006,lz,F.P[2]-(s.yaw||0),(f[4]||0)*(drive?1.5:.5)+pit+heel]}}
+   if(S.trem&&frozen&&j>h+1){const q=((j>>1)%2?1:-1)*S.trem;r.pos=[r.pos[0]+q,r.pos[1]+q*.4,r.pos[2]]}
    R.push(r)}
   out[k]=R.map((r,j)=>{if(j%2==0||!j)return r;const p=raw[j-1],q=raw[j],m=Math.hypot(...q.pos.map((x,i)=>x-p.pos[i]))+Math.hypot(...['hL','hR'].flatMap(n=>(q[n]||[0]).map((x,i)=>(x-(p[n]||[0])[i]))));const near=h!==undefined&&j>=h-6&&j<=h+hold+12;return m<.035&&!near?{...R[j-1],pos:r.pos,yaw:r.yaw}:r})}
  return out}
