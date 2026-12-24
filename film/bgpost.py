@@ -34,28 +34,28 @@ def run(k):
     # ---- sky: pale cyan, brushed, whitening into the horizon
     el=D[...,1];az=np.arctan2(D[...,0],-D[...,2]);br=fbm(az*5+el*3,el*26,3,4)
     sky=ramp(np.clip(el,0,1)**.60*1.25,[(0,'#cfe6ec'),(.14,'#aed6e6'),(.34,'#93c6e0'),(.62,'#80b9da'),(1,'#69a9d1')])
-    def dens(u,v):
+    def dens(u,v,O=4):
         wx=(fbm(u*1.3,v*1.3,5,3)-.5)*.35;wy=(fbm(u*1.3,v*1.3,9,3)-.5)*.3;n=0;a=.5;fu,fv=u+wx,v+wy
-        for o in range(6): n=n+a*np.abs(2*vn(fu,fv,12+o)-1)**.8*1.12;a*=.50;fu,fv=fu*2.07+3.1,fv*2.07+1.7
+        for o in range(O): n=n+a*np.abs(2*vn(fu,fv,12+o)-1)**.8*1.12;a*=.50;fu,fv=fu*2.07+3.1,fv*2.07+1.7
         cov=fbm(u*.62,v*.8,31,2);return n*.62+cov*1.25-1.02+.22*sm(.34,.05,np.clip(el,0,1))-.10*sm(.45,.9,el)
-    cu,cv_=az*3.1,el*4.4;d0=dens(cu,cv_);d1=dens(cu-.10,cv_+.17);d2=dens(cu-.03,cv_+.05);a=sm(.012,.036,d0)*sm(-.005,.02,el);lt=np.clip(.62+(d0-d1)*1.9+(d0-d2)*1.6-.55*np.clip(d0,0,.5),0,1)
-    lq=.30*sm(.30,.36,lt)+.34*sm(.50,.56,lt)+.36*sm(.66,.72,lt);lt=lt*.25+lq*.75;ccol=ramp(lt,[(0,'#6f93b8'),(.28,'#93b1cd'),(.5,'#c2d5e3'),(.68,'#eef3f3'),(1,'#fffdf4')]);ccol=ccol*(1-.35*sm(.14,.0,el)[...,None])+H('#c5dcea')*.35*sm(.14,.0,el)[...,None]
+    cu,cv_=az*3.1,el*4.4;d0=dens(cu,cv_);s0=dens(cu,cv_,2);d1=dens(cu-.12,cv_+.30,2);a=sm(.012,.036,d0)*sm(-.005,.02,el);lt=np.clip(.66+(s0-d1)*2.1,0,1)
+    lt=.40+.60*sm(.46,.50,lt);ccol=ramp(lt,[(0,'#6f93b8'),(.28,'#93b1cd'),(.5,'#c2d5e3'),(.68,'#eef3f3'),(1,'#fffdf4')]);ccol=ccol*(1-.35*sm(.14,.0,el)[...,None])+H('#c5dcea')*.35*sm(.14,.0,el)[...,None]
     sky=sky*(1-a[...,None])+ccol*a[...,None];wis=sm(.55,.82,fbm(az*2.2+el*3,el*15-az*1.6,7,5))*sm(.1,.35,el)*.08*(1-a);sky=sky*(1-wis[...,None])+H('#e6f0f6')*wis[...,None]
     img=sky.astype(np.float32)
     # ---- sea: long flat strokes, foam at the rocks
     below=(D[...,1]<-1e-4);t=np.where(below,(-13-p0[1])/np.minimum(D[...,1],-1e-4),0);sx=p0[0]+D[...,0]*t;sz=p0[2]+D[...,2]*t;dist=t
     if (below&~solid).any():
         c=ramp(np.log10(np.maximum(dist,8)/8)/2.1,[(0,'#256690'),(.22,'#2f789f'),(.48,'#4993b6'),(.75,'#7ab6cf'),(1,'#b4d8e4')]);fade=np.clip(q*w/(dist*S['tx'])*.9,0,1)
-        fh=np.array([f[0],f[2]]);fh=fh/np.linalg.norm(fh);wx,wz=sx,sz;ex,ey=sx-p0[0],sz-p0[2];sx=-ex*fh[1]+ey*fh[0]+500;sz=ex*fh[0]+ey*fh[1]+500;big=fbm(sx/46,sz/20,21,3);c=c*(1+.20*(sm(.35,.65,big)-.5))[...,None];sc=np.maximum(1,dist/42)
-        for lvl,(a,b,amt,col) in enumerate(((10.,2.2,.14,'#1c527a'),(3.1,.8,.0,'#215c86'),(9.,1.3,.12,'#8cc4d8'))):
+        fh=np.array([f[0],f[2]]);fh=fh/np.linalg.norm(fh);wx,wz=sx,sz;ex,ey=sx-p0[0],sz-p0[2];sx=-ex*fh[1]+ey*fh[0]+500;sz=ex*fh[0]+ey*fh[1]+500;big=fbm(sx/46,sz/20,21,3);c=c*(1+.12*(sm(.35,.65,big)-.5))[...,None];sc=np.maximum(1,dist/42)
+        for lvl,(a,b,amt,col) in enumerate(((14.,3.4,.12,'#1c527a'),(3.1,.8,.0,'#215c86'),(9.,1.3,.07,'#8cc4d8'))):
             o=2**np.floor(np.log2(sc));fr=np.log2(sc)-np.floor(np.log2(sc));N=lambda z:fbm(sx/(a*z)+.35*np.sin(sz/(5*z)),sz/(b*z),25+lvl,3);s=N(o)*(1-fr)+N(o*2)*fr;m=sm(.57,.60,s)*amt*(1-sm(120,520,dist));c=c*(1-m[...,None])+H(col)*m[...,None]
         gx_,gz_=sx,sz;sx,sz=wx,wz;dc=sx-edge(sz)-2.0;wob=dc+(fbm(sx/3.4,sz/3.4,31,2)-.5)*2.6;fo=np.maximum(sm(1.6,1.3,wob),np.maximum(sm(.34,.22,np.abs(wob-3.0+.5*np.sin(sz)))*.75,sm(.22,.12,np.abs(wob-5.2+.7*np.sin(sz*.7)))*.45))*(np.abs(sz)<120)*sm(.40,.50,fbm(sx/1.3,sz/1.3,35,3)+.12*(wob<1.2));c=c*(1-fo[...,None]*.9)+H('#edf6f3')*fo[...,None]*.9
         sx,sz=gx_,gz_;gl=sm(.665,.69,fbm(sx/(2.6*sc),sz/(.62*sc),41,3))*sm(.42,.62,fbm(sx/60,sz/34,43,2))*.75*(1-sm(140,420,dist));c=c*(1-gl[...,None])+H('#e6f3f1')*gl[...,None]
         m=(below&~solid)[...,None];img=np.where(m,c,img)
     # ---- land and rock: albedo in three flat light steps with cool shadows and warm lights
-    al=np.power(np.clip(alb/np.maximum(A,.35)[...,None],0,1),1/2.2);gb=np.isin(ID,(1,2));bd=fbm(X/13,Z/9,95,3);bc=ramp(sm(.46,.53,bd)*.5+sm(.62,.67,bd)*.5,[(0,'#689f42'),(.5,'#73aa3a'),(1,'#7fb545')]);al=np.where(gb[...,None],bc+(al-bc)*.30,al);rk=np.isin(ID,(4,6))[...,None];al=np.where(rk,al*.45+np.array([.66,.60,.53],np.float32)*.55,al);dr=fbm(X*1.7+Z*.6,Z*1.7+Y*2.3,51,3)-.5;L=cv2.GaussianBlur(lum,(0,0),1.2*q) if q>.3 else lum
-    step=lambda x,a,s=.045:sm(a-s,a+s,x);Lj=L+dr*.05;tone=.60+.40*step(Lj,.60)
-    rock=(ID==4)|(ID==6);toneG=.60+.22*step(Lj,.40,.10)+.20*step(Lj,.78,.12);toneG=np.where((ID==2)|(ID==3),np.maximum(toneG,.93),toneG);sh_=fbm(X/19+3,Z/13,91,4);cs=sm(.47,.53,sh_)*sm(6,16,np.hypot(X,Z));fine=fbm(X*2.6,Z*5.2,93,3)-.5;tn=(np.where(rock,tone,toneG*(1+fine*.05))*np.where(ID==8,1,1-.27*cs))[...,None];cool=np.array([.84,.96,1.12],np.float32);warm=np.array([1.05,1.02,.93],np.float32);mix=np.clip((tn-.55)/.45,0,1)
+    al=np.power(np.clip(alb/np.maximum(A,.35)[...,None],0,1),1/2.2);gb=np.isin(ID,(1,2));bd=fbm(X/13,Z/9,95,3);bc=ramp(sm(.46,.53,bd)*.5+sm(.62,.67,bd)*.5,[(0,'#689f42'),(.5,'#73aa3a'),(1,'#7fb545')]);al=np.where(gb[...,None],bc+(al-bc)*.14,al);rk=np.isin(ID,(4,6))[...,None];al=np.where(rk,al*.0+np.where((cv2.GaussianBlur(al[...,1]-al[...,0],(0,0),3*q)>.03)[...,None],np.array([.45,.62,.27],np.float32)*.45,np.array([.68,.62,.55],np.float32)*.45)+np.array([.68,.62,.55],np.float32)*.55,al);dr=fbm(X*1.7+Z*.6,Z*1.7+Y*2.3,51,3)-.5;L=cv2.GaussianBlur(lum,(0,0),1.2*q) if q>.3 else lum
+    step=lambda x,a,s=.045:sm(a-s,a+s,x);Lj=L+dr*.05;LR=cv2.GaussianBlur(np.where((ID==4)|(ID==6),lum,.8).astype(np.float32),(0,0),7*q);ft=vn((X*.55+Z)*.62+.25*fbm(X+Z,Y*.5,97,2),Y*.07,96);ft2=vn((X*.55+Z)*1.7,Y*.13+5,98);tone=.66+.17*sm(.49,.51,ft)+.17*step(LR,.62,.03)-.07*sm(.70,.72,ft2)
+    rock=(ID==4)|(ID==6);toneG=.60+.22*step(Lj,.40,.10)+.20*step(Lj,.78,.12);toneG=np.where((ID==2)|(ID==3),np.maximum(toneG,.93),toneG);sh_=fbm(X/19+3,Z/13,91,4);cs=sm(.47,.53,sh_)*sm(6,16,np.hypot(X,Z));fine=fbm(X*2.6,Z*5.2,93,3)-.5;tn=(np.where(rock,tone,toneG*(1+fine*.0))*np.where(ID==8,1,1-.27*cs))[...,None];cool=np.array([.84,.96,1.12],np.float32);warm=np.array([1.05,1.02,.93],np.float32);mix=np.clip((tn-.55)/.45,0,1)
     land=al*tn*(cool*(1-mix)+warm*mix);gr=np.isin(ID,(1,2,7))[...,None];land=np.where(gr,land+(land.mean(-1,keepdims=True)-land)*.13,land)*np.where(gr,.96,1);land=np.clip(land,0,1)
     cl=ID==5;ct=sm(.35,1.15,cv2.GaussianBlur(lum,(0,0),5*q))+(fbm(az*40,el*60,61,3)-.5)*.22;cc=ramp(ct,[(0,'#b9d3de'),(.35,'#cfe2e6'),(.6,'#e9f1ee'),(1,'#fdfcf5')]);land=np.where(cl[...,None],cc,land)
     dep=np.linalg.norm(pos-np.array([p0[0],-p0[2],p0[1]]),axis=-1);hz=np.where(cl,.22,1-np.exp(-np.maximum(dep-30,0)/420))*np.where(ID==8,.55,1);hc=H('#8fbbd8');land=land*(1-hz[...,None]*.92)+hc*hz[...,None]*.92
