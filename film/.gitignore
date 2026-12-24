@@ -3,3 +3,4 @@ frames/
 build/
 __pycache__/
 tex/
+out/

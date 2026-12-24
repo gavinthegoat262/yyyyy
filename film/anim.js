@@ -5,14 +5,14 @@ const JN=['pelvis','spine','chest','neck','head'];
 export const pose=(b,o)=>{const r={...b,...o,pose:{...b.pose,...(o.pose||{})}};for(const j of JN)r.pose[j]=r.pose[j]||[0,0,0];return r};
 // keys: [frame, state, ease-into-this-key]
 export function track(keys,f){if(f<=keys[0][0])return keys[0][1];for(let i=1;i<keys.length;i++)if(f<keys[i][0]){const a=keys[i-1],b=keys[i],t=(f-a[0])/(b[0]-a[0]);return mix(a[1],b[1],E[b[2]||'io'](t))}return keys[keys.length-1][1]}
-export const twos=(f,n=2)=>Math.floor(f/n)*n;
+export const SM={on:0};export const twos=(f,n=2)=>SM.on?f:Math.floor(f/n)*n;
 export function shake(cam,f,f0,amp,dur=10){const a=f-f0;if(a<0||a>dur)return cam;const k=amp*(1-a/dur)**1.5,s=a%2?-1:1,r=Math.sin(a*12.9)*.7;const d=[s*k*.6,(r+s*.3)*k,s*k*.2];return{...cam,pos:cam.pos.map((v,i)=>v+d[i]),look:cam.look.map((v,i)=>v+d[i]),roll:(cam.roll||0)+s*k*3}}
 // lead-left fighting stance for either fighter; mir() flips a pose left/right
 export const mir=p=>{const f=v=>v&&[-v[0],v[1],v[2],...(v.length>3?[-v[3],...v.slice(4)]:[])],o={...p,pose:{}};for(const k in p.pose)o.pose[k]=[p.pose[k][0],-p.pose[k][1],-(p.pose[k][2]||0)];for(const k of['h','e','f','k']){o[k+'L']=f(p[k+'R']);o[k+'R']=f(p[k+'L'])}if(p.hip)o.hip=[-p.hip[0],p.hip[1],p.hip[2]];o.bigL=p.bigR;o.bigR=p.bigL;return o};
 const G=pose({pose:{}},{hip:[0,-.62,-.1],pose:{pelvis:[12,-16,0],spine:[17,-7,0],chest:[17,-11,0],neck:[-18,14,0],head:[-20,16,0]},hL:[1.0,3.45,1.75],hR:[-1.45,3.0,1.05],eL:[1,-.6,-.1],eR:[-1,-.5,-.4],fL:[1.0,0,.95,22],fR:[-1.05,0,-.85,-42],kL:[.3,.1,1],kR:[-.7,.1,.8]});
 export const P={guard:G,
  breathe:pose(G,{hip:[0,-.5,.05],pose:{chest:[11,-10,0]},hL:[.85,3.9,1.25],hR:[-1.15,3.45,.8]}),
- windR:pose(G,{hip:[-.1,-.62,-.45],pose:{pelvis:[-2,-30,0],spine:[-4,-16,-4],chest:[-4,-28,-8],neck:[2,30,0],head:[0,32,4]},hL:[.75,4.35,1.5],eL:[1,-.4,0],hR:[-1.75,4.55,-.95],eR:[-.6,-.2,-1],fL:[.7,.12,1.0,10]}),
+ windR:pose(G,{hip:[-.1,-.62,-.45],pose:{pelvis:[-6,-34,0],spine:[-9,-22,-7],chest:[-11,-32,-10],neck:[2,30,0],head:[0,32,4]},hL:[.72,3.55,1.75],eL:[1,-.5,-.1],hR:[-1.75,4.55,-.95],eR:[-.6,-.2,-1],fL:[.7,.12,1.0,10]}),
  strikeR:pose(G,{hip:[.05,-.72,.75],pose:{pelvis:[14,26,0],spine:[16,16,4],chest:[12,30,6],neck:[-14,-22,0],head:[-14,-22,0]},hR:[.15,4.1,2.75],eR:[-1,.15,0],hL:[1.35,3.5,-.1],eL:[.6,-.4,-1],fL:[.75,0,1.45,8],fR:[-.75,0,-1.0,-25,14],bigR:1.22}),
  followR:pose(G,{hip:[.1,-.85,.85],pose:{pelvis:[18,38,0],spine:[20,24,8],chest:[14,36,10],neck:[-8,-20,0],head:[-8,-20,0]},hR:[1.15,2.7,2.0],eR:[-1,.3,.3],hL:[1.4,3.1,-.4],eL:[.6,-.3,-1],fL:[.75,0,1.45,8],fR:[-.75,0,-1.0,-25,20]}),
  duck:pose(G,{hip:[.35,-1.35,.25],pose:{pelvis:[20,-18,-6],spine:[24,-14,-10],chest:[16,-22,-10],neck:[-24,20,0],head:[-26,20,0]},hL:[.95,3.15,1.35],hR:[-1.15,2.15,.55],eR:[-1,-.2,-.7],fL:[.95,0,.95,18],fR:[-.95,0,-.8,-38,18]}),
@@ -30,3 +30,6 @@ export const P={guard:G,
  slip:pose(G,{hip:[.45,-1.5,-.15],pose:{pelvis:[10,20,-10],spine:[14,12,-16],chest:[10,16,-14],neck:[-14,-20,10],head:[-10,-22,8]},hR:[-1.0,2.0,1.1],eR:[-1,-.2,-.6],hL:[1.45,2.6,.5],eL:[1,-.2,-.5],fL:[1.2,0,.55,30],fR:[-1.15,0,-.35,-30]}),
  coil:pose(G,{hip:[-.15,-1.45,-.15],pose:{pelvis:[22,-34,-4],spine:[22,-22,-8],chest:[14,-26,-8],neck:[-22,36,0],head:[-26,38,0]},hR:[-1.15,1.25,-.35],eR:[-.8,.4,-.8],hL:[.9,3.0,1.5],eL:[1,-.2,-.2],fL:[1.0,0,.9,18],fR:[-1.05,0,-.85,-42,18]}),
  coolR:pose(G,{hip:[0,-.3,.15],pose:{pelvis:[4,-6,0],spine:[6,-6,0],chest:[4,-12,0],neck:[-4,10,0],head:[4,14,0]},hR:[-1.2,3.3,.9],hL:[1.0,4.05,1.3]})};
+
+// upright, athletic carriage: the bend comes from hips and knees, not a hunched back
+{const F={strikeR:.78,followR:.80,lensR:.62,skid:.72,coil:.66,duck:.6,rush:.55,rush2:.55,dive:.6};for(const n in P){const p=P[n].pose,k=F[n]||.42;for(const j of['pelvis','spine','chest'])if(p[j][0]>0)p[j]=[p[j][0]*k,p[j][1]*1.15,(p[j][2]||0)*1.2];for(const j of['neck','head'])if(p[j][0]<0)p[j]=[p[j][0]*(k*.7),p[j][1],p[j][2]||0]}}

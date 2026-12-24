@@ -47,36 +47,25 @@ def sky():
         for i in range(n): k+=1;cloud((i+rs.uniform(-.3,.3))*W/n+260*(k%4),base+rs.uniform(-50,20),sz[0]*rs.uniform(.6,1.4),sz[1]*rs.uniform(.6,1.35),k+20,op)
     a=noise(H,W,1100,rs,True);st=zoom(noise(H,W//8,40,rs,True,5),(1,8),order=1);m=np.clip((a-.45)*3,0,1)*np.clip((st-.46)*3.2,0,1)*.6*(1-y*.7);img=img*(1-m[...,None])+hx('#eef5f6')*m[...,None]
     save(img,'sky.png')
-def wall(n,seed,H,W,tall,lobew,haze,taper):
-    """one painted strip of trees: tall egg-shaped leaf masses, sunlit at upper left, sinking into dark green"""
-    rs=np.random.RandomState(seed);L=leaf(H,W,rs);n1=noise(H,W,40,rs)-.5;X,Y=np.meshgrid(np.arange(W,dtype=np.float32),np.arange(H,dtype=np.float32));img=np.zeros((H,W,3),np.float32);A=np.zeros((H,W),np.float32)
-    env=lambda x:(np.clip((W-x)/(W*taper),0,1)**.55 if taper else 1);lobes=[];x=-40
-    while x<W+40:
-        rd=rs.rand()<.4;th=tall*H*(rs.uniform(.42,.7) if rd else rs.uniform(.7,1))*env(x);tw=lobew*(rs.uniform(1.5,2.3) if rd else rs.uniform(.8,1.2))
-        if th>H*.1:
-            tone=rs.uniform(-1,1)
-            for j in range(rs.randint(8,13)):
-                v=rs.uniform(.12,1)**.8;hw=tw*(.35+.75*np.sin(np.pi*min(1,.22+v*.72)));sz=tw*rs.uniform(.42,.7)*(1.12-.35*v);h=sz*rs.uniform(1.15,1.75);lobes.append((x+rs.uniform(-.75,.75)*hw,H-th*v+h*.75,sz,h,v,tone))
-            lobes.append((x,H-th*.32,tw*1.05,th*.42,.1,tone))
-        x+=tw*rs.uniform(1.15,1.9)
-    lobes.sort(key=lambda l:l[1]+l[3]*.5+rs.uniform(-40,40))
-    for cx,cy,w,h,v,tone in lobes:
-        pw=rs.uniform(.45,1.12)*(.7+.4*v)
-        x0,x1,y0,y1=int(max(0,cx-w*1.4)),int(min(W,cx+w*1.4)),int(max(0,cy-h*1.35)),int(min(H,cy+h*1.5))
-        if x1<=x0 or y1<=y0: continue
-        sl=(slice(y0,y1),slice(x0,x1));u=(X[sl]-cx)/w;q=(Y[sl]-cy)/h;d=np.sqrt(u*u*np.where(q<0,1+.5*q*q,1)+q*q);l=L[sl]-.5;m=np.clip((1-d+l*.34+n1[sl]*.5)/.05,0,1);m*=np.clip((1.25-q)/.5,0,1)
-        lt=pw*np.exp(-(((u+.30)/.62)**2+((q+.42)/.55)**2))*1.12+l*.42*np.clip(1.1-abs(d-.55)*1.2,0,1)+n1[sl]*.35
-        gy=np.clip((H-Y[sl])/(tall*H),0,1);dk=ramp(gy,[(0,'#1d3a24'),(.35,'#2c4f2e'),(.75,'#44684a'),(1,'#577a5e')]);md=ramp(gy,[(0,'#2c5230'),(.35,'#47703a'),(.75,'#67895a'),(1,'#7b9a72')]);hi=(hx('#9fbb66') if tone>0 else hx('#93b878'))*(1)+0
-        hiy=hi[None,None]*np.clip(.74+gy*.4,0,1.05)[...,None];s1=np.clip((lt-.18)/.34,0,1)[...,None];s2=np.clip((lt-.62)/.30,0,1)[...,None];c=dk*(1-s1)+md*s1;c=c*(1-s2)+hiy*s2
-        img[sl]=img[sl]*(1-m[...,None])+c*m[...,None];A[sl]=np.maximum(A[sl],m)
-    base=np.clip((Y-(H*.80))/(H*.20),0,1)[...,None]**1.5*.6;img=img*(1-base)+hx('#1f3f26')*base;img=img*(1-haze)+hx('#a9cbd3')*haze
-    fringe=np.clip((H-3-Y+L*14-7)/3,0,1);A=A*fringe;bad=A[...,None]<.02;img=np.where(bad,hx('#5d8064')*(1-haze)+hx('#a9cbd3')*haze,img)
-    save(np.concatenate([img,A[...,None]*255],-1),n+'.png')
+def hills(n,seed,H,W,layers,haze,taper):
+    """open grassy hills: smooth overlapping swells, broad sun and cloud-shadow bands, drifts of wildflowers"""
+    rs=np.random.RandomState(seed);X,Y=np.meshgrid(np.arange(W,dtype=np.float32),np.arange(H,dtype=np.float32));img=np.zeros((H,W,3),np.float32);A=np.zeros((H,W),np.float32);br=leaf(H,W,rs,(10,34))-.5
+    for i in range(layers):
+        f=i/max(1,layers-1);x=np.arange(W);top=(.90-.62*(1-f)*.95)*np.ones(W)
+        for k,am in((1.3,.16),(2.7,.09),(5.1,.035)): top=top-am*(1-f*.55)*np.sin(x/W*6.283*k+rs.uniform(0,6.28))
+        ed=np.clip((W-x)/(W*taper),0,1) if taper else np.ones(W); ed=ed*ed*(3-2*ed); top=1-(1-np.clip(top,.05,.97))*ed
+        T=(top*H)[None,:];dp=(Y-T)/H;sl=np.gradient(top)*W/6.283
+        lt=.72-dp*1.25-sl[None,:]*.42+(noise(H,W,520,rs,oct=3)-.5)*.95+br*.10
+        c=ramp(lt,[(0,'#3c6e35'),(.28,'#55893c'),(.52,'#74a946'),(.76,'#93c257'),(1,'#b4d670')])
+        fl=noise(H,W,200,rs);sp=(leaf(H,W,rs,(3,6))>.80)&(fl>.60)&(dp>.02);c=np.where(sp[...,None],hx(['#f2efdc','#f0dc7a','#dba6c4'][i%3]),c)
+        rim=np.exp(-np.clip(dp,0,1)*H/5)[...,None]*.35;c=c*(1-rim)+hx('#cfe58c')*rim
+        hz=haze*(1-f*.75);c=c*(1-hz)+hx('#a9d2dc')*hz;m=np.clip((Y-T)/1.6,0,1)*(ed>.004)[None,:];img=img*(1-m[...,None])+c*m[...,None];A=np.maximum(A,m)
+    img=np.where(A[...,None]<.02,hx('#8fb878'),img);save(np.concatenate([img,A[...,None]*255],-1),n+'.png')
 def ground():
     N=4096;U=N/64;rs=np.random.RandomState(3);X,Z=np.meshgrid(np.arange(N,dtype=np.float32)/U-32,np.arange(N,dtype=np.float32)/U-42)
     a=noise(N,N,700,rs,oct=3);b=noise(N,N,90,rs)
     v=np.interp(Z,[-32,-18,0,14],[.78,.70,.50,.30])+(a-.5)*1.5+(b-.5)*.2
-    img=ramp(v,[(.1,'#477f2b'),(.32,'#5a9634'),(.55,'#6eaa3e'),(.78,'#82ba4a'),(1,'#98c95a')])
+    img=ramp(v,[(.1,'#437a2f'),(.32,'#569138'),(.55,'#6fa944'),(.78,'#88bd52'),(1,'#a0cd64')])
     # loose brush strokes, denser in the darker areas
     d=Image.new('L',(N,N),0);D=ImageDraw.Draw(d);dens=noise(N,N,260,rs)
     for i in range(9000):
@@ -84,12 +73,13 @@ def ground():
         if dens[y,x]<.5: continue
         l=rs.uniform(14,70);w=rs.uniform(1.5,5);D.polygon([(x-l,y),(x-l*.2,y-w),(x+l,y+rs.uniform(-3,3)),(x,y+w)],fill=int(rs.uniform(50,150)))
     d=gf(np.asarray(d).astype(np.float32)/255,1.6)[...,None];img=img*(1-d*.45)+hx('#3f7429')*d*.45
-    sh=np.clip((-29.4+(noise(N,N,120,rs)-.5)*5-Z)/1.2,0,1)[...,None]*.7;img=img*(1-sh)+hx('#35592a')*sh
+    pass
     fl=Image.fromarray(img.clip(0,255).astype(np.uint8));D=ImageDraw.Draw(fl);dn=noise(N,N,420,rs)
-    for i in range(30000):
-        x,y=rs.randint(0,N,2)
-        if dn[y,x]<.64: continue
-        w=rs.uniform(1.4,2.8);D.ellipse([x-w,y-w*.8,x+w,y+w*.8],fill=['#eef0dc','#eef0dc','#e9dc8e'][i%3])
+    dr=[noise(N,N,360,rs) for _ in range(4)]
+    for i in range(70000):
+        x,y=rs.randint(0,N,2);k=i%4
+        if dr[k][y,x]<.62: continue
+        w=rs.uniform(1.8,3.8);D.ellipse([x-w,y-w*.8,x+w,y+w*.8],fill=['#f4f2e4','#f2d95e','#e59ab8','#b9a2dc'][k])
     img=np.asarray(fl).astype(np.float32);save(img,'ground.png')
     # fissures bursting from the impact point: thick to thin, forking, in broken plates
     S2=2;M=Image.new('L',(N*S2//2,N*S2//2),0);K=N*S2//2/64;D=ImageDraw.Draw(M);P2=lambda x,z:((x+32)*K,(z+42)*K)
@@ -119,7 +109,7 @@ def rocks():
     im=ramp(v,[(.12,'#77797c'),(.35,'#938f86'),(.55,'#b5ab97'),(.8,'#d8ccb0')]);g=noise(H,W,60,rs);gr=ramp(np.floor(g*9)/9,[(.3,'#5a8656'),(.5,'#74a05c'),(.7,'#98bd70')]);d=.13+(noise(H,W,70,rs)-.5)*.3;m=np.clip((top+d-Y)/.008,0,1)[...,None];im=im*(1-m)+gr*m
     im=im*.55+hx('#b4d4df')*.45;hz=np.clip((Y-.78)/.22,0,1)[...,None]*.4;im=im*(1-hz)+hx('#c5dde2')*hz;im=np.stack([gf(im[...,k],.9) for k in range(3)],-1);al=np.clip((Y-top)/.006,0,1)*255;save(np.concatenate([im,al[...,None]],-1),'headland.png')
 def run(j): return globals()[j[0]](*j[1:])
-JOBS=[('sky',),('ground',),('rocks',),('wall','wall_near',5,1024,4096,.80,105,.04,.5),('wall','wall_mid',9,1024,4096,.86,125,.26,.35),('wall','wall_far',14,768,4096,.8,95,.5,.2),('wall','wall_side',23,1024,4096,.86,120,.10,0)]
+JOBS=[('sky',),('ground',),('rocks',),('hills','hills_far',4,640,4096,3,.55,.45),('hills','hills_near',11,512,4096,3,.18,.6),('hills','hills_side',21,512,4096,3,.22,0)]
 if __name__=='__main__':
     import sys;J=[j for j in JOBS if len(sys.argv)<2 or j[0] in sys.argv[1:]]
     with Pool(4) as p: p.map(run,J,chunksize=1)
