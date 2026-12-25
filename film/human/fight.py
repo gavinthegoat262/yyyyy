@@ -162,7 +162,7 @@ def fxu(p,f,pr,m):
     for i in range(11):
         b=LAND+i*1.7;t=f-b
         if t<0: continue
-        R=random.Random(i);x,y=pr(np.array([R.uniform(-2.5,2.5),0,R.uniform(-.6,1.8)]));impact.dust(p,x-t*58*(1-.55*lin(f,18,27)),y+12,R.uniform(150,215)*(1.35 if i in(0,6) else 1.),int(t),i)
+        R=random.Random(i);x,y=pr(np.array([R.uniform(-2.5,2.5),0,R.uniform(-.6,1.8)]));impact.dust(p,x-t*58*(1-.55*lin(f,18,27)),y+12,R.uniform(150,215)*(1.35 if i in(0,6) else 1.),int(t),i,.8)
 def fxl(p,f,pr,m):
     x0=pr(np.array([0,0,1.]))
     for h_,q_ in((LAND,150),(LAND+10,105)):

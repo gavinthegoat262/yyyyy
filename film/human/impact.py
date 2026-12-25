@@ -6,7 +6,7 @@ ang   : screen degrees, x right / y down: 0 = rightward, 90 = downward, -90 = up
 dash  : takes and returns a float image (H, W, 3) in 0..255, BGR like the rest of the film.
 
     hit(pen, x, y, size, age, seed, ang)     ages 0..6   contact flash; size ~ 0.8 x the victim's head height
-    dust(pen, x, y, size, age, seed)         ages 0..13  y is the ground line, size ~ half the cloud's width
+    dust(pen, x, y, size, age, seed, lean=0) ages 0..13  y is the ground line, size ~ half the cloud's width; lean +1 = travelling right
     shock(pen, x, y, size, age, seed)        ages 0..5   finisher only; size = final ring radius
     debris(pen, x, y, size, age, seed, ang)  ages 0..15  clods and grass thrown along ang
     img = dash(img, amount, ang, seed)       amount 0..1; vary seed every frame; draw BEFORE characters
@@ -121,83 +121,93 @@ def hit(pen, x, y, size, age, seed, ang):
                     (cx + math.cos(t + 3.9) * q, cy + math.sin(t + 3.9) * q)], CREAM, rim=INK, rw=lw * .4)
 
 # ------------------------------------------------------------------ dust
-def _burst(r, cx, cy, rx, ry, n, sharp):
-    """ground-hugging clump: flat foot, torn crown of spikes"""
-    pts = [(cx - rx * .86, cy)]
-    for i in range(n * 2 + 1):
-        u = i / (n * 2); t = math.pi * (1 - u)
-        tip = i % 2 == 1
-        k = r.uniform(1.0, 1.0 + .55 * sharp) if tip else r.uniform(.78 - .2 * sharp, .92 - .14 * sharp)
-        lean = (u - .5) * rx * .35 * sharp if tip else 0
-        side = 1 + .28 * sharp * abs(u - .5) * 2          # low side spikes run farther
-        pts.append((cx + math.cos(t) * rx * k * side + lean, cy - math.sin(t) ** .8 * ry * k))
-    pts += [(cx + rx * .86, cy), (cx + rx * .3, cy + ry * .1), (cx - rx * .4, cy + ry * .08)]
-    return pts
-
-def _lump(r, cx, cy, rad, sharp, outward):
-    pts = []
-    n = 16
+def _billow(r, cx, cy, rx, ry, turn=0.0):
+    """a rounded lump with scalloped crown and a couple of torn bites; returns points"""
+    n = 56; bumps = r.uniform(3.0, 5.5); ph = r.uniform(0, 6)
+    bites = [(r.uniform(0, math.tau), r.uniform(.16, .34)) for _ in range(2)]
+    ct, st = math.cos(turn), math.sin(turn); pts = []
     for i in range(n):
         t = i / n * math.tau
-        k = r.uniform(.82, 1.12)
-        if i % 2 == 0 and math.cos(t - outward) > .2:
-            k *= 1 + sharp * r.uniform(.3, .9)
-        pts.append((cx + math.cos(t) * rad * k, cy + math.sin(t) * rad * k * .72))
+        k = .86 + .22 * abs(math.sin(t * bumps / 2 + ph)) + .07 * math.sin(2 * t + ph * 2)
+        for at, depth in bites:
+            d = (t - at + math.pi) % math.tau - math.pi
+            k -= depth * max(0.0, 1 - abs(d) / .22)
+        u, v = math.cos(t) * rx * k, math.sin(t) * ry * k
+        pts.append((cx + u * ct - v * st, cy + u * st + v * ct))
     return pts
 
-def dust(pen, x, y, size, age, seed):
+def _wisp(x, y, a, ln, w, curl, n=12):
+    """separate curl of dust: fat rounded head, thin hooked tail"""
+    out, back = [], []
+    px, py, t = x, y, a
+    for i in range(n + 1):
+        u = i / n
+        h = w * math.sin(math.pi * min(1.0, u * .82 + .18)) ** .8 * (1 - u * .55)
+        nx, ny = -math.sin(t), math.cos(t)
+        out.append((px + nx * h, py + ny * h)); back.append((px - nx * h, py - ny * h))
+        px += math.cos(t) * ln / n; py += math.sin(t) * ln / n; t += curl / n * (.3 + 1.4 * u)
+    return out + back[::-1]
+
+def dust(pen, x, y, size, age, seed, lean=0.0):
+    """lean -1..1: which way the thing raising it travels (+ = rightwards). 0 picks a side from the seed."""
     if not 0 <= age < LIFE['dust']:
         return
     s = float(size); base = _rng(seed); r = _rng(seed, age)
     dk, mid, lit = DUST
-    grow = (.42, .74, .94, 1.04, 1.1, 1.14)[min(age, 5)]
-    if age <= 8:                                    # scuffed earth darkening the foot
-        for i in range(6):
-            u = base.uniform(-1.25, 1.25)
-            _poly(pen, _lens(x + u * s * grow, y + s * base.uniform(-.02, .09), base.uniform(-.06, .06), s * base.uniform(.4, .8) * grow, s * .045 * (1 - age / 10), 0), (74, 66, 52), .55)
-    if age <= 3:                                    # first frames: one sharp splash
-        sharp = 1.0 - age * .18
-        h = s * (.56, .66, .66, .62)[age]
-        _poly(pen, _burst(r, x, y, s * grow, h * grow, 9, sharp), dk)
-        _poly(pen, _burst(r, x - s * .03, y - s * .015, s * grow * .84, h * grow * .82, 8, sharp * .9), mid)
-        _poly(pen, _burst(r, x - s * .1, y - s * .03, s * grow * .55, h * grow * .56, 6, sharp * .7), lit)
-        return
-    # billows that roll outward, part, and shrink away
-    t = (age - 3) / 10.0
+    side = (1.0 if lean > 0 else -1.0) if lean else base.choice((-1.0, 1.0))
+    bias = .35 + .65 * min(1.0, abs(lean)) if lean else .6
+    t = age / 13.0
+    grow = (.46, .76, .93, 1.02)[min(age, 3)] * (1 + .12 * t)
+    # position along the lean axis (+ = downstream), height, radius: deliberately unequal
+    layout = ((-.55, .10, .24), (-.18, .24, .33), (.20, .40, .47), (.66, .30, .40), (1.05, .16, .29), (.42, .10, .34), (-.02, .06, .28), (1.38, .07, .17))
     lumps = []
-    for i in range(11):
-        u = (i + base.uniform(.1, .9)) / 11 * 2 - 1
-        rise = base.uniform(.08, .42) * (1 - abs(u) * .65)
-        rad = s * base.uniform(.2, .34) * (1 - abs(u) * .35)
-        fade = max(0.0, 1 - max(0.0, t - base.uniform(.0, .4)) * 1.5)
-        cx = x + u * s * (grow * .78 + .55 * t) + r.uniform(-.015, .015) * s
-        cy = y - s * (rise * (.8 + .9 * t)) - rad * .22
-        lumps.append((cy, cx, rad * fade * (1.0 + .25 * math.sin(min(1, t * 2) * math.pi)), u))
-    lumps.sort()
-    if t >= .5:
-        f = max(0.0, 1 - (t - .5) / .55)
-        for i, (cy, cx, rad, u) in enumerate(lumps):
-            if rad <= s * .025 or i % 4 == 3:
+    for n, (u, h, rad) in enumerate(layout):
+        u += base.uniform(-.14, .14); h *= base.uniform(.7, 1.35); rad *= base.uniform(.8, 1.2)
+        if u < 0: u *= 1 - .45 * bias; rad *= 1 - .25 * bias
+        else: u *= 1 + .25 * bias; h *= 1 + .35 * bias
+        die = base.uniform(.55, 1.05)
+        fade = 1.0 if t < die - .4 else max(0.0, (die - t) / .4)
+        cx = x + side * s * (u * grow + t * (.25 + .5 * max(0, u)) * bias)
+        cy = y - s * (h * grow * (1 + .7 * t) + .06 * t) - rad * s * .12
+        rr = rad * s * grow * fade ** .7
+        squash = base.uniform(.6, .86) * (1 - .35 * t)
+        turn = side * base.uniform(.1, .5) * (1 - t)
+        lumps.append((cx, cy, rr, squash, turn, base.randrange(1 << 30), n))
+    if age <= 7:                                          # low skirt tying the billows to the ground, longer downstream
+        w = s * grow * (1.0 - age / 11)
+        lumps.insert(0, (x + side * w * (.3 * bias + .15 * t), y - s * .07, w * (.95 + .25 * bias), .24 * (1 - age / 10), 0.0, base.randrange(1 << 30), 0))
+    pen.c.save()
+    pen.c.clipRect(skia.Rect.MakeLTRB(float(x - 6 * s), float(y - 6 * s), float(x + 6 * s), float(y + s * .06)), True)
+    live = [l for l in lumps if l[2] > s * .03]
+    for tone, sc, dx, dy in ((dk, 1.0, 0.0, 0.0), (mid, .84, -.07, -.13), (lit, .5, -.2, -.3)):
+        for cx, cy, rr, squash, turn, sd, n in live:
+            if tone is lit and (n in (0, 5, 6) or t > .55):
                 continue
-            ln = rad * (4.2 + 2 * t); w = rad * .7 * f
-            _poly(pen, _lens(cx, cy, u * .1, ln, w, -rad * .1), mid, .9 * f + .1)
-            _poly(pen, _lens(cx - rad * .2, cy - w * .2, u * .1, ln * .6, w * .45, -rad * .08), lit, .9 * f + .1)
-    sharp = max(.12, .6 - t * .7)
-    live = [(cx, cy, rad, -math.pi / 2 + u * 1.3) for cy, cx, rad, u in lumps if rad > s * .025 and t < .5]
-    seeds = [r.randrange(1 << 30) for _ in live]
-    for tone, sc, dx, dy in ((dk, 1.0, 0, 0), (mid, .82, -.1, -.12), (lit, .5, -.24, -.3)):
-        for (cx, cy, rad, out), sd in zip(live, seeds):
-            if tone is lit and (sd % 3 == 0 or t > .55):
-                continue
-            _poly(pen, _lump(random.Random(sd), cx + rad * dx, cy + rad * dy, rad * sc, sharp * (1 if tone is dk else .5), out), tone)
-    for i in range(8):                              # torn scraps flying clear
-        u = base.choice((-1, 1)) * base.uniform(.5, 1.0)
-        d = s * (.8 + 1.0 * t) * abs(u); up = s * base.uniform(.15, .75) * math.sin(min(1, t * 1.1 + .15) * math.pi * .8)
-        q = s * base.uniform(.035, .085) * max(0, 1 - t)
-        if q > 1:
-            cx, cy = x + math.copysign(d, u), y - up
-            tt = math.atan2(-up, u * s)
-            _poly(pen, _sliver(cx, cy, tt, -q * 1.4, q * 1.8, q * .6, .35), mid if i % 2 else dk)
+            q = random.Random(sd + (age // 2) * 31)       # outline boils every other frame
+            late = max(0.0, t - .45)                  # old billows stretch and flatten into haze
+            _poly(pen, _billow(q, cx + rr * dx, cy + rr * dy * squash, rr * sc * (1 + 1.5 * late), rr * sc * squash * (1 - 1.1 * late), turn * (1 - late)), tone,
+                  1.0 - .9 * late)
+    if age <= 4:                                          # earth tongues raking out low, mostly downstream
+        for i in range(6):
+            fwd = i < 4
+            a = (-base.uniform(.08, .75)) if fwd else (math.pi + base.uniform(.08, .5))
+            if side < 0: a = math.pi - a
+            d = s * grow * base.uniform(.55, 1.0) * (1.15 if fwd else .6)
+            ln = s * base.uniform(.3, .7) * (1.0 if fwd else .6) * (1 - age * .12)
+            _poly(pen, _wisp(x + math.cos(a) * d, y - s * .04 + math.sin(a) * d * .5, a, ln, s * .055 * (1 - age * .14),
+                             side * base.uniform(-.2, .7)), dk if i % 2 else mid)
+    pen.c.restore()
+    for i in range(5):                                    # loose wisps that part from the cloud and thin out
+        born = base.randint(1, 4); life = base.randint(6, 9)
+        u = (1 if i < 4 else -1) * base.uniform(.5, 1.25); h = base.uniform(.25, .9)
+        a = base.uniform(-.7, .05); ln = base.uniform(.28, .55); w = base.uniform(.05, .095); curl = base.uniform(-1.6, 1.6)
+        k = (age - born) / life
+        if not 0 <= k < 1:
+            continue
+        aa = a if side * u > 0 else math.pi - a
+        px = x + side * s * u * (.8 + .55 * k)
+        py = y - s * h * (.45 + .45 * k)
+        _poly(pen, _wisp(px, py, aa, s * ln * (1 - .4 * k), s * w * (1 - k), curl), mid if i % 2 else lit if i == 0 else dk)
 
 # ------------------------------------------------------------------ finisher
 def shock(pen, x, y, size, age, seed):
