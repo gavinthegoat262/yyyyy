@@ -265,6 +265,8 @@ def headland(L, rng, kind, x0, w, h, water, lit='#bea47e', dark='#56485c', turf=
         shades = skia.Op(shades, cut(q, .02, 44), skia.PathOp.kUnion_PathOp)
     shades = skia.Op(shades, sil, skia.PathOp.kIntersect_PathOp)
     L.fill(shades, f(dark))
+    core = skia.Path(shades); core.offset(w * (-.035 if flip else .035), h * .05)
+    L.fill(skia.Op(core, shades, skia.PathOp.kIntersect_PathOp), f(mix(dark, INK, .28)))    # a second, deeper plane gives the rock a turn
     for line in d['strata']:                                 # ledge: a lip, and the shadow hanging under it
         q = P(line); n = len(q) - 1
         under = q + [(x, y + h * (.045 * math.sin(math.pi * (i + .35) / (n + .7)))) for i, (x, y) in list(enumerate(q))[::-1]]
@@ -276,7 +278,10 @@ def headland(L, rng, kind, x0, w, h, water, lit='#bea47e', dark='#56485c', turf=
     for q in d['turf']:
         edge = P(blunt(q))
         cap = skia.Op(path(edge), sil, skia.PathOp.kIntersect_PathOp)
-        L.fill(cap, f(turf)); L.fill(shades, f(turf_d), clip=cap)
+        drop = skia.Path(cap); drop.offset(0, h * .035)
+        L.fill(skia.Op(drop, sil, skia.PathOp.kIntersect_PathOp), f(mix(dark, INK, .2)))                 # the turf overhangs and throws its own shadow
+        L.fill(cap, f(turf)); up = skia.Path(cap); up.offset(0, -h * .04)
+        L.fill(skia.Op(cap, up, skia.PathOp.kDifference_PathOp), f(mix(turf, turf_d, .7)))
         for a, b in zip(edge, edge[1:]):
             L.line([a, b], lw * .6, f(INK), False, clip=sil)
     for q in d.get('cave', []):
@@ -420,7 +425,7 @@ def near_layer(name, hz, H):
                 mound = smooth(crest + [(gx + w * .5, y + h * .4), (gx - w * .5, y + h * .36)])
                 L.fill(mound, '#5fa038', clip=turf)
                 both = skia.Op(mound, turf, skia.PathOp.kIntersect_PathOp)
-                L.fill(path([(gx + w * .02, y - h * 1.5), (gx + w * 1.3, y - h), (gx + w * 1.3, y + h), (gx + w * .05, y + h), (gx + w * .42, y + h * .05), (gx + w * .06, y - h * .55)]), '#306c28', clip=both, a=.55)
+                L.fill(path([(gx + w * .02, y - h * 1.5), (gx + w * 1.3, y - h), (gx + w * 1.3, y + h), (gx + w * .05, y + h), (gx + w * .42, y + h * .05), (gx + w * .06, y - h * .55)]), '#4a8a35', clip=both)
                 L.line(crest[1:-1], 2.4 + k * 1.1, INK, clip=turf)
     # drawn grass: small strokes in drifts, shrinking with distance
     if name != 'track':
@@ -448,7 +453,14 @@ def near_layer(name, hz, H):
     a, b = PN(5, 7), PN(6, 19)
     shade = [(x, top + D2 * (.5 + .11 * float(a(x)) + .05 * float(b(x)))) for x in xs]
     sh = path(shade + [(W, H), (0, H)])
-    L.fill(sh, '#24552c', .62, clip=turf)
+    L.fill(sh, '#3d7a34', clip=turf)
+    for i in range(900):                                     # the edge of the shade breaks up into grass
+        x = rng.uniform(0, W); y = float(np.interp(x, [q[0] for q in shade], [q[1] for q in shade])); s_ = rng.uniform(10, 24)
+        L.fill(path([(x - s_ * .3, y + 6), (x + s_ * .1, y - s_), (x + s_ * .3, y + 6)]), '#3d7a34', clip=turf)
+    for i in range(1500):
+        u = rng.random(); x = rng.uniform(0, W); y = float(np.interp(x, [q[0] for q in shade], [q[1] for q in shade])) + 20 + (H - top) * .5 * u; s_ = 14 + 34 * u
+        if float(a(x + 700 * u)) < 0: continue
+        for j in (-1, 0, 1): L.fill(path([(x + j * s_ * .5 - s_ * .1, y), (x + j * s_ * .85 + s_ * .12, y - s_ * (1 if j == 0 else .7)), (x + j * s_ * .5 + s_ * .1, y)]), ('#2f6a2c', '#569a40')[i % 2], clip=turf)
     if name != 'close':
         k = (D / 907) ** .5
         for gx, dy, w in ((760, 70, 330), (1900, 190, 520), (3720, 40, 250), (5000, 130, 430)):

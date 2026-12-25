@@ -8,7 +8,7 @@ def breathe(m,k,a=1.): m.lay+=[('LowerBack',Z3,lambda t:-m.face*(4+4*a*math.sin(
 def idle():
     a=Move(A,1,(-7.2,0)).clip(B14,[(0,4272),(40,4366)],4446,'LeftHand');b=Move(Bb,-1,(7.2,0)).clip(B13,[(0,1150),(40,1186)],1326,'RightHand',24)
     a.stay=b.stay=True
-    for m,k in((a,0),(b,2)): m.shift=lambda t,k=k:(.35*math.sin(t/5+k),-.6+.14*math.sin(t/2.6+k),0)
+    for m,k in((a,0),(b,2)): m.shift=lambda t,k=k:((.35 if k==0 else .75)*math.sin(t/4+k),-.7+.3*math.sin(t/2.4+k),0)
     return a,b
 def stare(): m=Move(A,1).clip(B14,[(0,4396),(20,4424)],4446,'LeftHand');breathe(m,0,.8);m.lay+=[('LeftArm',Z3,lambda t:-46),('RightArm',Z3,lambda t:-46),('LeftShoulder',X3,lambda t:-20),('RightShoulder',X3,lambda t:12)];return m,None
 def glare(): m=Move(Bb,-1).clip(B14,[(0,4400),(20,4424)],4446,'LeftHand');breathe(m,1,.7);m.lay+=[('LeftArm',Z3,lambda t:46),('RightArm',Z3,lambda t:46),('LeftShoulder',X3,lambda t:12),('RightShoulder',X3,lambda t:-16)];return None,m
@@ -37,6 +37,7 @@ def trade():
     b.guide=[('Left',up((26,0),(28,1),(32,1),(33,0)),'Hips',pth((28,(-.4,.3,-2.2)),(30,(-1.2,-.4,-2.4)),(31,(1.4,-.2,-2.)),(32,(3.6,1.3,-1.2)),(33,(4.6,5.2,-.4))),(-.8,-1,-.2)),('Right',up((26,0),(28.5,1),(37,1),(41,0)),'RightArm',(1.6,-1.5,-.3),(-.3,-1,.3)),('Left',up((33.3,0),(34.4,1),(37,1),(41,0)),'LeftArm',(1.9,4.4,-.2),(.4,-1,-.2))]
     b.rpole={('Left',33):(.25,-1,-.1)}
     b.kicks=[('Right',41,51)];h(33,strike(b,a,33,'Left',D=3.9,off=(.35,-.75,0),p=1.15,lead=5,knock=3.4,hold=.3),1.4)
+    SWINGS[:]=[w for w in SWINGS if not(w[0] is b and w[2]==33)]
     h(45,strike(b,a,45,'RightFoot',D=11.3,part='Spine',off=(1.3,.5,0),p=.45,lead=5,knock=0,hold=.4),1.5);a.go(45,56,-17,snap=True);a.lay+=[('LeftArm',Z3,lambda t:-20*sm(lin(t,34,37))*(1-sm(lin(t,54,60)))),('RightArm',Z3,lambda t:-16*sm(lin(t,35,38))*(1-sm(lin(t,55,61))))]
     hurt=lambda *w:(lambda f:1-max([sm(lin(f,p-.5,p+.5))*(1-sm(lin(f,q,q+3))) for p,q in w]));ga,gb=hurt((33,40),(45,54)),hurt((5,8),(12,16),(19,25));a.gaze=lambda f:(b.at+b.drift(f)+[0,14.5,0]+[2.*0,0,0],ga(f));b.gaze=lambda f:(a.at+a.drift(f)+[0,13.5,0],gb(f))
     a.air=curve((0,0),(33,0),(35.5,1.7),(39,0),(45,0),(47,1.1),(50,0),(60,0));return a.reset(),b.reset()
@@ -131,6 +132,13 @@ class Shot:
         """hit-stop: time stands still for a moment on the big ones"""
         if s.stop is None: return f
         a,n=s.stop;return f if f<=a else max(a,f-n)
+def fxup(p,f,pr,m):
+    """the uppercut leaves one clean swoosh behind the fist"""
+    if 31<=f<=34 and f!=33:
+        n=12;t1=min(f,35.2);t0=max(30.2,f-2.6);T=np.linspace(t0,t1,n+1);C=np.array([pr(m[1].joint(t,'LeftHandFinger1')) for t in T],float);d=np.gradient(C,axis=0);d/=np.linalg.norm(d,axis=1)[:,None]+1e-6;nn=np.stack([-d[:,1],d[:,0]],1);k=1-lin(f,34.5,37)
+        for sc,off,c,al in((1.,0,(120,112,140),.55*k),(.55,8,(196,190,214),.7*k),(.16,-20,(255,255,255),.9*k)):
+            w=np.linspace(0,1,n+1)**.8*46*sc;E=C+nn*off*np.linspace(0,1,n+1)[:,None];p.poly([tuple(x) for x in E+nn*w[:,None]]+[tuple(x) for x in (E-nn*w[:,None])[::-1]],c,al)
+    auto(p,f,pr,m)
 def auto(p,f,pr,m):
     """sparks and spit for whatever landed"""
     for t,P,k in HITS:
@@ -166,7 +174,7 @@ fc=lambda f:dict(A=('hit','open') if 33<=f<40 or 45<=f<54 else ('set','open' if 
 hx=lambda m,i,f,n='Head':smooth(lambda q:m[i].joint(q,n),f,2)
 SH['5combo']=Shot(rise=.1,n=11,t0=-2,mk=trade,eye=lambda m,f:np.array([hx(m,1,f)[0]-10.5,6.2,24-.5*f]),look=lambda m,f:np.array([hx(m,1,f)[0]-3.0,10.9,0]),fov=34,roll=-8,bg='coast',g=.7,x0=900,run=lambda f:26*f,cam2=lambda f:(*jolt(f-2),1.),fx=auto,face=fc)
 SH['5reverse']=Shot(n=13,mk=trade,t0=9,eye=lambda m,f:np.array([hx(m,1,f)[0]+7.5,12.2-.12*(f-9),13.5]),look=lambda m,f:np.array([hx(m,0,f)[0]+2.6,12.8,.2]),fov=36,roll=8,bg='coast',g=.8,x0=1500,run=lambda f:-22*f,cam2=lambda f:(*jolt(f+9),1.+.004*f),fx=auto,face=fc)
-SH['6upper']=Shot(rise=.2,n=17,mk=trade,t0=22,eye=lambda m,f:smooth(lambda q:mid(m,q),f)*[1,0,0]+[8,5.4+.12*(f-22),25],look=lambda m,f:smooth(lambda q:mid(m,q),f)*[1,0,0]+[.2,9.6+2.6*sm(lin(f,28,35)),0],fov=31,roll=-8,bg='cove',g=.7,x0=2750,neg=(33,),cam2=lambda f:(*jolt(f+22),1.+.03*sm(lin(f,8,12))),fx=auto,face=fc)
+SH['6upper']=Shot(rise=.2,n=17,mk=trade,t0=22,eye=lambda m,f:smooth(lambda q:mid(m,q),f)*[1,0,0]+[8,5.4+.12*(f-22),25],look=lambda m,f:smooth(lambda q:mid(m,q),f)*[1,0,0]+[.2,9.6+2.6*sm(lin(f,28,35)),0],fov=31,roll=-8,bg='cove',g=.7,x0=2750,neg=(33,),cam2=lambda f:(*jolt(f+22),1.+.03*sm(lin(f,8,12))),fx=fxup,face=fc)
 def fxk(p,f,pr,m):
     auto(p,f,pr,m)
     for i in range(14):
@@ -203,7 +211,10 @@ def fxl(p,f,pr,m):
     x0=pr(np.array([0,0,1.]))
     for h_,q_ in((LAND,150),(LAND+10,105),(LAND+14,200)):
         if h_<=f<h_+16: impact.debris(p,x0[0]-(f-h_)*22,x0[1],q_,int(f-h_),h_,-58)
-def cam7(f): a=shake(f,LAND,.016,8);b=np.add(shake(f,LAND+10,.010,3),shake(f,LAND+14,.014,6));return a[0]+b[0]-120*(1-sm(lin(f,0,7))),a[1]+b[1],1+.05*sm(f/30)
+    for i,(px,ln,sz) in enumerate(((-6.5,-1,300),(-2.5,-.6,240),(3.,.6,240),(7.,1,300))):  # second slam throws fresh dust out both ways, in front of him
+        t=f-LAND-14
+        if t>=0: x,y=pr(np.array([px,0,3.2]));impact.dust(p,x+ln*t*26-t*14,y+16,sz,int(t),i+80,ln)
+def cam7(f): a=shake(f,LAND,.016,8);b=np.add(shake(f,LAND+10,.010,3),shake(f,LAND+14,.024,7));return a[0]+b[0]-120*(1-sm(lin(f,0,7))),a[1]+b[1],1+.05*sm(f/30)
 SH['9flight']=Shot(n=27,mk=flight,dash=lambda f:.85 if f<LAND else .5*(1-lin(f,LAND,LAND+9)),eye=lambda m,f:np.array([-2,4.6,38]),look=lambda m,f:np.array([0,1.2*(1-sm(lin(f,3,9))),0])+np.array([0,7.,0]),fov=24,bg='track',g=.7,x0=0,run=lambda f:(f*120 if f<LAND else LAND*120+(f-LAND)*92-max(0,f-LAND)**2*2.2),streak=0,skip=('front',),cam2=cam7,fx=fxl,under=fxu,face=lambda f:dict(B=('hit','open' if f<LAND+4 else 'grit')),only='B')
 def fxe(p,f,pr,m):
     for i in range(5): R=random.Random(i+40);impact.dust(p,R.uniform(0,1900)-f*R.uniform(3,7),1105,R.uniform(110,170),min(13,int(3+f*.45)),i)
