@@ -28,8 +28,9 @@ class Mark:
 def both(kind,q,**k): return [Mark(kind,q,**k),Mark(kind,mir(q),**k)]
 circ=lambda x,y,r,n=10:[(x+math.cos(a)*r,y+math.sin(a)*r*1.1) for a in np.linspace(0,2*np.pi,n,False)]
 BODY=[Mark('line',[(0,5.7),(.02,5.1),(0,4.4)],w=3),Mark('line',[(0,4.0),(.02,3.2),(0,2.35)],w=2.8)]+both('line',[(.14,4.28),(.7,4.12),(1.25,4.28),(1.62,4.8)],w=3.6)+both('line',[(.12,3.6),(.34,3.55),(.56,3.64)],w=2.6)+both('line',[(.12,3.1),(.34,3.05),(.54,3.14)],w=2.6)+both('line',[(1.22,3.7),(.9,3.0),(.95,2.3)],w=2.8)+both('line',[(1.15,1.75),(.75,1.2),(.4,.75)],w=3)+both('line',[(.3,6.16),(.8,6.2),(1.5,6.12)],w=2.8)+both('line',[(1.2,-2.85),(1.47,-3.2),(1.78,-2.9)],w=2.8)+both('line',[(1.75,-.2),(1.72,-1.0),(1.55,-1.9)],w=2.6)+[Mark('line',[(0,5.6),(.03,4.2),(0,2.2)],side=-1,w=3)]+both('line',[(.55,5.4),(.75,4.6),(1.45,4.5)],side=-1,w=3)+both('line',[(.1,.42),(.7,.0),(1.45,.35)],side=-1,w=3)+both('line',[(1.2,-3.0),(1.5,-3.1),(1.75,-3.0)],side=-1,w=2.4)
-EYE=[(.105,8.165,1),(.17,8.25),(.31,8.285),(.475,8.235,1),(.38,8.13),(.21,8.115)]
-FACE=dict(white=both('fill',EYE),lid=both('line',[(.085,8.145),(.165,8.262),(.31,8.298),(.50,8.232)],w=6.5),low=both('line',[(.19,8.105),(.3,8.10),(.41,8.135)],w=2.4),iris=[Mark('fill',circ(x,8.205,.078)) for x in(.285,-.285)],pupil=[Mark('fill',circ(x,8.205,.034)) for x in(.285,-.285)],
+SE=lambda P:[(.29+(p[0]-.29)*.84,8.21+(p[1]-8.21)*.74,*p[2:]) for p in P]
+EYE=SE([(.105,8.165,1),(.17,8.25),(.31,8.285),(.475,8.235,1),(.38,8.13),(.21,8.115)])
+FACE=dict(white=both('fill',EYE),lid=both('line',SE([(.085,8.145),(.165,8.262),(.31,8.298),(.50,8.232)]),w=6.5),low=both('line',SE([(.19,8.105),(.3,8.10),(.41,8.135)]),w=2.4),iris=[Mark('fill',circ(x,8.205,.078)) for x in(.285,-.285)],pupil=[Mark('fill',circ(x,8.205,.034)) for x in(.285,-.285)],
  browang=both('fill',[(.075,8.30,1),(.22,8.37),(.40,8.465),(.585,8.44,1),(.42,8.55),(.22,8.48),(.075,8.41,1)]),browup=both('fill',[(.08,8.47,1),(.22,8.50),(.40,8.50),(.58,8.41,1),(.42,8.585),(.22,8.60),(.08,8.55,1)]),frown=both('line',[(.035,8.33),(.055,8.42),(.04,8.5)],w=2.6),
  shut=both('line',[(.09,8.16),(.2,8.20),(.33,8.21),(.49,8.255)],w=7)+both('line',[(.13,8.09),(.26,8.13),(.42,8.15)],w=3)+both('line',[(.50,8.27),(.58,8.31)],w=3)+both('line',[(.51,8.22),(.60,8.23)],w=3),
  nose=[Mark('line',[(-.125,7.80),(-.075,7.755),(0,7.735),(.075,7.755),(.125,7.80)],w=3)],nshade=[Mark('fill',[(-.115,7.775,1),(0,7.735),(.115,7.775,1),(.05,7.675),(-.05,7.675)])],fold=both('line',[(.175,7.78),(.27,7.66),(.315,7.52)],w=2.6),
@@ -37,10 +38,11 @@ FACE=dict(white=both('fill',EYE),lid=both('line',[(.085,8.145),(.165,8.262),(.31
  teeth=[Mark('fill',[(-.19,7.555,1),(-.07,7.60),(.07,7.60),(.19,7.555,1),(.30,7.36,1),(.12,7.405),(-.12,7.405),(-.30,7.36,1)])],tmid=[Mark('line',[(-.25,7.45),(-.1,7.495),(.1,7.495),(.25,7.45)],w=2.4)]+[Mark('line',[(x*.8,7.585-abs(x)*.12),(x*1.12,7.41-abs(x)*.1)],w=1.3) for x in(-.15,-.05,.05,.15)],tup=[Mark('line',[(-.31,7.35),(-.20,7.555),(-.07,7.605),(.07,7.605),(.20,7.555),(.31,7.35)],w=4.6)],tlow=[Mark('line',[(-.29,7.36),(-.12,7.40),(.12,7.40),(.29,7.36)],w=3.6)],
  open=[Mark('fill',[(-.24,7.50,1),(-.11,7.575),(.11,7.575),(.24,7.50,1),(.22,7.32),(.1,7.215),(-.1,7.215),(-.22,7.32)])],oteeth=[Mark('fill',[(-.21,7.52,1),(-.1,7.565),(.1,7.565),(.21,7.52,1),(.12,7.50),(-.12,7.50)])],tongue=[Mark('fill',[(-.13,7.27),(0,7.33),(.13,7.27),(.07,7.225),(-.07,7.225)])],
  cheek=both('line',[(.52,7.78),(.47,7.72)],w=2.4)+both('line',[(.58,7.76),(.53,7.69)],w=2.4),scar=[Mark('line',[(.40,8.62),(.36,8.45),(.385,8.32)],w=4.4),Mark('line',[(.40,8.10),(.42,7.98)],w=3.6)],bruise=[Mark('line',[(-.42,7.95),(-.5,7.88),(-.46,7.80)],w=3),Mark('line',[(-.5,7.98),(-.57,7.93)],w=3)])
+SOLE=(Actor.ref if Actor.ref is not None else load('A').V)[:NB,1].min()
 def region(a,R,t):
     """costume zones straight from body coordinates, so edges are razor clean. 1 skin 2 suit 3 accent 4 glove 5 boot 6 hair 7 beard"""
     x,y,z=np.abs(R[...,0]),R[...,1],R[...,2];o=np.full(x.shape,2,np.uint8);arm=t>.02
-    if a=='A': yk=5.02+.62*np.clip(x/1.9,0,1)-.28*np.clip(1-x/.5,0,1);o[(y>yk)&(~arm|(t<.33))]=3;col=6.30+.42*x+np.where(z>.3,-.32*np.clip(1-x/.62,0,1),.12);o[y>col-.17]=2;o[y>col]=1;o[(x<.30)&(y<1.5)&(y>.9)&(z>.2)&~arm]=3;o[t>1.42]=4;o[(t>1.42)&(t<1.52)]=2;o[(y<-4.75+.35*np.clip(z*1.2,-1,1))&~arm]=5
+    if a=='A': yk=5.02+.62*np.clip(x/1.9,0,1)-.28*np.clip(1-x/.5,0,1);o[(y>yk)&(~arm|(t<.33))]=3;col=6.30+.42*x+np.where(z>.3,-.32*np.clip(1-x/.62,0,1),.12);o[y>col-.17]=2;o[y>col]=1;o[t>1.42]=4;o[(t>1.42)&(t<1.52)]=2;o[(y<-4.75+.35*np.clip(z*1.2,-1,1))&~arm]=5
     else: o[(x<.62+.13*(y-4))&(y>1.6)&~arm]=3;o[(x<.62+.13*(y-4)-.13)&(y>1.6)&(y<6)&~arm]=3;col=6.22+.42*x+np.where(z>.3,-.12,.12);o[y>col]=1;o[(y<1.6)&(y>1.18)&~arm]=5;o[t>1.55]=4;o[(y<-3.7+.3*np.clip(z*1.2,-1,1))&~arm]=5
     ear=(x>.80)&(y<8.45);o[(o==1)&~ear&(y>hairline(R)+.05*np.abs(((np.arctan2(R[...,0],z-.4)*5)%1)*2-1)*(1 if a=='A' else .6))]=6
     if a=='B':
@@ -56,7 +58,10 @@ def ink(S,d,A,sun,lw=1.,flat=None):
     for a in A:
         m=who==a.who;zone[m]=region(a.n,R[m],I[m][:,0])
         zone[m&hair]=6
-    face=al&~hair&((zone==1)|(zone==7))&(R[...,1]>6.95);sh=None;t=np.where(face,-.12,.10);t=np.where(zone==6,-.2,t);sh=(dl<t)|((dl>t+.42)&~lit&~hair);sh[hair]=dl[hair]<-.2
+    face=al&~hair&((zone==1)|(zone==7))&(R[...,1]>6.95);sh=None;t=np.where(face,-.12,.10);t=np.where(zone==6,-.2,t);cast=cv2.GaussianBlur(((dl>t+.25)&~lit&~hair&al).astype(np.float32),(0,0),7*K)>.62;sh=(dl<t)|(cast&(dl>t+.1)&~hair);sh[hair]=dl[hair]<-.2
+    for a in A:  # the face is lit as one simple form: a single clean shadow down one side, and one under the jaw
+        m=face&(who==a.who);q=R[m];v=np.stack([q[:,0],(q[:,1]-8.)*.22,np.maximum(q[:,2]-.25,0)*.62],1);v/=np.linalg.norm(v,axis=1,keepdims=True)+1e-9;vw=S.eye-a.G[a.head];lf=L+1.0*vw/np.linalg.norm(vw);lf/=np.linalg.norm(lf);sh[m]=v@(a.M.T@lf)<.30
+        m=(who==a.who)&(zone==1)&~face&(R[...,1]>6.45)&(R[...,1]<7.3);sh[m]=True;m=(who==a.who)&(zone==5)&(R[...,1]<SOLE+.42);sh[m]=True
     b=cv2.GaussianBlur((sh&al).astype(np.float32),(0,0),3.2*K)/np.maximum(cv2.GaussianBlur(al.astype(np.float32),(0,0),3.2*K),1e-3);sh=b>.5;lim0=int((w*.05)**2);hd=face|(zone==6)
     for pol in(1,0):  # drop specks so every shadow is one clean shape
         q=((sh==bool(pol))&al).astype(np.uint8);n_,lb,stt,_=cv2.connectedComponentsWithStats(q,connectivity=4);small=np.where(stt[:,4]<lim0)[0];small=small[[not hd[lb==i].any() if stt[i,4]>(w*.011)**2 else True for i in small]] if len(small) else small;small=small[small>0]
@@ -93,6 +98,10 @@ def ink(S,d,A,sun,lw=1.,flat=None):
                 c.drawPath(p,skia.Paint(Color=skia.Color(*col),AntiAlias=True))
                 if clip is not None: c.restore()
                 return p
+            def eye(mk,clip):
+                P=mk.pos(V);q=S.project(P)[:,:2].mean(0);u=.066*a.h.scale*S.foc/np.linalg.norm(P.mean(0)-S.eye);vw=S.eye-P.mean(0);vw/=np.linalg.norm(vw);k=max(.55,abs(float(vw@fwd)));c.save();c.clipPath(clip,True)
+                for g,cl in((1.,INK),(.74,hexc(a.col['iris'])),(.40,INK)): c.drawOval(skia.Rect.MakeXYWH(float(q[0]-u*k*g),float(q[1]-u*g*1.1),float(2*u*k*g),float(2*u*g*1.1)),skia.Paint(Color=skia.Color(*cl),AntiAlias=True))
+                c.restore()
             if grp=='body': [line(m) for m in BODY]
             else:
                 x=getattr(a,'expr','set');sk=hexc(a.col['skin'][1]);mo=getattr(a,'mouth',x)
@@ -102,7 +111,7 @@ def ink(S,d,A,sun,lw=1.,flat=None):
                 else:
                     for i in(0,1):
                         p=fill(FACE['white'][i],(244,240,232))
-                        if p is not None: fill(FACE['iris'][i],hexc(a.col['iris']),p);fill(FACE['pupil'][i],INK,p)
+                        if p is not None: eye(FACE['iris'][i],p)
                         line(FACE['lid'][i]);line(FACE['low'][i])
                 for m in FACE['browup' if x in('hit','shock') else 'browang']: fill(m,hexc(a.col['brow']));
                 if mo=='set': line(FACE['shut_m'][0]);fill(FACE['lip'][0],sk)
