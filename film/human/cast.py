@@ -112,7 +112,7 @@ class Actor:
                 for i in range(cnt):
                     th=2*np.pi*(i+.5*(cnt%2))/cnt+R.uniform(-.12,.12);fr=np.cos(th)
                     if ph<.5 and fr>.25: continue
-                    k+=1;lock(th,ph+R.uniform(-.06,.06),ln*R.uniform(.85,1.2)*(1.2 if ph>.9 else 1),.27 if ph>.9 else .35,lift,(np.sin(th)*.9,.35 if ph>.6 else -.5,-.55+fr*.2),k)
+                    k+=1;lock(th,ph+R.uniform(-.06,.06),ln*R.uniform(.9,1.2)*(1.3 if ph>.9 else 1.15),.38 if ph>.9 else .42,lift,(np.sin(th)*.9,.35 if ph>.6 else -.5,-.55+fr*.2),k)
             for x,ln in((-.62,.58),(-.20,.78),(.24,.60),(.64,.56)): k+=1;lock(x,.98,ln,.36,.30,(x*.75-.10,-1,.55),k)
         else:
             for ph,cnt,ln,lift in((1.30,4,.40,.10),(.95,8,.44,.10),(.58,9,.40,.08),(.22,9,.34,.05)):

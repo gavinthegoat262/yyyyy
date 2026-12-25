@@ -1,6 +1,6 @@
 """Test fight with two original human characters, version 3: faster. Every blow is aimed to land; hits come every six to eight frames."""
 import sys,os,time,random,json
-from moves import *;from stage import Stage;import impact
+from moves import *;from stage import Stage;import impact,drawn
 SUN=(-.45,.85,.55);TEX=os.environ.get('PLATES','/home/user/yyyyy/film/tex/');B14=Bvh('14_01');B13=Bvh('13_17');BK=Bvh('135_04')
 A,Bb=Actor('A',1),Actor('B',2)
 # ---------------------------------------------------------------- choreography
@@ -127,7 +127,7 @@ def backdrop(n,g,hy,x,turnx,streak=0,skip=(),lift=0.,front=None,W=1920,H=1080):
         else: out=c[...,:3]
     return out
 class Shot:
-    def __init__(s,**k): s.__dict__.update(dict(t0=0,step=1,cam2=lambda f:(0,0,1),bg='meadow',g=.62,x0=0,run=None,streak=0,skip=(),front=None,rise=.34,fx=lambda *a:None,face=lambda f:{},neg=(),shadow=1,lw=.70,roll=0,dash=None,under=None,os=1.2,sun=SUN,stop=None),**k)
+    def __init__(s,**k): s.__dict__.update(dict(t0=0,step=1,cam2=lambda f:(0,0,1),bg='meadow',g=.62,x0=0,run=None,streak=0,skip=(),front=None,rise=.34,fx=lambda *a:None,face=lambda f:{},neg=(),drawn=None,shadow=1,lw=.70,roll=0,dash=None,under=None,os=1.2,sun=SUN,stop=None),**k)
     def tm(s,f):
         """hit-stop: time stands still for a moment on the big ones"""
         if s.stop is None: return f
@@ -156,8 +156,8 @@ def smooth(fn,f,r=3): return np.mean([fn(f+i) for i in range(-r,r+1)],0)
 SH={}
 f0=lambda f:dict(A=('set','set'),B=('set','set'))
 SH['1wide']=Shot(n=12,mk=idle,step=2,eye=lambda m,f:np.array([-12.6,4.9,27.]),look=lambda m,f:np.array([-.4,8.3,.3]),fov=38,roll=5,bg='coast',g=.66,x0=560,front=5640,face=f0)
-SH['2eyesA']=Shot(n=8,mk=stare,step=2,eye=lambda m,f:m[0].joint(6,'Head')+[15,.1,5.5],look=lambda m,f:m[0].joint(6,'Head')+[0,.22,.2],fov=12,bg='close',g=.8,x0=1500,cam2=lambda f:(-20+5*f,0,1.0+.012*f),face=lambda f:dict(A=('set','set' if f<4 else 'grit')),shadow=0,only='A')
-SH['3eyesB']=Shot(n=6,mk=glare,step=2,eye=lambda m,f:m[1].joint(6,'Head')+[-15,-.4,6.5],look=lambda m,f:m[1].joint(6,'Head')+[-.2,.22,.1],fov=12.5,bg='close',g=.8,x0=3600,cam2=lambda f:(20-5*f,0,1.0+.012*f),face=lambda f:dict(B=('set','set') if f<2 else ('set','grit')),shadow=0,only='B')
+SH['2eyesA']=Shot(n=8,mk=stare,step=2,eye=lambda m,f:m[0].joint(6,'Head')+[15,.1,5.5],look=lambda m,f:m[0].joint(6,'Head')+[0,.22,.2],fov=12,bg='close',g=.8,x0=1500,cam2=lambda f:(-20+5*f,0,1.0+.012*f),face=lambda f:dict(A=('set','set' if f<4 else 'grit')),drawn=lambda f:0.,shadow=0,only='A')
+SH['3eyesB']=Shot(n=6,mk=glare,step=2,eye=lambda m,f:m[1].joint(6,'Head')+[-15,-.4,6.5],look=lambda m,f:m[1].joint(6,'Head')+[-.2,.22,.1],fov=12.5,bg='close',g=.8,x0=3600,cam2=lambda f:(20-5*f,0,1.0+.012*f),face=lambda f:dict(B=('set','set') if f<2 else ('set','grit')),drawn=lambda f:0.,shadow=0,only='B')
 def fxd(p,f,pr,m):
     for i in range(12):
         t=f-i*.8
@@ -169,7 +169,7 @@ def strokes(p,f,k,pr):
     R=random.Random(int(f)*7+1);y0=pr(np.array([0,0,-14.]))[1]
     for i in range(int(46*k)):
         u=R.random()**.8;y=y0+(1090-y0)*u;x=R.uniform(-500,1900);l=R.uniform(260,900)*(.5+u)*k;h=(1.5+9*u)*R.uniform(.5,1.2);p.poly([(x,y),(x+l*.25,y-h),(x+l,y-h*.15),(x+l*.7,y+h*.6)],R.choice([(150,178,134),(128,154,118),(118,144,112),(178,202,152)]),.9)
-SH['4dash']=Shot(n=12,mk=dash,dash=lambda f:.45+.05*f,eye=lambda m,f:np.array([13-.5*f,5.2,27-.7*f]),look=lambda m,f:np.array([1.8,7.4+.17*f,0]),fov=31,roll=-5,bg='track',g=.7,run=lambda f:150*f+4*f*f,streak=0,under=lambda p,f,pr,m:strokes(p,f,1,pr),skip=('front',),cam2=lambda f:(-330+40*f+((f%2)*2-1)*5,0,1.+.012*f),fx=fxd,face=lambda f:dict(A=('set','grit' if f<5 else 'open')),only='A')
+SH['4dash']=Shot(n=12,mk=dash,dash=lambda f:.45+.05*f,eye=lambda m,f:np.array([13-.5*f,5.2,27-.7*f]),look=lambda m,f:np.array([1.8,7.4+.17*f,0]),fov=31,roll=-5,bg='track',g=.7,run=lambda f:150*f+4*f*f,streak=0,drawn=lambda f:float(np.interp(f,[0,3,8,12],[14,24,30,28])),under=lambda p,f,pr,m:strokes(p,f,1,pr),skip=('front',),cam2=lambda f:(-330+40*f+((f%2)*2-1)*5,0,1.+.012*f),fx=fxd,face=lambda f:dict(A=('set','grit' if f<5 else 'open')),only='A')
 fc=lambda f:dict(A=('hit','open') if 33<=f<40 or 45<=f<54 else ('set','open' if any(0<=f-t<3 for t in(5,12,19,27)) else 'grit'),B=('hit','open') if any(0<=f-t<5 for t in(5,12)) or 19<=f<24 else ('set','open' if any(0<=f-t<4 for t in(33,45)) else 'grit'))
 hx=lambda m,i,f,n='Head':smooth(lambda q:m[i].joint(q,n),f,2)
 SH['5combo']=Shot(rise=.1,n=11,t0=-2,mk=trade,eye=lambda m,f:np.array([hx(m,1,f)[0]-10.5,6.2,24-.5*f]),look=lambda m,f:np.array([hx(m,1,f)[0]-3.0,10.9,0]),fov=34,roll=-8,bg='coast',g=.7,x0=900,run=lambda f:26*f,cam2=lambda f:(*jolt(f-2),1.),fx=auto,face=fc)
@@ -218,7 +218,7 @@ def cam7(f): a=shake(f,LAND,.016,8);b=np.add(shake(f,LAND+10,.010,3),shake(f,LAN
 SH['9flight']=Shot(n=27,mk=flight,dash=lambda f:.85 if f<LAND else .5*(1-lin(f,LAND,LAND+9)),eye=lambda m,f:np.array([-2,4.6,38]),look=lambda m,f:np.array([0,1.2*(1-sm(lin(f,3,9))),0])+np.array([0,7.,0]),fov=24,bg='track',g=.7,x0=0,run=lambda f:(f*120 if f<LAND else LAND*120+(f-LAND)*92-max(0,f-LAND)**2*2.2),streak=0,skip=('front',),cam2=cam7,fx=fxl,under=fxu,face=lambda f:dict(B=('hit','open' if f<LAND+4 else 'grit')),only='B')
 def fxe(p,f,pr,m):
     for i in range(5): R=random.Random(i+40);impact.dust(p,R.uniform(0,1900)-f*R.uniform(3,7),1105,R.uniform(110,170),min(13,int(3+f*.45)),i)
-SH['Aend']=Shot(n=18,mk=after,step=2,eye=lambda m,f:m[0].joint(8,'Head')+[17,-4.2,7],look=lambda m,f:m[0].joint(8,'Head')+[0,-1.7,0],fov=23,bg='low',g=.66,x0=2600,cam2=lambda f:(0,-14*f/30,1+.08*sm(f/30)),face=lambda f:dict(A=('set','open' if f<5 else 'grit' if f<13 else 'set')),only='A',shadow=0)
+SH['Aend']=Shot(n=18,mk=after,step=2,eye=lambda m,f:m[0].joint(8,'Head')+[17,-4.2,7],look=lambda m,f:m[0].joint(8,'Head')+[0,-1.7,0],fov=23,bg='low',g=.66,x0=2600,cam2=lambda f:(0,-14*f/30,1+.08*sm(f/30)),face=lambda f:dict(A=('set','open' if f<5 else 'grit' if f<13 else 'set')),drawn=lambda f:-5.,only='A',shadow=0)
 ORDER=list(SH);GV=np.array([[-400,0,-400],[-400,0,400],[400,0,400],[400,0,-400.]])
 def frame(S,sh,m,f,cache):
     W,H=1920,1080;k=f-f%sh.step;t=sh.tm(k)+sh.t0;eye,look=np.array(sh.eye(m,t),float),np.array(sh.look(m,t),float);neg=t in sh.neg and sh.tm(k)==k
@@ -226,14 +226,17 @@ def frame(S,sh,m,f,cache):
         F=sh.face(t);V=[]
         for i,(mv,n) in enumerate(zip(m,'AB')):
             if mv is None or getattr(sh,'only',n)!=n: S.hide(n);S.hide(n+'h');continue
-            a=mv.pose(t);a.expr,a.mouth=F.get(n,('set','set'));a.put(S);V.append(a)
+            a=mv.pose(t);a.expr,a.mouth=F.get(n,('set','set'))
+            if sh.drawn:  # the close-up head is a drawing: fold the model's own away behind it
+                w=a.h.W[:NB,a.head]>.5;c_=a.G[a.head]-a.M@np.array([0,.05,.25]);a.P=a.P.copy();a.P[:NB][w]=c_+(a.P[:NB][w]-c_)*.05;a.P[NB:]=c_
+            a.put(S);V.append(a);sh.drawn and S.hide(n+'h')
         if sh.shadow: S.put('ground',GV,[(0,1,2,3)],np.tile([0,1.,0],(4,1)),GV,np.tile([0,99.,0],(4,1)))
         else: S.hide('ground')
         d=S.shoot(eye,look,math.degrees(2*math.atan(math.tan(math.radians(sh.fov/2))*sh.os)),sh.roll,sh.sun);cache['feet']=[]
         for a in V:
             for sd in('Left','Right'):
                 w=np.flatnonzero(a.h.W[:NB,[a.h.names.index(sd+'Foot'),a.h.names.index(sd+'ToeBase')]].sum(1)>.5) if sd+'ToeBase' in a.h.names else np.flatnonzero(a.h.W[:NB,a.h.names.index(sd+'Foot')]>.5);Q=a.P[w];lo=Q[:,1].min();q=Q[Q[:,1]<lo+.35];cache['feet'].append((lo,q.mean(0),q.min(0),q.max(0)))
-        cache.update(k=(t,neg),L=ink(S,d,V,sh.sun,sh.lw*1.14/sh.os,((8,7,10),(250,250,250)) if neg else None),sh=S.shadow if sh.shadow else None)
+        cache['head']=[(a.n,a.G[a.head].copy(),a.mouth) for a in V];cache.update(k=(t,neg),L=ink(S,d,V,sh.sun,sh.lw*1.14/sh.os,((8,7,10),(250,250,250)) if neg else None),sh=S.shadow if sh.shadow else None)
     dx,dy,z=sh.cam2(f)[:3];s=sh.os*z*W/S.w;M=np.array([[s,0,W/2+dx-S.w/2*s],[0,s,H/2+dy-S.h/2*s]]);M2=M.copy()*2;lay=lambda x:cv2.resize(cv2.warpAffine(x,M2,(2*W,2*H),flags=cv2.INTER_LINEAR),(W,H),interpolation=cv2.INTER_AREA)
     pr=lambda P:(M@np.r_[S.project(P)[:2],1])
     if neg:
@@ -255,6 +258,8 @@ def frame(S,sh,m,f,cache):
         img=p.over(img)
     if sh.under and not neg: p=Pen(img);sh.under(p,t,pr,m);img=p.over(img)
     L=lay(cache['L']);img=img*(1-L[...,3:]/255)+L[...,2::-1]
+    if sh.drawn:
+        for n,G_,mo in cache['head']: u=pr(G_);px=S.foc*s/np.linalg.norm(G_-S.eye);os.environ.get('KEYS') and print('KEY',n,f,u,px,flush=True);img=drawn.draw(img,n,mo,k,drawn.place(n,u,px,sh.drawn(f)),min(1.6,.6+.12*f))
     if not neg: p=Pen(img);sh.fx(p,t,pr,m);img=p.over(img)
     return np.clip(img,0,255).astype('u1')
 if __name__=='__main__':
