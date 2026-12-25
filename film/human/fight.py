@@ -139,7 +139,7 @@ mid=lambda m,f,n='Hips':(m[0].joint(f,n)+m[1].joint(f,n))/2
 def smooth(fn,f,r=3): return np.mean([fn(f+i) for i in range(-r,r+1)],0)
 SH={}
 f0=lambda f:dict(A=('set','set'),B=('set','set'))
-SH['1wide']=Shot(n=12,mk=idle,step=2,eye=lambda m,f:np.array([-13.+.10*f,3.0,27.-.25*f]),look=lambda m,f:np.array([-.6,9.6,.3]),fov=38,roll=6,bg='coast',g=.66,x0=300,run=lambda f:14*f,face=f0)
+SH['1wide']=Shot(n=12,mk=idle,step=2,eye=lambda m,f:np.array([-13.+.10*f,7.4,28.-.25*f]),look=lambda m,f:np.array([-.4,8.3,.3]),fov=38,roll=5,bg='coast',g=.66,x0=300,run=lambda f:14*f,face=f0)
 SH['2eyesA']=Shot(n=9,mk=stare,step=2,eye=lambda m,f:m[0].joint(6,'Head')+[15,.1,5.5],look=lambda m,f:m[0].joint(6,'Head')+[0,.22,.2],fov=12,bg='close',g=.8,x0=1500,cam2=lambda f:(-20+5*f,0,1.0+.012*f),face=lambda f:dict(A=('set','set' if f<4 else 'grit')),shadow=0,only='A')
 SH['3eyesB']=Shot(n=8,mk=glare,step=2,eye=lambda m,f:m[1].joint(6,'Head')+[-15,-.4,6.5],look=lambda m,f:m[1].joint(6,'Head')+[-.2,.22,.1],fov=12.5,bg='close',g=.8,x0=3600,cam2=lambda f:(20-5*f,0,1.0+.012*f),face=lambda f:dict(B=('set','set') if f<4 else ('shock','grit')),shadow=0,only='B')
 def fxd(p,f,pr,m):
