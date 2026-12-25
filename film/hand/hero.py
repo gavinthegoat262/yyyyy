@@ -1,5 +1,5 @@
 from people import *
-A=Art();SK,SS='#e9b48c','#c08463';HR,HL='#3a2622','#5d4138';SU,SUs='#33425c','#232e44';OR,ORs='#d9662c','#a8481f'
+A=Art();SK,SS='#d49a6c','#a36c48';HR,HL='#3a2622','#5d4138';SU,SUs='#33425c','#232e44';OR,ORs='#d9662c','#a8481f'
 # --- torso: broad shoulders, turned slightly to screen left
 A.fill([(300,1100,1),(330,985),(420,905),(560,862),(720,835),(850,800),(1120,800),(1240,838),(1410,872),(1545,925),(1625,1010),(1660,1100,1)],SU,shade=[[(1130,790),(1190,900),(1160,985),(1215,1100),(1700,1120),(1680,900),(1400,840)],[(300,1120),(400,1010),(470,985),(520,1030),(500,1120)]],sc=SUs)
 # yoke across chest and shoulders
@@ -11,6 +11,6 @@ A.fill([(862,640,1),(858,740),(828,812,1),(900,868),(985,900,1),(1080,865),(1158
 A.line([(1080,720),(1050,800),(1000,868)],3.6);A.line([(888,760),(910,820),(960,872)],3);A.line([(984,872),(985,898)],3)
 # collar
 A.fill([(812,800,1),(850,796),(905,862),(985,902,1),(1085,862),(1150,790),(1182,806,1),(1110,900),(988,950,1),(880,900)],SU,shade=[[(985,890),(990,960),(1120,910),(1200,800),(1140,780)]],sc=SUs)
-head(A,dict(skin=SK,skin2=SS,hair=HR,hair2=HL))
+head(A,dict(skin=SK,skin2=SS,hair='#1b1c26',hair2='#3d4358',iris='#8a5a24',face='translate(858 520) scale(1.11) translate(-858 -520)'),'calm','wild')
 bg='<image href="bg.jpg" x="-160" y="-140" width="2240" height="1300" preserveAspectRatio="xMidYMid slice" filter="url(#b)"/>';A.defs.append('<filter id="b"><feGaussianBlur stdDeviation="2.2"/></filter>')
 open('hero.svg','w').write(A.svg(bg))
