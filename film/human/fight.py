@@ -133,7 +133,7 @@ SH={}
 f0=lambda f:dict(A=('set','set'),B=('set','set'))
 SH['1wide']=Shot(n=12,mk=idle,step=2,eye=lambda m,f:np.array([-12.6,7.4,27.]),look=lambda m,f:np.array([-.4,8.3,.3]),fov=38,roll=5,bg='coast',g=.66,x0=300,cam2=lambda f:(0,0,1+.0035*f),face=f0)
 SH['2eyesA']=Shot(n=8,mk=stare,step=2,eye=lambda m,f:m[0].joint(6,'Head')+[15,.1,5.5],look=lambda m,f:m[0].joint(6,'Head')+[0,.22,.2],fov=12,bg='close',g=.8,x0=1500,cam2=lambda f:(-20+5*f,0,1.0+.012*f),face=lambda f:dict(A=('set','set' if f<4 else 'grit')),shadow=0,only='A')
-SH['3eyesB']=Shot(n=6,mk=glare,step=2,eye=lambda m,f:m[1].joint(6,'Head')+[-15,-.4,6.5],look=lambda m,f:m[1].joint(6,'Head')+[-.2,.22,.1],fov=12.5,bg='close',g=.8,x0=3600,cam2=lambda f:(20-5*f,0,1.0+.012*f),face=lambda f:dict(B=('set','set') if f<2 else ('shock','grit')),shadow=0,only='B')
+SH['3eyesB']=Shot(n=6,mk=glare,step=2,eye=lambda m,f:m[1].joint(6,'Head')+[-15,-.4,6.5],look=lambda m,f:m[1].joint(6,'Head')+[-.2,.22,.1],fov=12.5,bg='close',g=.8,x0=3600,cam2=lambda f:(20-5*f,0,1.0+.012*f),face=lambda f:dict(B=('set','set') if f<2 else ('set','grit')),shadow=0,only='B')
 def fxd(p,f,pr,m):
     for i in range(12):
         t=f-i*.8

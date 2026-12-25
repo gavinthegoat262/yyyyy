@@ -48,7 +48,7 @@ def region(a,R,t):
     else: o[(x<.36*(y-3.35))&(y>3.35)&(z>.15)&~arm]=3;col=6.22+.42*x+np.where(z>.3,-.12,.12);o[y>col]=1;o[(y<1.6)&(y>1.18)&~arm]=5;o[t>1.55]=4;o[(t>1.55)&(t<1.62)]=8;o[(y<-3.7+.3*np.clip(z*1.2,-1,1))&~arm]=5
     ear=(x>.80)&(y<8.45);o[(o==1)&~ear&(y>hairline(R)+.05*np.abs(((np.arctan2(R[...,0],z-.4)*5)%1)*2-1)*(1 if a=='A' else .6))]=6
     if a=='B':
-        jaw=(y<7.72+.05*np.abs(((x*9)%1)*2-1)-.10*np.clip(x/.4,0,1)+.42*np.clip((x-.52)/.2,0,1))&(y>6.93+.25*np.clip(.75-z,0,1))&(z>.22)&(o==1);mouth=((x/.30)**2+((y-7.45)/.135)**2)<1;ms=(x<.33)&(y<7.70)&(y>7.56-.25*np.clip(x-.18,0,1));o[jaw&~mouth&((y<7.56)|ms|(x>.33))]=7
+        jaw=(y<7.72+.05*np.abs(((x*9)%1)*2-1)-.10*np.clip(x/.4,0,1)+.42*np.clip((x-.52)/.2,0,1))&(y>6.93+.25*np.clip(.75-z,0,1))&(z>.22)&(o==1);mouth=((x/.255)**2+((y-7.455)/.115)**2)<1;ms=(x<.33)&(y<7.70)&(y>7.56-.25*np.clip(x-.18,0,1));o[jaw&~mouth&((y<7.56)|ms|(x>.33))]=7
     return o
 def shade_of(c,z): return {1:'skin',2:'suit',3:'acc',4:'glove',5:'boot',6:'hair',7:'beard',8:'emb'}[z]
 def ink(S,d,A,sun,lw=1.,flat=None):
@@ -60,7 +60,7 @@ def ink(S,d,A,sun,lw=1.,flat=None):
     for a in A:
         m=who==a.who;zone[m]=region(a.n,R[m],I[m][:,0])
         zone[m&hair]=6
-    face=al&~hair&((zone==1)|(zone==7))&(R[...,1]>6.95);sh=None;t=np.where(face,-.12,.10);t=np.where(zone==6,-.2,t);cast=cv2.GaussianBlur(((dl>t+.25)&~lit&~hair&al).astype(np.float32),(0,0),7*K)>.62;sh=(dl<t)|(cast&(dl>t+.1)&~hair);sh[hair]=dl[hair]<np.where(who[hair]==2,-.8,-.2)
+    face=al&~hair&((zone==1)|(zone==7))&(R[...,1]>6.95);sh=None;t=np.where(face,-.12,.10);t=np.where(zone==6,-.2,t);cast=cv2.GaussianBlur(((dl>t+.25)&~lit&~hair&al).astype(np.float32),(0,0),7*K)>.62;sh=(dl<t)|(cast&(dl>t+.1)&~hair);sh[hair]=dl[hair]<np.where(who[hair]==2,-9.,-.2)
     for a in A:  # the face is lit as one simple form: a single clean shadow down one side, and one under the jaw
         m=face&(who==a.who);q=R[m];v=np.stack([q[:,0],(q[:,1]-8.)*.22,np.maximum(q[:,2]-.25,0)*.62],1);v/=np.linalg.norm(v,axis=1,keepdims=True)+1e-9;vw=S.eye-a.G[a.head];lf=L+1.0*vw/np.linalg.norm(vw);lf/=np.linalg.norm(lf);sh[m]=v@(a.M.T@lf)<.02
         m=(who==a.who)&(zone==1)&~face&(R[...,1]>6.45)&(R[...,1]<7.3);sh[m]=True;m=(who==a.who)&(zone==5)&(R[...,1]<SOLE+.42);sh[m]=True
