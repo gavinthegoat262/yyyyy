@@ -70,10 +70,13 @@ class Move:
         Q,r=s.raw0(f);h=s.h
         if s.lock:
             if s.feet is None: s.plan()
+            if s.stay and not hasattr(s,'pin'): s.pin=h.joints(*s.raw0(0))
             w=1-sm(lin(f,s.free-1,s.free+3));G0=h.joints(Q,r);r=r+(0 if s.shift is None else np.array(s.shift(f))/s.scale);G=h.joints(Q,r)
             for sd in('Left','Right'):
                 if any(k==sd and a<=f<=b for k,a,b in s.kicks): continue
-                F,T=s.feet[sd];d=np.array([np.interp(f,F,T[:,c]) for c in range(3)])*w;n=h.names.index(sd+'Foot');Q=s.bend(Q,G,sd+'UpLeg',sd+'Leg',sd+'Foot',G0[n]*w+G[n]*(1-w)+d)
+                F,T=s.feet[sd];d=np.array([np.interp(f,F,T[:,c]) for c in range(3)])*w;n=h.names.index(sd+'Foot');tg=G0[n]*w+G[n]*(1-w)+d
+                if s.stay: tg=s.pin[n]
+                Q=s.bend(Q,G,sd+'UpLeg',sd+'Leg',sd+'Foot',tg)
         elif s.shift is not None: r=r+np.array(s.shift(f))/s.scale
         Q=s.nail(Q,f)
         if s.gaze is not None:  # the eyes stay on the other fighter however the body turns
@@ -90,7 +93,7 @@ class Move:
             for limb,t,P,hold in s.reach:
                 w=float(np.interp(f-t,[-2.5,-1,0,hold,hold+4],[0,.4,1,1,0]))
                 if w<=0: continue
-                G=h.joints(Q,r);T=(P+[0,s.low(f),0])/s.scale;up,mid,end=(limb+'Arm',limb+'ForeArm',limb+'HandFinger1') if 'Foot' not in limb else (limb.replace('Foot','UpLeg'),limb.replace('Foot','Leg'),limb);e=G[h.names.index(end)];Q=s.bend(Q,G,up,mid,end,e+(T-e)*w,.97)
+                G=h.joints(Q,r);T=(P+[0,s.low(f),0])/s.scale;up,mid,end=(limb+'Arm',limb+'ForeArm',limb+'HandFinger1') if 'Foot' not in limb else (limb.replace('Foot','UpLeg'),limb.replace('Foot','Leg'),limb);e=G[h.names.index(end)];po=getattr(s,'rpole',{}).get((limb,t));Q=s.bend(Q,G,up,mid,end,e+(T-e)*w,.97) if po is None else s.bend(Q,G,up,mid,end,e+(T-e)*w,.97,np.array(po,float)*[s.face,1,s.face],1.)
         return Q,r
     def nail(s,Q,f):
         """a planted boot keeps its angle too, so the toe does not swivel"""
@@ -100,6 +103,7 @@ class Move:
         for sd in('Left','Right'): k=s.kids(s.h.names.index(sd+'Foot'));Q[k]=s.foot0[k]
         return Q
     def low(s,f):
+        if s.stay: f=0
         k=round(f,2)
         if k not in s.lc: Q,r=s.raw(f,False);s.lc[k]=s.h.skin(Q,r,s.a.R)[:NB:3,1].min()-(0 if s.air is None else s.air(f))
         return s.lc[k]

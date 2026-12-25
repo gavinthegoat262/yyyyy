@@ -12,8 +12,8 @@ RISE = {'meadow': 500, 'coast': 500, 'cove': 620, 'bluff': 980, 'low': 800, 'clo
 
 def grade(r, g, b):
     """bright, airy, slightly greyed paint: the scenery stays light and quiet, the inked fighters carry the colour"""
-    l = .3 * r + .59 * g + .11 * b; green = g > r and g > b and l < .8; k = .40 if green else .34; warm = .05 * l if green else 0
-    return tuple(max(0, min(1, 1 - (1 - (c * (1 - k) + l * k) - w) * .74)) for c, w in ((r, warm * 1.6), (g, 0), (b, 0)))
+    l = .3 * r + .59 * g + .11 * b; green = g > r and g > b and l < .8; k = .40 if green else .30; warm = .05 * l if green else 0
+    return tuple(max(0, min(1, 1 - (1 - (c * (1 - k) + l * k) - w) * .84)) for c, w in ((r, warm * 1.6), (g, 0), (b, 0)))
 
 def col(h, a=1.0):
     return skia.Color4f(*grade(*(int(h[i:i+2], 16) / 255 for i in (1, 3, 5))), a)
@@ -58,8 +58,8 @@ class Layer:
 
     def line(s, pts, w, color=INK, taper=True, clip=None):
         """a brush stroke, thicker in the middle; scenery carries no ink outlines, only a faint darker edge"""
-        faint = color == INK
-        if faint: w *= .55
+        faint = color == INK or str(color) in FAINT
+        if faint: w *= .7 if clip is not None else .5
         d = [pts[0]]
         for (ax, ay), (bx, by) in zip(pts, pts[1:]):
             m = max(1, int(math.hypot(bx - ax, by - ay) / 14))
@@ -71,7 +71,7 @@ class Layer:
             u = i / max(1, len(d) - 1)
             h = w * .5 * ((.35 + .65 * math.sin(math.pi * (.06 + .88 * u)) ** .5) if taper else 1)
             lf.append((x + nx * h, y + ny * h)); rt.append((x - nx * h, y - ny * h))
-        s.fill(path(lf + rt[::-1]), color, .20 if faint else 1.0, clip=clip)
+        s.fill(path(lf + rt[::-1]), '#4a4658' if faint else color, (.62 if clip is not None else .22) if faint else 1.0, clip=clip)
 
     def rgba(s):
         return s.s.toarray(colorType=skia.kRGBA_8888_ColorType, alphaType=skia.kUnpremul_AlphaType).copy()
@@ -155,11 +155,11 @@ def cloud_kinds(rng):
 def sky(name, H, hz):
     rng = random.Random({'meadow': 3, 'coast': 8, 'cove': 4, 'bluff': 17, 'low': 5, 'close': 13, 'track': 21}[name])
     y = np.arange(H, dtype=np.float32)
-    stops = [(0, '#4db4ea'), (.42, '#74cbf1'), (.72, '#a2e0f5'), (.9, '#c8eff6'), (1.0, '#e2f7f4')]
+    stops = [(0, '#74bfe3'), (.42, '#93d0ea'), (.72, '#b7e1f0'), (.9, '#d4eef3'), (1.0, '#e9f6f3')]
     ys = np.array([p * hz for p, _ in stops]); cs = np.array([[int(c[i:i+2], 16) for i in (1, 3, 5)] for _, c in stops], np.float32)
     img = np.stack([np.interp(y, ys, cs[:, j]) for j in range(3)], 1).astype(np.float32)[:, None, :].repeat(W, 1)
     L = Layer(H); K = cloud_kinds(rng)
-    def add(kind, cx, base, w, h, white='#ffffff', shade='#bfe0f2'):
+    def add(kind, cx, base, w, h, white='#ffffff', shade='#c3dbe9'):
         if kind == 'streak': return streaks(L, rng, cx, base, w, h, white, shade)
         blobs, warp, flat = K[kind]
         cloud(L, rng, cx, base, w, h, white, shade, blobs, warp, flat)
@@ -178,7 +178,7 @@ def sky(name, H, hz):
         add('bank', 2650, hz - 150 * k, 460, 100, '#cfe6ee', '#a3cbe2')
     a = L.rgba().astype(np.float32); al = a[..., 3:] / 255
     pm = np.dstack([a[..., :3] * al, al]); wide = np.concatenate([pm[:, -90:], pm, pm[:, :90]], 1)    # painted, soft-edged cloud
-    soft = (cv2.GaussianBlur(wide, (0, 0), 7) * .6 + cv2.GaussianBlur(wide, (0, 0), 20) * .4)[:, 90:-90]; al = soft[..., 3:]; a = np.dstack([soft[..., :3] / np.maximum(al, 1e-4), al])
+    soft = (cv2.GaussianBlur(wide, (0, 0), 1.6) * .82 + cv2.GaussianBlur(wide, (0, 0), 9) * .18)[:, 90:-90]; al = soft[..., 3:]; a = np.dstack([soft[..., :3] / np.maximum(al, 1e-4), al])
     img = img * (1 - al) + a[..., :3] * al
     img += np.random.default_rng(1).random(img.shape[:2], np.float32)[..., None] - .5
     return np.clip(img, 0, 255).astype(np.uint8)
@@ -247,8 +247,10 @@ def blunt(q):
             out.append(b)
     return out + [q[-1]]
 
+FAINT = set()                                               # hazed ink, drawn as softly as the near ink
+
 def headland(L, rng, kind, x0, w, h, water, lit='#bea47e', dark='#56485c', turf='#55922f', turf_d='#2a5a2e', lw=4.6, haze=0.0, flip=False):
-    d = HEADS[kind]; f = lambda c: mix(c, '#a8cfe0', haze)
+    d = HEADS[kind]; f = lambda c: mix(c, '#a8cfe0', haze); FAINT.add(str(f(INK)))
     X = lambda u: x0 + w * (1 - u if flip else u); Y = lambda v: water - h * v
     P = lambda q: [(X(u), Y(v)) for u, v in q]
     def cut(q, amp=.012, step=34):                           # hand-cut polygon
@@ -281,6 +283,10 @@ def headland(L, rng, kind, x0, w, h, water, lit='#bea47e', dark='#56485c', turf=
         mouth = cut(q, .008, 26)
         L.fill(mouth, f('#1d1b2c'))
         L.line(P(q), lw, f(INK), False)
+    for _ in range(26):                                      # chipped rock: short broken strokes along the beds
+        u = rng.uniform(.04, .92); v = rng.uniform(.06, .86); n = rng.uniform(.03, .09)
+        L.line([(x0 + u * w, water - v * h), (x0 + (u + n * .5) * w, water - (v + rng.uniform(-.012, .012)) * h), (x0 + (u + n) * w, water - (v - rng.uniform(.0, .03)) * h)], lw * rng.uniform(.5, .9), f(INK), clip=sil)
+        if rng.random() < .45: L.line([(x0 + (u + n * .3) * w, water - v * h), (x0 + (u + n * .4) * w, water - (v - rng.uniform(.05, .12)) * h)], lw * .6, f(INK), clip=sil)
     L.line(top, lw, f(INK), False)
     if 'hole' in d:
         L.line(P(d['hole'])[1:-1], lw, f(INK), False)
@@ -412,10 +418,20 @@ def near_layer(name, hz, H):
                 y = top + dy * (D / 907) ** .5 + rng.uniform(-8, 8); w = rx * rng.uniform(.75, 1.25); h = ry * rng.uniform(.75, 1.2) * (.6 if name == 'close' else 1)
                 crest = [(gx - w, y + h * .1), (gx - w * .66, y - h * .5), (gx - w * .22, y - h), (gx + w * .12, y - h * .86), (gx + w * .5, y - h * .5), (gx + w, y + h * .12)]
                 mound = smooth(crest + [(gx + w * .5, y + h * .4), (gx - w * .5, y + h * .36)])
-                L.fill(mound, '#73b541', clip=turf)
+                L.fill(mound, '#5fa038', clip=turf)
                 both = skia.Op(mound, turf, skia.PathOp.kIntersect_PathOp)
-                L.fill(path([(gx + w * .02, y - h * 1.5), (gx + w * 1.3, y - h), (gx + w * 1.3, y + h), (gx + w * .05, y + h), (gx + w * .42, y + h * .05), (gx + w * .06, y - h * .55)]), '#306c28', clip=both)
+                L.fill(path([(gx + w * .02, y - h * 1.5), (gx + w * 1.3, y - h), (gx + w * 1.3, y + h), (gx + w * .05, y + h), (gx + w * .42, y + h * .05), (gx + w * .06, y - h * .55)]), '#306c28', clip=both, a=.55)
                 L.line(crest[1:-1], 2.4 + k * 1.1, INK, clip=turf)
+    # drawn grass: small strokes in drifts, shrinking with distance
+    if name != 'track':
+        d1, d2 = PN(91, 17), PN(92, 53)
+        for i in range(2600):
+            u = rng.random() ** 1.35; x = rng.uniform(0, W); y = top - 12 + D2 * u
+            if float(d1(x + 900 * u)) + .5 * float(d2(x)) < .05: continue
+            s_ = 5 + 34 * u; q = skia.Path()
+            for j in range(3):
+                bx = x + (j - 1) * s_ * .5; tx = bx + (j - 1) * s_ * .35 + s_ * .15; q.moveTo(bx - s_ * .09, y); q.lineTo(tx, y - s_ * (1 if j == 1 else .72)); q.lineTo(bx + s_ * .09, y); q.close()
+            L.fill(q, ('#3f7a31', '#79b34a', '#356a2c')[i % 3], .8, clip=turf)
     # one worn track of bare earth winding off
     for x0, sg in ((1150, 1), (4300, -1)):
         if name in ('close', 'track') and sg < 0: continue
@@ -524,7 +540,7 @@ def brush(a, hz, H, seed, haze):
     for cx, cy, k in ((230, 46, .030), (70, 16, .022), (26, 7, .014)):
         n = g.random((H // cy + 3, W // cx)).astype(np.float32) * 2 - 1; n = np.concatenate([n[:, -2:], n, n[:, :2]], 1)
         big = cv2.resize(n, (int(n.shape[1] * W / (n.shape[1] - 4)), H), interpolation=cv2.INTER_CUBIC); o = (big.shape[1] - W) // 2; t += big[:, o:o + W] * k
-    rgb = a[..., :3].astype(np.float32) * (1 + t[..., None])
+    rgb = a[..., :3].astype(np.float32) * (1 + 1.5 * t[..., None]) * (.62 if seed == 3 else 1)
     if haze:
         y = np.arange(H, dtype=np.float32); w = haze * np.exp(-np.maximum(0, y - hz) / ((H - hz) * .33))[:, None, None]
         rgb = rgb * (1 - w) + np.array([214, 238, 240], np.float32) * w
@@ -534,8 +550,8 @@ def run(name):
     H, f = SPEC[name]; hz = int(round(H * f))
     out = lambda s: os.path.join(TEX, f'h_{name}_{s}')
     put(out('sky.jpg'), sky(name, H, hz)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 94])
-    png(out('far.png'), brush(far_layer(name, hz, H).rgba(), hz, H, 1, .16))
-    png(out('near.png'), brush(near_layer(name, hz, H).rgba(), hz, H, 2, .26))
+    png(out('far.png'), brush(far_layer(name, hz, H).rgba(), hz, H, 1, .05))
+    png(out('near.png'), brush(near_layer(name, hz, H).rgba(), hz, H, 2, .12))
     png(out('front.png'), brush(front_layer(name, hz, H).rgba(), hz, H, 3, 0))
     j = os.path.join(TEX, 'h_plates.json')
     d = json.load(open(j)) if os.path.exists(j) else {}

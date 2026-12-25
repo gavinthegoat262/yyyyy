@@ -70,9 +70,15 @@ class Actor:
         for _ in range(14): M=np.stack([np.bincount(ED[:,0],Z[ED[:,1],c],NB)+np.bincount(ED[:,1],Z[ED[:,0],c],NB) for c in range(3)],1)/np.maximum(deg,1);Z=Z*(1-foot*.6)+M*foot*.6
         s.R[:NB]=Z+normals(Z,3)*foot*.15;yb=s.R[:NB,1];lo=yb.min();fl=np.clip((lo+.62-yb)/.3,0,1)*(foot[:,0]>.5);s.R[:NB,1]=yb*(1-fl)+(lo-.04)*fl
         hw=h.W[:NB,h.names.index('Head')];jy=h.J[h.names.index('Head')][1];s.R[:NB,1]-=(s.R[:NB,1]-jy)*hw*(.075 if n=='A' else .05)
-        ny=s.R[np.argmin(np.linalg.norm(q-np.array([0,7.735,q[np.abs(q[:,1]-7.735)<.1,2].max()]),axis=1)),1];s.R[:NB,1]+=np.maximum(ny-s.R[:NB,1],0)*hw*(.17 if n=='A' else .13)  # short, square lower face
+        ny=s.R[np.argmin(np.linalg.norm(q-np.array([0,7.735,q[np.abs(q[:,1]-7.735)<.1,2].max()]),axis=1)),1];s.R[:NB,1]+=np.maximum(ny-s.R[:NB,1],0)*hw*.10  # short, square lower face
         fr=hw*np.clip((q[:,2]-.45)/.4,0,1);w=np.exp(-((q[:,1]-7.06)/.17)**2)*fr;s.R[:NB,0]*=1+.17*w;s.R[:NB,2]+=.05*w
         w=np.exp(-((q[:,1]-7.32)/.22)**2-((np.abs(q[:,0])-.72)/.25)**2-((q[:,2]-.42)/.35)**2)*hw;s.R[:NB,0]+=np.sign(q[:,0])*(-.045 if n=='A' else -.02)*w
+        # sculpt: hard jaw corner, straight jaw, square forward chin, real nose, brow and cheekbone (reference x, y, reach, push)
+        for x,y,z,rad,d in((.74,7.36,.38,.25,(.10,-.12,-.04)),(.56,7.10,.95,.22,(-.05,.07,-.02)),(.27,7.00,None,.24,(.09,.04,-.02)),(0,7.06,None,.30,(0,.05,.01)),(.68,7.96,None,.20,(.05,.02,.07)),(.56,7.52,None,.21,(-.09,0,-.07)),(0,7.80,None,.15,(0,.01,.09 if n=='A' else .02)),(0,8.02,None,.15,(0,0,.07 if n=='A' else .03)),(.28,8.42,None,.18,(0,.02,.05))):
+            for sg in((1,-1) if x else (1,)):
+                c=np.array([sg*x,y,0.]);near=(np.hypot(q[:,0]-c[0],q[:,1]-c[1])<.10)&(hw>.4);c[2]=z if z is not None else q[near,2].max();w=np.exp(-((q-c)**2).sum(1)/rad**2)*np.clip(hw*1.6,0,1);s.R[:NB]+=w[:,None]*np.array(d)*[sg,1,1]*(1. if n=='A' else .85)
+        s.R[:NB,0]*=1-(.09 if n=='A' else .05)*hw
+        nk=np.exp(-((q[:,1]-6.75)/.42)**4)*h.W[:NB,h.names.index('Neck')];ax_=np.array([0,0,h.J[h.names.index('Neck')][2]+.12]);s.R[:NB]+=(s.R[:NB]-ax_)*[1,0,1]*(nk*.15)[:,None]
         s.sink=np.clip((q[:,1]-6.25)/.8,0,1)*(h.W[:NB,[h.names.index('Neck'),h.names.index('Head')]].sum(1)>.35)
         j=lambda k:h.J[h.names.index(k)];s.head=h.names.index('Head')
         for sd in('Left','Right'):
@@ -98,12 +104,12 @@ class Actor:
                     for a in range(4): FF.append((b+i*4+a,b+i*4+(a+1)%4,b+i*4+4+(a+1)%4,b+i*4+4+a))
         k=0
         if s.n=='A':
-            for ph,cnt,ln,lift in((1.35,3,.50,.42),(1.02,7,.54,.36),(.66,9,.50,.28),(.30,10,.42,.18),(-.02,9,.34,.1)):
+            for ph,cnt,ln,lift in((1.35,3,.66,.52),(1.00,6,.76,.44),(.64,7,.70,.34),(.28,8,.54,.22),(-.02,8,.36,.12)):
                 for i in range(cnt):
                     th=2*np.pi*(i+.5*(cnt%2))/cnt+R.uniform(-.12,.12);fr=np.cos(th)
                     if ph<.5 and fr>.25: continue
-                    k+=1;lock(th,ph+R.uniform(-.06,.06),ln*R.uniform(.85,1.2),.27,lift,(np.sin(th)*.9,.35 if ph>.6 else -.5,-.55+fr*.2),k)
-            for x,ln in((-.66,.50),(-.34,.62),(.02,.50),(.36,.60),(.68,.48)): k+=1;lock(x,.98,ln,.29,.30,(x*.75-.10,-1,.55),k)
+                    k+=1;lock(th,ph+R.uniform(-.06,.06),ln*R.uniform(.85,1.2),.37,lift,(np.sin(th)*.9,.35 if ph>.6 else -.5,-.55+fr*.2),k)
+            for x,ln in((-.62,.58),(-.20,.78),(.24,.60),(.64,.56)): k+=1;lock(x,.98,ln,.36,.30,(x*.75-.10,-1,.55),k)
         else:
             for ph,cnt,ln,lift in((1.30,4,.40,.10),(.95,8,.44,.10),(.58,9,.40,.08),(.22,9,.34,.05)):
                 for i in range(cnt):
