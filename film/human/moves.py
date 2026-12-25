@@ -75,6 +75,7 @@ class Move:
                 if any(k==sd and a<=f<=b for k,a,b in s.kicks): continue
                 F,T=s.feet[sd];d=np.array([np.interp(f,F,T[:,c]) for c in range(3)])*w;n=h.names.index(sd+'Foot');Q=s.bend(Q,G,sd+'UpLeg',sd+'Leg',sd+'Foot',G0[n]*w+G[n]*(1-w)+d)
         elif s.shift is not None: r=r+np.array(s.shift(f))/s.scale
+        Q=s.nail(Q,f)
         if s.gaze is not None:  # the eyes stay on the other fighter however the body turns
             to,w=s.gaze(f)
             if w>0:
@@ -91,6 +92,13 @@ class Move:
                 if w<=0: continue
                 G=h.joints(Q,r);T=(P+[0,s.low(f),0])/s.scale;up,mid,end=(limb+'Arm',limb+'ForeArm',limb+'HandFinger1') if 'Foot' not in limb else (limb.replace('Foot','UpLeg'),limb.replace('Foot','Leg'),limb);e=G[h.names.index(end)];Q=s.bend(Q,G,up,mid,end,e+(T-e)*w,.97)
         return Q,r
+    def nail(s,Q,f):
+        """a planted boot keeps its angle too, so the toe does not swivel"""
+        if not s.stay: return Q
+        if not hasattr(s,'foot0'): s.foot0=s.raw0(0)[0]
+        Q=Q.copy()
+        for sd in('Left','Right'): k=s.kids(s.h.names.index(sd+'Foot'));Q[k]=s.foot0[k]
+        return Q
     def low(s,f):
         k=round(f,2)
         if k not in s.lc: Q,r=s.raw(f,False);s.lc[k]=s.h.skin(Q,r,s.a.R)[:NB:3,1].min()-(0 if s.air is None else s.air(f))

@@ -44,8 +44,8 @@ SOLE=(Actor.ref if Actor.ref is not None else Human(REFSHAPE,1.).V)[:NB,1].min()
 def region(a,R,t):
     """costume zones straight from body coordinates, so edges are razor clean. 1 skin 2 suit 3 accent 4 glove 5 boot 6 hair 7 beard"""
     x,y,z=np.abs(R[...,0]),R[...,1],R[...,2];o=np.full(x.shape,2,np.uint8);arm=t>.02
-    if a=='A': yk=5.02+.62*np.clip(x/1.9,0,1)-.28*np.clip(1-x/.5,0,1);o[(y>yk)&(~arm|(t<.33))]=3;col=6.30+.42*x+np.where(z>.3,-.32*np.clip(1-x/.62,0,1),.12);o[y>col-.17]=2;o[y>col]=1;o[t>1.42]=4;o[(t>1.42)&(t<1.50)]=8;o[(y<1.62)&(y>1.20)&~arm]=5;o[(y<1.66)&(y>1.16)&(x<.26)&(z>0)&~arm]=8;em=x/.36+np.abs(y-4.95)/.50;o[(em<1)&(z>0)&~arm]=8;o[(em<.42)&(z>0)&~arm]=2;o[(y<-4.75+.35*np.clip(z*1.2,-1,1))&~arm]=5
-    else: o[(x<.36*(y-3.35))&(y>3.35)&(z>.15)&~arm]=3;col=6.22+.42*x+np.where(z>.3,-.12,.12);o[y>col]=1;o[(y<1.6)&(y>1.18)&~arm]=5;o[t>1.55]=4;o[(t>1.55)&(t<1.62)]=8;o[(y<-3.7+.3*np.clip(z*1.2,-1,1))&~arm]=5
+    if a=='A': yk=5.02+.62*np.clip(x/1.9,0,1)-.28*np.clip(1-x/.5,0,1);o[(y>yk)&(~arm|(t<.33))]=3;fz=np.clip((z+.25)/.8,0,1);fz=fz*fz*(3-2*fz);col=6.30+.42*np.minimum(x,.8)+.12*(1-fz)-.32*np.clip(1-x/.62,0,1)*fz;o[y>col-.17]=2;o[y>col]=1;o[t>1.42]=4;o[(t>1.42)&(t<1.50)]=8;o[(y<1.62)&(y>1.20)&~arm]=5;o[(y<1.66)&(y>1.16)&(x<.26)&(z>0)&~arm]=8;em=x/.36+np.abs(y-4.95)/.50;o[(em<1)&(z>0)&~arm]=8;o[(em<.42)&(z>0)&~arm]=2;o[(y<-4.75+.35*np.clip(z*1.2,-1,1))&~arm]=5
+    else: o[(x<.36*(y-3.35))&(y>3.35)&(z>.15)&~arm]=3;fz=np.clip((z+.25)/.8,0,1);fz=fz*fz*(3-2*fz);col=6.22+.42*np.minimum(x,.8)+.12-.24*fz;o[y>col]=1;o[(y<1.6)&(y>1.18)&~arm]=5;o[t>1.55]=4;o[(t>1.55)&(t<1.62)]=8;o[(y<-3.7+.3*np.clip(z*1.2,-1,1))&~arm]=5
     ear=(x>.80)&(y<8.45);o[(o==1)&~ear&(y>hairline(R)+.05*np.abs(((np.arctan2(R[...,0],z-.4)*5)%1)*2-1)*(1 if a=='A' else .2))]=6
     if a=='B':
         jaw=(y<7.74-.10*np.clip(x/.4,0,1)+.42*np.clip((x-.52)/.2,0,1))&(y>6.93+.25*np.clip(.75-z,0,1))&(z>.22)&(o==1);mouth=((x/.255)**2+((y-7.455)/.115)**2)<1;ms=(x<.33)&(y<7.70)&(y>7.56-.25*np.clip(x-.18,0,1));o[jaw&~mouth&((y<7.56)|ms|(x>.33))]=7
@@ -79,7 +79,7 @@ def ink(S,d,A,sun,lw=1.,flat=None):
     e=np.zeros((h,w),np.uint8);inn=e.copy();lock=np.where(hair,np.round(I[...,2]),0);Zf=np.where(al,Z,1e4)
     for ax in(0,1):
         s0=(slice(None,-1),slice(None)) if ax==0 else (slice(None),slice(None,-1));s1=(slice(1,None),slice(None)) if ax==0 else (slice(None),slice(1,None))
-        dz=np.abs(Zf[s0]-Zf[s1]);mth=(np.abs(R[s0][...,0])<.36)&(R[s0][...,1]>7.25)&(R[s0][...,1]<7.66);eyz=(R[s0][...,1]>8.02)&(R[s0][...,1]<8.36)&(np.abs(R[s0][...,0])<.6);lim=np.where(face[s0]&face[s1],np.where(mth|eyz,9.,.15),np.where((I[s0][...,0]>2.1)&(I[s0][...,0]<5),.09,.30));out=(who[s0]!=who[s1])|(dz>lim*1.6);e[s0]|=out;q=((zone[s0]!=zone[s1])|((dz>lim*.75)&~hair[s0])|((lock[s0]!=lock[s1])&(dz>.24)))&~out;inn[s0]|=q
+        dz=np.abs(Zf[s0]-Zf[s1]);mth=(np.abs(R[s0][...,0])<.36)&(R[s0][...,1]>7.25)&(R[s0][...,1]<7.66);eyz=(R[s0][...,1]>8.02)&(R[s0][...,1]<8.36)&(np.abs(R[s0][...,0])<.6);lim=np.where(face[s0]&face[s1],np.where(mth|eyz,9.,.15),np.where((I[s0][...,0]>2.1)&(I[s0][...,0]<5),.09,.30));out=(who[s0]!=who[s1])|(dz>lim*1.6);e[s0]|=out;q=((zone[s0]!=zone[s1])|((dz>lim*.75)&~hair[s0])|((lock[s0]!=lock[s1])&(dz>.42)))&~out;inn[s0]|=q
     el=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(r,r));r1=max(3,int(round(4.0*K*lw))|1);r2=max(3,int(round(2.6*K*lw))|1);edge=cv2.dilate(e,el(r1))|cv2.dilate(inn,el(r2));outer=(cv2.GaussianBlur(cv2.dilate(e,el(r1)).astype(np.float32),(0,0),1.1)>.5);edge=(cv2.GaussianBlur(edge.astype(np.float32),(0,0),1.1)>.5)|outer;soft=edge&~outer;rgb[outer]=INK if flat is None else flat[1];rgb[soft]=rgb[soft]*.34 if flat is None else flat[1];alpha=(al|edge).astype(np.float32)
     # hand-placed lines and faces, kept to the skin they belong to
     for a in (A if flat is None else []):

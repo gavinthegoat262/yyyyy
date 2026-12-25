@@ -69,6 +69,7 @@ class Actor:
         foot=np.clip((-7.2-q[:,1])/.4,0,1)[:,None];Z=s.R[:NB].copy();deg=np.bincount(ED.ravel(),minlength=NB)[:,None]
         for _ in range(14): M=np.stack([np.bincount(ED[:,0],Z[ED[:,1],c],NB)+np.bincount(ED[:,1],Z[ED[:,0],c],NB) for c in range(3)],1)/np.maximum(deg,1);Z=Z*(1-foot*.6)+M*foot*.6
         s.R[:NB]=Z+normals(Z,3)*foot*.15;yb=s.R[:NB,1];lo=yb.min();fl=np.clip((lo+.62-yb)/.3,0,1)*(foot[:,0]>.5);s.R[:NB,1]=yb*(1-fl)+(lo-.04)*fl
+        hw=h.W[:NB,h.names.index('Head')];jy=h.J[h.names.index('Head')][1];s.R[:NB,1]-=(s.R[:NB,1]-jy)*hw*(.075 if n=='A' else .05)
         j=lambda k:h.J[h.names.index(k)];s.head=h.names.index('Head')
         # drawn lines are placed on one body and carried to the other by shared topology
         r=Actor.ref[:NB];t=np.zeros(NB)  # arm coordinate: 0 shoulder, 1 elbow, 2 wrist, 3 hand
@@ -118,7 +119,9 @@ class Actor:
         H=(HV-h.J[s.head])@M.T*h.scale+s.G[s.head]
         for sd in('Left','Right'):  # with the arm down, press the shoulder cap into a slope running out of the neck
             S0,E0,N0=(s.G[h.names.index(k)] for k in(sd+'Arm',sd+'ForeArm','Neck'));up=N0-s.G[h.names.index('Spine1')];up/=np.linalg.norm(up);ar=E0-S0;ar/=np.linalg.norm(ar);k=np.clip((-(ar@up)+.35)/.6,0,1)
-            if k>0: out=S0-N0;out-=up*(out@up);wd=np.linalg.norm(out);out/=wd;d=B-S0;hh=d@up;x=np.clip((B-N0)@out/wd,0,1.6);w=np.exp(-(np.linalg.norm(d,axis=1)/(2.1*h.scale))**4)*np.clip((x-.35)/.4,0,1)*(s.src<NB)*(s.rest[:,1]<6.9);top=.62*h.scale-.30*(x-.6);B=B-up*(np.clip(hh-top*.55,0,9)*.62*w*k)[:,None]
+            if k>0:  # nothing may stand above a straight line from the side of the neck down to the top of the arm
+                out=S0-N0;out-=up*(out@up);wd=np.linalg.norm(out);out/=wd;hh=(B-S0)@up;x=(B-N0)@out/wd;hn=(N0-S0)@up+.10*h.scale;hs=.06*h.scale;ceil=hn+(hs-hn)*np.clip((x-.42)/.62,0,1.7)-.35*h.scale*np.clip(x-1.04,0,1)
+                w=np.clip((x-.42)/.22,0,1)*(np.linalg.norm(B-S0,axis=1)<2.9*h.scale)*(s.src<NB)*(s.rest[:,1]<6.9)*(s.pid[:,0]<.6);over=np.maximum(hh-ceil,0);B=B-up*(over*.86*w*k)[:,None]
         if warp: B=warp(B);H=warp(H)
         s.P=B;s.H=H;s.M=M;return B,H
     def put(s,S):
