@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/973943387363/scratchpad; o=$S/$1; rm -rf $o; shift; rm -f $S/h_*.log; i=0; for a in "$@"; do i=$((i+1)); $S/bv/bin/python fight.py $o 1440 $a > $S/h_$i.log 2>&1 & done; wait; grep -hE "Error|line [0-9]+|done" $S/h_*.log | tail; ffmpeg -v error -y -pattern_type glob -i "$o/*.jpg" -vf "scale=640:-1,tile=3x8" -frames:v 1 $o.png
