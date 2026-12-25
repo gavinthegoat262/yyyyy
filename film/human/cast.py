@@ -39,11 +39,14 @@ def normals(V,k=0,F=FA,E=ED):
     return N
 X='expression/units/caucasian/'
 MUS={k:v for s in 'lr' for k,v in {f'arms/{s}-upperarm-shoulder-muscle-decr':.5,f'arms/{s}-upperarm-muscle-incr':.5,f'arms/{s}-lowerarm-muscle-incr':.6,f'arms/{s}-lowerarm-scale-horiz-incr':.25}.items()}
+REFSHAPE={**MALE,**MUS,'macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions':.7,'chin/chin-width-incr':.25,'head/head-square':.3,'neck/neck-scale-horiz-incr':.75,'neck/neck-scale-depth-incr':.5,'neck/neck-scale-vert-decr':.5,'buttocks/buttocks-volume-decr':.9,'torso/measure-shoulder-dist-decr':.7,'torso/torso-vshape-incr':.5,'torso/torso-muscle-dorsi-incr':.5,'torso/torso-muscle-pectoral-decr':.8,'nose/nose-scale-vert-decr':.2}
+ARM={k:v for q in 'lr' for k,v in {f'arms/{q}-upperarm-shoulder-muscle-decr':.25,f'arms/{q}-upperarm-muscle-incr':.8,f'arms/{q}-upperarm-scale-depth-incr':.3,f'arms/{q}-lowerarm-muscle-incr':1.,f'arms/{q}-lowerarm-scale-horiz-incr':.6,f'arms/{q}-lowerarm-scale-depth-incr':.6,f'hands/{q}-hand-scale-incr':.35}.items()}
+TRUNK={'buttocks/buttocks-volume-decr':1.,'hip/hip-scale-horiz-decr':.45,'hip/hip-scale-depth-decr':.4,'torso/measure-hips-circ-decr':.4,'torso/measure-waist-circ-incr':.35,'torso/torso-scale-horiz-incr':.45,'torso/torso-muscle-dorsi-incr':.9,'torso/torso-vshape-incr':.6,'macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions':.7}
 LOOK=dict(
- A=dict(shape={**MALE,**MUS,'macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions':.7,'chin/chin-width-incr':.25,'head/head-square':.3,'neck/neck-scale-horiz-incr':.75,'neck/neck-scale-depth-incr':.5,'neck/neck-scale-vert-decr':.5,'buttocks/buttocks-volume-decr':.9,'torso/measure-shoulder-dist-decr':.7,'torso/torso-vshape-incr':.5,'torso/torso-muscle-dorsi-incr':.5,'torso/torso-muscle-pectoral-decr':.8,'nose/nose-scale-vert-decr':.2},scale=1.,hair='spiky',
-  col=dict(skin=('#dba377','#a46c49'),suit=('#3a4d6e','#25324b'),acc=('#dc6a30','#a4461f'),glove=('#dc6a30','#a4461f'),boot=('#dc6a30','#a4461f'),hair=('#23242f','#14151c'),beard=None,iris='#7a4e1f',brow='#1a1a22')),
- B=dict(shape={**MALE,**MUS,'macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions':.7,'chin/chin-width-incr':.6,'head/head-rectangular':.5,'neck/neck-scale-horiz-incr':1.,'neck/neck-scale-depth-incr':.7,'neck/neck-scale-vert-decr':.5,'buttocks/buttocks-volume-decr':.9,'torso/measure-shoulder-dist-incr':.15,'torso/torso-vshape-incr':.7,'torso/torso-muscle-dorsi-incr':.8,'torso/torso-muscle-pectoral-decr':.6,'nose/nose-hump-incr':.3},scale=1.07,hair='short',
-  col=dict(skin=('#b57a53','#815035'),suit=('#8a3340','#5c1f2c'),acc=('#d3cbbb','#9b9384'),glove=('#37323a','#211d25'),boot=('#37323a','#211d25'),hair=('#d9d4c9','#a8a298'),beard=('#d9d4c9','#a8a298'),iris='#4a6a7a',brow='#c9c3b6')))
+ A=dict(shape={**MALE,**MUS,**ARM,**TRUNK,'head/head-scale-vert-decr':.55,'head/head-scale-horiz-incr':.25,'head/head-square':.6,'chin/chin-width-incr':.7,'chin/chin-bones-incr':.5,'chin/chin-height-decr':.3,'neck/neck-scale-horiz-incr':1.,'neck/neck-scale-depth-incr':.7,'neck/neck-scale-vert-decr':1.,'neck/measure-neck-height-decr':.6,'torso/measure-shoulder-dist-decr':.3,'torso/torso-muscle-pectoral-decr':.5,'nose/nose-scale-vert-decr':.4,'nose/nose-scale-depth-decr':.35,'nose/nose-point-up':.4,'nose/nose-hump-decr':.4},scale=1.,hair='spiky',
+  col=dict(skin=('#dba377','#a46c49'),suit=('#3a4d6e','#25324b'),acc=('#dc6a30','#a4461f'),glove=('#dc6a30','#a4461f'),boot=('#dc6a30','#a4461f'),hair=('#23242f','#14151c'),beard=None,emb=('#efe6d2','#b5a98f'),iris='#7a4e1f',brow='#1a1a22')),
+ B=dict(shape={**MALE,**MUS,**ARM,**TRUNK,'head/head-scale-vert-decr':.5,'head/head-scale-horiz-incr':.4,'head/head-square':.8,'chin/chin-width-incr':1.,'chin/chin-bones-incr':.8,'neck/neck-scale-horiz-incr':1.3,'neck/neck-scale-depth-incr':1.,'neck/neck-scale-vert-decr':1.,'neck/measure-neck-height-decr':.7,'torso/torso-scale-depth-incr':.3,'torso/torso-muscle-pectoral-decr':.4,'nose/nose-scale-vert-decr':.3,'nose/nose-scale-depth-decr':.2,'nose/nose-width1-incr':.4},scale=1.07,hair='short',
+  col=dict(skin=('#b57a53','#815035'),suit=('#8a3340','#5c1f2c'),acc=('#d3cbbb','#9b9384'),glove=('#37323a','#211d25'),boot=('#37323a','#211d25'),hair=('#d9d4c9','#a8a298'),beard=('#d9d4c9','#a8a298'),emb=('#d3cbbb','#9b9384'),iris='#4a6a7a',brow='#c9c3b6')))
 def load(n): return Human({k:v for k,v in LOOK[n]['shape'].items()},LOOK[n]['scale'])
 def subdiv(F,n):
     """one round of Catmull-Clark smoothing as a matrix, so every pose gets rounded outlines cheaply"""
@@ -59,7 +62,8 @@ class Actor:
     ref=None
     def __init__(s,n,who):
         s.n=n;s.who=who;s.L=LOOK[n];s.h=load(n);h=s.h;s.col=s.L['col'];s.R=h.V.copy();s.R[:]=fists(h.V);
-        Actor.ref=load('A').V if Actor.ref is None else Actor.ref;q=Actor.ref[:NB];N=normals(s.R[:NB],2);up=np.clip((q[:,1]-hairline(q))/.30,0,1)*(h.W[:NB,h.names.index('Head')]>.9)*~((np.abs(q[:,0])>.80)&(q[:,1]<8.45));s.R[:NB]+=N*(up*(.10 if n=='A' else .15))[:,None]
+        Actor.ref=Human(REFSHAPE,1.).V if Actor.ref is None else Actor.ref;q=Actor.ref[:NB];N=normals(s.R[:NB],2);up=np.clip((q[:,1]-hairline(q))/.30,0,1)*(h.W[:NB,h.names.index('Head')]>.9)*~((np.abs(q[:,0])>.80)&(q[:,1]<8.45));s.R[:NB]+=N*(up*(.10 if n=='A' else .15))[:,None]
+        tz=np.exp(-((np.abs(q[:,0])-.92)/.42)**2-((q[:,1]-6.12)/.42)**2)*(q[:,1]>5.4);s.R[:NB]+=np.stack([0*tz,tz*(.34 if n=='A' else .44),-.06*tz],1)
         foot=np.clip((-7.2-q[:,1])/.4,0,1)[:,None];Z=s.R[:NB].copy();deg=np.bincount(ED.ravel(),minlength=NB)[:,None]
         for _ in range(14): M=np.stack([np.bincount(ED[:,0],Z[ED[:,1],c],NB)+np.bincount(ED[:,1],Z[ED[:,0],c],NB) for c in range(3)],1)/np.maximum(deg,1);Z=Z*(1-foot*.6)+M*foot*.6
         s.R[:NB]=Z+normals(Z,3)*foot*.15;yb=s.R[:NB,1];lo=yb.min();fl=np.clip((lo+.62-yb)/.3,0,1)*(foot[:,0]>.5);s.R[:NB,1]=yb*(1-fl)+(lo-.04)*fl
@@ -85,18 +89,22 @@ class Actor:
                     for a in range(4): FF.append((b+i*4+a,b+i*4+(a+1)%4,b+i*4+4+(a+1)%4,b+i*4+4+a))
         k=0
         if s.n=='A':
-            for ph,cnt,ln,lift in((1.35,3,.62,.55),(1.02,8,.70,.50),(.66,11,.66,.42),(.30,11,.56,.30),(-.02,9,.46,.2)):
+            for ph,cnt,ln,lift in((1.35,3,.50,.42),(1.02,7,.54,.36),(.66,9,.50,.28),(.30,10,.42,.18),(-.02,9,.34,.1)):
                 for i in range(cnt):
                     th=2*np.pi*(i+.5*(cnt%2))/cnt+R.uniform(-.12,.12);fr=np.cos(th)
                     if ph<.5 and fr>.25: continue
                     k+=1;lock(th,ph+R.uniform(-.06,.06),ln*R.uniform(.85,1.2),.27,lift,(np.sin(th)*.9,.35 if ph>.6 else -.5,-.55+fr*.2),k)
-            for x,ln in((-.70,.72),(-.44,.86),(-.16,.76),(.12,.90),(.40,.76),(.68,.72)): k+=1;lock(x,.98,ln,.29,.30,(x*.75-.10,-1,.55),k)
+            for x,ln in((-.66,.50),(-.34,.62),(.02,.50),(.36,.60),(.68,.48)): k+=1;lock(x,.98,ln,.29,.30,(x*.75-.10,-1,.55),k)
         else:
-            for ph,cnt in((-2.,1),):
+            for ph,cnt,ln,lift in((1.30,4,.40,.10),(.95,8,.44,.10),(.58,9,.40,.08),(.22,9,.34,.05)):
                 for i in range(cnt):
                     th=2*np.pi*(i+.5*(cnt%2))/cnt;fr=np.cos(th)
-                    k+=1;lock(th,0,.01,.01,0,(0,-1,-1),k)
-        s.HV=np.array(VV);s.HF=FF;s.tip=np.array(tip);s.HF4=np.array(FF);s.HE=np.concatenate([s.HF4[:,[i,(i+1)%4]] for i in range(4)]);s.hpid=np.stack([np.full(len(VV),9.),np.full(len(VV),s.who),np.array(idd)],1)
+                    if ph<.8 and fr>.2: continue
+                    k+=1;lock(th,ph,ln*R.uniform(.9,1.15),.25,lift,(np.sin(th)*.35,.1 if ph>.6 else -.55,-1.),k)
+        VV=np.array(VV);O=Actor.ref[:NB][H]  # carry the hair from the reference skull to this one
+        top=O[:,1]>7.9
+        for ax in range(3): m,q=np.polyfit(O[top,ax],s.R[:NB][H][top,ax],1);VV[:,ax]=VV[:,ax]*m+q
+        s.HV=VV;s.HF=FF;s.tip=np.array(tip);s.HF4=np.array(FF);s.HE=np.concatenate([s.HF4[:,[i,(i+1)%4]] for i in range(4)]);s.hpid=np.stack([np.full(len(VV),9.),np.full(len(VV),s.who),np.array(idd)],1)
     def face(s,**ex): s.ex=ex
     def verts(s,Q,root,lag=None,warp=None):
         """posed skin and hair; lag is a head-space pull on the hair tips, warp stretches points for smears"""
@@ -115,7 +123,7 @@ CACHE={}
 TR=np.concatenate([FA[:,[0,1,2]],FA[:,[0,2,3]]])
 def attach(pts,side=1,where=None):
     """(x,y) on the front (side 1) or back (-1) of the reference body -> triangles and weights"""
-    if Actor.ref is None: Actor.ref=load('A').V
+    if Actor.ref is None: Actor.ref=Human(REFSHAPE,1.).V
     V=Actor.ref[:NB];T=V[TR];out=[];a,b,c=T[:,0,:2],T[:,1,:2],T[:,2,:2];dn=(b[:,0]-a[:,0])*(c[:,1]-a[:,1])-(b[:,1]-a[:,1])*(c[:,0]-a[:,0]);ok=np.abs(dn)>1e-9
     for p in pts:
         x,y=p[:2];u=((x-a[:,0])*(c[:,1]-a[:,1])-(y-a[:,1])*(c[:,0]-a[:,0]))/np.where(ok,dn,1);v=((b[:,0]-a[:,0])*(y-a[:,1])-(b[:,1]-a[:,1])*(x-a[:,0]))/np.where(ok,dn,1);m=ok&(u>=-1e-6)&(v>=-1e-6)&(u+v<=1+1e-6)

@@ -7,7 +7,7 @@ A,Bb=Actor('A',1),Actor('B',2)
 def breathe(m,k,a=1.): m.lay+=[('LowerBack',Z3,lambda t:-m.face*(4+4*a*math.sin(t/2.6+k))),('Spine1',Z3,lambda t:-m.face*4*a*math.sin(t/2.6+k-.8)),('Neck',Z3,lambda t:m.face*4*a*math.sin(t/2.6+k-1.4))]
 def idle():
     a=Move(A,1,(-7.2,0)).clip(B14,[(0,4272),(40,4366)],4446,'LeftHand');b=Move(Bb,-1,(7.2,0)).clip(B13,[(0,1150),(40,1262)],1326,'RightHand',24)
-    a.stay=b.stay=True
+    a.stay=True
     for m,k in((a,0),(b,2)): m.shift=lambda t,k=k:(.7*math.sin(t/5+k),-.6+.45*math.sin(t/2.6+k),0)
     return a,b
 def stare(): m=Move(A,1).clip(B14,[(0,4396),(20,4424)],4446,'LeftHand');breathe(m,0,.8);m.lay+=[('LeftArm',Z3,lambda t:-46),('RightArm',Z3,lambda t:-46)];return m,None
@@ -28,7 +28,7 @@ def trade():
     b.lay+=[('LeftArm',Z3,curve((4,0),(7,44),(10,46),(13,16),(18,0)))]
     b.shift=lambda t:(0,curve((20,0),(24,-3.6),(28,-3.8),(32,0),(34,.5),(38,0))(t),0);a.shift=lambda t:(0,curve((0,-.9),(5,-.2),(9,-.7),(12,-.2),(16,-.9),(19,0),(30,0),(46,-.4),(50,-2.2),(58,-1.6))(t),0)
     h=lambda t,P,k: HITS.append((t,P,k))
-    h(5,strike(a,b,5,'Right',D=6.6,p=.85,lead=5,knock=1.6),1.);h(12,strike(a,b,12,'Left',D=6.9,part='Spine1',off=(0,-1.2,0),p=1.15,lead=5,knock=1.6),1.);h(19,strike(a,b,19,'Right',D=6.4,p=1.15,lead=5,knock=2.2,twist=62),1.25)
+    h(5,strike(a,b,5,'Right',D=6.6,p=.85,lead=5,knock=1.6),1.);h(12,strike(a,b,12,'Left',D=7.4,part='Spine1',off=(0,-1.2,0),p=1.15,lead=5,knock=1.6),1.);h(19,strike(a,b,19,'Right',D=6.4,p=1.15,lead=5,knock=2.2,twist=62),1.25)
     strike(a,b,27,'Left',D=6.0,off=(0,4.2,0),lead=5,land=False)
     b.kicks=[('Right',41,55)];h(33,strike(b,a,33,'Right',D=5.6,off=(0,.1,0),p=1.15,lead=5,knock=2.),1.4)
     h(45,strike(b,a,45,'RightFoot',D=9.6,part='Spine',off=(-.3,.1,0),p=.45,lead=5,knock=0,hold=.4),1.5);a.go(45,56,-17,snap=True);a.lay+=[('LeftArm',Z3,lambda t:-20*sm(lin(t,34,37))*(1-sm(lin(t,54,60)))),('RightArm',Z3,lambda t:-16*sm(lin(t,35,38))*(1-sm(lin(t,55,61))))]
@@ -131,7 +131,7 @@ mid=lambda m,f,n='Hips':(m[0].joint(f,n)+m[1].joint(f,n))/2
 def smooth(fn,f,r=3): return np.mean([fn(f+i) for i in range(-r,r+1)],0)
 SH={}
 f0=lambda f:dict(A=('set','set'),B=('set','set'))
-SH['1wide']=Shot(n=12,mk=idle,step=2,eye=lambda m,f:np.array([-13.+.10*f,7.4,28.-.25*f]),look=lambda m,f:np.array([-.4,8.3,.3]),fov=38,roll=5,bg='coast',g=.66,x0=300,run=lambda f:14*f,face=f0)
+SH['1wide']=Shot(n=12,mk=idle,step=2,eye=lambda m,f:np.array([-12.6,7.4,27.]),look=lambda m,f:np.array([-.4,8.3,.3]),fov=38,roll=5,bg='coast',g=.66,x0=300,cam2=lambda f:(0,0,1+.0035*f),face=f0)
 SH['2eyesA']=Shot(n=8,mk=stare,step=2,eye=lambda m,f:m[0].joint(6,'Head')+[15,.1,5.5],look=lambda m,f:m[0].joint(6,'Head')+[0,.22,.2],fov=12,bg='close',g=.8,x0=1500,cam2=lambda f:(-20+5*f,0,1.0+.012*f),face=lambda f:dict(A=('set','set' if f<4 else 'grit')),shadow=0,only='A')
 SH['3eyesB']=Shot(n=6,mk=glare,step=2,eye=lambda m,f:m[1].joint(6,'Head')+[-15,-.4,6.5],look=lambda m,f:m[1].joint(6,'Head')+[-.2,.22,.1],fov=12.5,bg='close',g=.8,x0=3600,cam2=lambda f:(20-5*f,0,1.0+.012*f),face=lambda f:dict(B=('set','set') if f<2 else ('shock','grit')),shadow=0,only='B')
 def fxd(p,f,pr,m):
