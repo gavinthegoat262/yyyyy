@@ -15,7 +15,7 @@ def rig(h,b):
 def polar(M): U,_,V=np.linalg.svd(M);d=np.linalg.det(U@V);U[...,:,2]*=d[...,None];return U@V
 class Move:
     def __init__(s,a,face,at=(0,0)):
-        s.a,s.h,s.face,s.scale=a,a.h,face,a.h.scale;s.at=np.array([at[0],0,at[1]],float);s.segs=[];s.lay=[];s.dk=[];s.reach=[];s.kicks=[];s.air=s.shift=None;s.lock=True;s.free=999;s.lc={};s.feet=None;s.rest=[]
+        s.a,s.h,s.face,s.scale=a,a.h,face,a.h.scale;s.at=np.array([at[0],0,at[1]],float);s.segs=[];s.lay=[];s.dk=[];s.reach=[];s.kicks=[];s.air=s.shift=None;s.lock=True;s.free=999;s.lc={};s.feet=None;s.rest=[];s.stay=False;s.lay+=[('LeftShoulder',X3,lambda t,d=-11*face:d),('RightShoulder',X3,lambda t,d=11*face:d)]
     def kids(s,j):
         k=[j]
         for i in range(len(s.h.names)):
@@ -53,7 +53,7 @@ class Move:
             P=np.array([g[h.names.index(sd+'Foot')] for g in J])[:,[0,2]];T=np.zeros((len(F),3));i=0;an=P[0].copy();n=3;hold=0;air=lambda f:any(k==sd and a<=f<=b for k,a,b in s.kicks)
             while i<len(F):
                 if air(F[i]): T[i]=0;an=P[min(i+1,len(F)-1)].copy();i+=1;hold=0;continue
-                if np.linalg.norm(P[i]-an)>1.15 and hold>0:
+                if np.linalg.norm(P[i]-an)>(1.15 if not s.stay else 9) and hold>0:
                     to=P[min(i+n+2,len(F)-1)]
                     for k in range(n):
                         if i+k<len(F): u=(k+1)/n;q=an+(to-an)*(u*u*(3-2*u));T[i+k]=[q[0]-P[i+k][0],1.25*math.sin(u*math.pi)*min(1,np.linalg.norm(to-an)/1.6),q[1]-P[i+k][1]]
@@ -78,7 +78,7 @@ class Move:
             if w>0: G=h.joints(Q,r);J=(limb+'UpLeg',limb+'Leg',limb+'Foot') if o[0]*s.face<0 else (limb+'Arm',limb+'ForeArm',limb+'HandFinger1');e=G[h.names.index(J[2])];Q=s.bend(Q,G,*J,e+(G[0]+np.array(o)/s.scale-e)*w,.985)
         if aim:
             for limb,t,P,hold in s.reach:
-                w=float(np.interp(f-t,[-2.5,-1,0,hold,hold+4],[0,.62,1,1,0]))
+                w=float(np.interp(f-t,[-2.5,-1,0,hold,hold+4],[0,.4,1,1,0]))
                 if w<=0: continue
                 G=h.joints(Q,r);T=(P+[0,s.low(f),0])/s.scale;up,mid,end=(limb+'Arm',limb+'ForeArm',limb+'HandFinger1') if 'Foot' not in limb else (limb.replace('Foot','UpLeg'),limb.replace('Foot','Leg'),limb);e=G[h.names.index(end)];Q=s.bend(Q,G,up,mid,end,e+(T-e)*w,.97)
         return Q,r
@@ -90,14 +90,23 @@ class Move:
     def pose(s,f):
         a=s.a;h=s.h;Q,r=s.raw(f);y=s.low(f);r=r-np.array([0,y/s.scale,0]);a.verts(Q,r);hd=a.G[a.head];Q0,r0=s.raw(f-1.5);h0=h.joints(Q0,r0)[a.head]*s.scale-[0,s.low(f-1.5),0];v=(hd-h0)/1.5;M=Q[a.head]@h.A[a.head];wind=np.array([-.10+.05*math.sin(f*.55),.03*math.sin(f*.8),0])
         a.verts(Q,r,M.T@(np.clip(-v*[1,.6,1]*.55,-.34,.34)+wind))
+        sel={}
+        for m,limb,t in SWINGS:
+            if m is s and t-2.2<f<t-.2: sg=1 if 'Left' in limb else -1;q=h.V[a.src];sel[limb]=(np.linalg.norm(a.P-a.G[h.names.index(limb)],axis=1)<1.9)&(q[:,0]*sg>.1) if 'Foot' in limb else (a.pid[:,0]>2.05)&(a.pid[:,0]<5)&(q[:,0]*sg>0)
         for limb,t,P,hold in s.reach:  # stretch drawing: whatever the limb cannot reach, it is pulled out to, thinning on the way
-            w=float(np.interp(f-t,[-1.6,-1,0,hold,hold+1.5],[0,.75,1,1,0]))
+            w=float(np.interp(f-t,[-1.6,-1,0,hold,hold+1.5],[0,.3,1,1,0]))
             if w<=0: continue
             leg='Foot' in limb;sg=1 if 'Left' in limb else -1;q=a.h.V[a.src]
             S0,F_=a.G[h.names.index(limb.replace('Foot','UpLeg') if leg else limb+'Arm')],a.G[h.names.index(limb if leg else limb+'HandFinger1')];d=(P-F_)*w;L=np.linalg.norm(d)
             if L<.05: continue
             d*=min(1,5.5/L);part=(q[:,0]*sg>.1)&(q[:,1]<-.3)&(a.pid[:,0]<.02) if leg else (a.pid[:,0]>.02)&(a.pid[:,0]<5)&(q[:,0]*sg>0);u=np.clip((-.3-q[:,1])/6.5,0,1)**1.3 if leg else np.clip(a.pid[:,0]/2.0,0,1)**1.25
             P_=a.P;ax=F_+d-S0;ax/=np.linalg.norm(ax);P_=P_+(part*u)[:,None]*d;c=S0+((P_-S0)@ax)[:,None]*ax;a.P=P_+((c-P_)*min(.2,L*.05))*(part*np.sin(u*np.pi))[:,None]
+        for m,limb,t in SWINGS:  # smear drawing: for a frame or two the real fist or boot is dragged out along its own path, in streaks
+            if m is not s or not t-2.2<f<t-.2: continue
+            n=limb if 'Foot' in limb else limb+'HandFinger1';near=sel[limb];foot='Foot' in limb;v=s.joint(f,n)-s.joint(f-1,n);L=np.linalg.norm(v)
+            if L<.5 or not near.any() or foot and f>t-1.5: continue
+            v/=L;P_=a.P;d=P_-P_[near].mean(0);al=d@v;pr=d-al[:,None]*v;q=np.cross(v,[0,0,1.]);q/=np.linalg.norm(q)+1e-6;band=.4+.6*np.abs(np.sin((pr@q)*6.+1.));back=np.clip(.25-al,0,1.)
+            a.P=P_-(near*back*band)[:,None]*v*min(L*.7,1.5 if foot else 3.0)*(1. if f>t-1.5 else .6)
         return a
 # ---- choreography
 HITS=[];SWINGS=[]
