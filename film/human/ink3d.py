@@ -27,7 +27,7 @@ class Mark:
     def pos(s,V): return (V[s.t]*s.b[...,None]).sum(1)
 def both(kind,q,**k): return [Mark(kind,q,**k),Mark(kind,mir(q),**k)]
 circ=lambda x,y,r,n=10:[(x+math.cos(a)*r,y+math.sin(a)*r*1.1) for a in np.linspace(0,2*np.pi,n,False)]
-BODY=[Mark('line',[(0,5.7),(.02,5.1),(0,4.4)],w=3),Mark('line',[(0,4.0),(.02,3.2),(0,2.35)],w=2.8)]+both('line',[(.14,4.28),(.7,4.12),(1.25,4.28),(1.5,4.55)],w=2.4)+both('line',[(.12,3.6),(.34,3.55),(.56,3.64)],w=2.6)+both('line',[(.12,3.1),(.34,3.05),(.54,3.14)],w=2.6)+both('line',[(1.22,3.7),(.9,3.0),(.95,2.3)],w=2.8)+both('line',[(1.15,1.75),(.75,1.2),(.4,.75)],w=3)+both('line',[(.3,6.16),(.8,6.2),(1.5,6.12)],w=2.8)+both('line',[(1.2,-2.85),(1.47,-3.2),(1.78,-2.9)],w=2.8)+both('line',[(1.75,-.2),(1.72,-1.0),(1.55,-1.9)],w=2.6)+[Mark('line',[(0,5.6),(.03,4.2),(0,2.2)],side=-1,w=3)]+both('line',[(.55,5.4),(.75,4.6),(1.45,4.5)],side=-1,w=3)+both('line',[(.1,.42),(.7,.0),(1.45,.35)],side=-1,w=3)+both('line',[(1.2,-3.0),(1.5,-3.1),(1.75,-3.0)],side=-1,w=2.4)
+BODY=[Mark('line',[(0,5.7),(.02,5.1),(0,4.4)],w=3),Mark('line',[(0,4.0),(.02,3.2),(0,2.35)],w=2.8)]+both('line',[(.14,4.28),(.7,4.12),(1.25,4.28),(1.5,4.55)],w=2.4)+both('line',[(.12,3.6),(.34,3.55),(.56,3.64)],w=2.6)+both('line',[(.12,3.1),(.34,3.05),(.54,3.14)],w=2.6)+both('line',[(1.22,3.7),(.9,3.0),(.95,2.3)],w=2.8)+both('line',[(1.15,1.75),(.75,1.2),(.4,.75)],w=3)+both('line',[(.3,6.16),(.8,6.2),(1.5,6.12)],w=2.8)+both('line',[(1.2,-2.85),(1.47,-3.2),(1.78,-2.9)],w=2.8)+both('line',[(1.75,-.2),(1.72,-1.0),(1.55,-1.9)],w=2.6)+[Mark('line',[(0,5.6),(.03,4.2),(0,2.2)],side=-1,w=3)]+both('line',[(.55,5.4),(.75,4.6),(1.45,4.5)],side=-1,w=3)+both('line',[(.1,.42),(.7,.0),(1.45,.35)],side=-1,w=3)+both('line',[(1.2,-3.0),(1.5,-3.1),(1.75,-3.0)],side=-1,w=2.4)+both('line',[(1.30,1.55),(.98,1.42),(.72,1.50)],w=2.2)+both('line',[(1.34,1.25),(1.08,1.12)],w=2.)+both('line',[(.35,.45),(.85,.20),(1.35,.30)],w=2.4)+both('line',[(.45,.05),(.85,-.18)],w=2.)+both('line',[(1.15,-3.55),(1.42,-3.72),(1.7,-3.6)],w=2.2)+both('line',[(1.62,4.05),(1.40,3.55)],w=2.6)+both('line',[(1.5,3.35),(1.32,3.0)],w=2.2)+both('line',[(1.1,2.0),(.6,1.8)],side=-1,w=2.4)+both('line',[(1.25,3.2),(.95,2.6),(1.0,2.2)],side=-1,w=2.4)
 SE=lambda P:[(.29+(p[0]-.29)*.84,8.21+(p[1]-8.21)*.74,*p[2:]) for p in P]
 EYE=SE([(.105,8.165,1),(.17,8.25),(.31,8.285),(.475,8.235,1),(.38,8.13),(.21,8.115)])
 FACE=dict(white=both('fill',EYE),lid=both('line',SE([(.085,8.145),(.165,8.262),(.31,8.298),(.50,8.232)]),w=6.5),low=both('line',SE([(.19,8.105),(.3,8.10),(.41,8.135)]),w=2.4),iris=[Mark('fill',circ(x,8.205,.078)) for x in(.285,-.285)],pupil=[Mark('fill',circ(x,8.205,.034)) for x in(.285,-.285)],
@@ -78,7 +78,7 @@ def ink(S,d,A,sun,lw=1.,flat=None):
     for ax in(0,1):
         s0=(slice(None,-1),slice(None)) if ax==0 else (slice(None),slice(None,-1));s1=(slice(1,None),slice(None)) if ax==0 else (slice(None),slice(1,None))
         dz=np.abs(Zf[s0]-Zf[s1]);mth=(np.abs(R[s0][...,0])<.36)&(R[s0][...,1]>7.25)&(R[s0][...,1]<7.66);eyz=(R[s0][...,1]>8.02)&(R[s0][...,1]<8.36)&(np.abs(R[s0][...,0])<.6);lim=np.where(face[s0]&face[s1],np.where(mth|eyz,9.,.15),.30);out=(who[s0]!=who[s1])|(dz>lim*1.6);e[s0]|=out;q=((zone[s0]!=zone[s1])|((dz>lim*.75)&~hair[s0])|((lock[s0]!=lock[s1])&(dz>.10)))&~out;inn[s0]|=q
-    el=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(r,r));r1=max(3,int(round(4.0*K*lw))|1);r2=max(3,int(round(2.6*K*lw))|1);edge=cv2.dilate(e,el(r1))|cv2.dilate(inn,el(r2));edge=(cv2.GaussianBlur(edge.astype(np.float32),(0,0),1.1)>.5);rgb[edge]=INK if flat is None else flat[1];alpha=(al|edge).astype(np.float32)
+    el=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(r,r));r1=max(3,int(round(4.0*K*lw))|1);r2=max(3,int(round(2.6*K*lw))|1);edge=cv2.dilate(e,el(r1))|cv2.dilate(inn,el(r2));outer=(cv2.GaussianBlur(cv2.dilate(e,el(r1)).astype(np.float32),(0,0),1.1)>.5);edge=(cv2.GaussianBlur(edge.astype(np.float32),(0,0),1.1)>.5)|outer;soft=edge&~outer;rgb[outer]=INK if flat is None else flat[1];rgb[soft]=rgb[soft]*.34 if flat is None else flat[1];alpha=(al|edge).astype(np.float32)
     # hand-placed lines and faces, kept to the skin they belong to
     for a in (A if flat is None else []):
         for grp,mask in(('face',(who==a.who)&~hair&(zone!=2)&(zone!=4)&(zone!=5)),('body',(who==a.who)&~hair&(zone!=1)&(zone!=7)&(I[...,0]<.9))):
@@ -106,7 +106,7 @@ def ink(S,d,A,sun,lw=1.,flat=None):
             else:
                 x=getattr(a,'expr','set');sk=hexc(a.col['skin'][1]);mo=getattr(a,'mouth',x)
                 if a.n=='A': [line(m,sk) for m in FACE['scar']]
-                fill(FACE['nshade'][0],sk);line(FACE['nose'][0]);[line(m) for m in FACE['frown']]
+                fill(FACE['nshade'][0],sk);line(FACE['nose'][0]);[line(m,tuple(int(v*.45) for v in sk)) for m in FACE['frown']]
                 if x=='hit': [line(m) for m in FACE['shut']]
                 else:
                     for i in(0,1):
@@ -115,10 +115,10 @@ def ink(S,d,A,sun,lw=1.,flat=None):
                         line(FACE['lid'][i]);line(FACE['low'][i])
                 for m in FACE['browup' if x in('hit','shock') else 'browang']: fill(m,hexc(a.col['brow']));
                 if mo=='set': line(FACE['shut_m'][0]);fill(FACE['lip'][0],sk)
-                elif mo=='grit': fill(FACE['teeth'][0],(240,235,224));[line(m) for m in FACE['tmid']];line(FACE['tup'][0]);line(FACE['tlow'][0]);[line(m,INK,.6) for m in FACE['fold']]
+                elif mo=='grit': fill(FACE['teeth'][0],(240,235,224));[line(m) for m in FACE['tmid']];line(FACE['tup'][0]);line(FACE['tlow'][0]);[line(m,tuple(int(v*.45) for v in sk),.8) for m in FACE['fold']]
                 else: p=fill(FACE['open'][0],(70,24,28));p is not None and (fill(FACE['oteeth'][0],(240,235,224),p),fill(FACE['tongue'][0],(176,84,88),p));line(FACE['tup'][0])
-                if a.n=='A': [line(m) for m in FACE['cheek']]
+                if a.n=='A': [line(m,tuple(int(v*.5) for v in sk)) for m in FACE['cheek']]
                 if getattr(a,'hurt',0): [line(m) for m in FACE['bruise']]
-            px=sf.toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32);k=(px[...,3:]/255)*(mask&~edge)[...,None];rgb=rgb*(1-k)+px[...,:3]*k
+            px=sf.toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32);k=(px[...,3:]/255)*(mask&~edge)[...,None];rgb=rgb*(1-k)+(px[...,:3] if grp=='face' else rgb*.36)*k
     return np.dstack([rgb*alpha[...,None],alpha*255])
 def down(p,W=1920,H=1080): return cv2.resize(p,(W,H),interpolation=cv2.INTER_AREA)

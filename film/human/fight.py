@@ -6,11 +6,11 @@ A,Bb=Actor('A',1),Actor('B',2)
 # ---------------------------------------------------------------- choreography
 def breathe(m,k,a=1.): m.lay+=[('LowerBack',Z3,lambda t:-m.face*(4+4*a*math.sin(t/2.6+k))),('Spine1',Z3,lambda t:-m.face*4*a*math.sin(t/2.6+k-.8)),('Neck',Z3,lambda t:m.face*4*a*math.sin(t/2.6+k-1.4))]
 def idle():
-    a=Move(A,1,(-7.2,0)).clip(B14,[(0,4272),(40,4420)],4446,'LeftHand');b=Move(Bb,-1,(7.2,0)).clip(B13,[(0,1150),(40,1262)],1326,'RightHand',24)
+    a=Move(A,1,(-7.2,0)).clip(B14,[(0,4272),(40,4366)],4446,'LeftHand');b=Move(Bb,-1,(7.2,0)).clip(B13,[(0,1150),(40,1262)],1326,'RightHand',24)
     for m,k in((a,0),(b,2)): m.shift=lambda t,k=k:(.7*math.sin(t/5+k),-.6+.45*math.sin(t/2.6+k),0)
     return a,b
-def stare(): m=Move(A,1).clip(B14,[(0,4396),(20,4424)],4446,'LeftHand');breathe(m,0,.8);return m,None
-def glare(): m=Move(Bb,-1).clip(B14,[(0,4400),(20,4424)],4446,'LeftHand');breathe(m,1,.7);return None,m
+def stare(): m=Move(A,1).clip(B14,[(0,4396),(20,4424)],4446,'LeftHand');breathe(m,0,.8);m.lay+=[('LeftArm',Z3,lambda t:-46),('RightArm',Z3,lambda t:-46)];return m,None
+def glare(): m=Move(Bb,-1).clip(B14,[(0,4400),(20,4424)],4446,'LeftHand');breathe(m,1,.7);m.lay+=[('LeftArm',Z3,lambda t:46),('RightArm',Z3,lambda t:46)];return None,m
 def dash():
     """he takes off: a flat, fist-first rush just above the grass"""
     a=Move(A,1).clip(B14,[(0,2796),(7,2816),(12,2838),(30,2842)],2856,'RightHand');a.lock=False
@@ -18,22 +18,23 @@ def dash():
     a.air=curve((0,0),(3,2.6),(7,4.0),(14,4.4));return a,None
 def trade():
     """right, left, right - then he ducks the fourth, comes up with an uppercut and kicks him away"""
-    HITS.clear()
+    HITS.clear();SWINGS.clear()
     a=Move(A,1,(-12.,0)).clip(B14,[(0,2286),(3,2306),(5,2320),(7,2332),(10,2362),(12,2380),(13,2386)],2320,'RightHand').clip(B14,[(16,2818),(19,2856),(21,2864),(24,2892),(27,2918),(30,2930),(34,2946)],2856,'RightHand').clip(B13,[(38,1244),(60,1262)],1326,'RightHand')
     b=Move(Bb,-1,(0,0)).clip(B13,[(0,1232),(12,1246),(19,1254),(23,1276),(27,1288),(30,1300),(33,1318),(36,1330)],1326,'RightHand').clip(BK,[(40,788),(43,803),(45,815),(48,824),(54,842),(62,852)],815,'RightFoot')
     turn(a.lay,curve((-2,-22),(2,-20),(5,18),(8,16),(12,-20),(15,-24),(19,22),(23,20),(27,-24),(33,-6),(40,0)));a.lay+=[('Spine',Z3,curve((0,-12),(3,-12),(6,8),(10,-6),(13,8),(16,-14),(20,12),(24,-8),(28,-14),(34,4)))]
     b.lay+=[('LowerBack',Z3,curve((21,0),(25,16),(29,14),(33,-8),(37,0)))];turn(b.lay,curve((27,0),(30,-22),(33,20),(38,10),(42,0)))
+    b.lay+=[('RightArm',Z3,curve((0,58),(5,66),(8,52),(11,70),(16,44),(22,0)))]
     b.shift=lambda t:(0,curve((20,0),(24,-3.6),(28,-3.8),(32,0),(34,.5),(38,0))(t),0);a.shift=lambda t:(0,curve((0,-.9),(5,-.2),(9,-.7),(12,-.2),(16,-.9),(19,0),(30,0),(46,-.4),(50,-2.2),(58,-1.6))(t),0)
     h=lambda t,P,k: HITS.append((t,P,k))
-    h(5,strike(a,b,5,'Right',D=6.6,p=.85,lead=5,knock=1.6),1.);h(12,strike(a,b,12,'Left',D=6.4,p=.75,lead=5,knock=1.5,twist=-20),.8);h(19,strike(a,b,19,'Right',D=6.4,p=1.05,lead=5,knock=2.),1.15)
+    h(5,strike(a,b,5,'Right',D=6.6,p=.85,lead=5,knock=1.6),1.);h(12,strike(a,b,12,'Left',D=6.2,part='Spine1',off=(0,-1.2,0),p=1.15,lead=5,knock=1.6),1.);h(19,strike(a,b,19,'Right',D=6.4,p=1.15,lead=5,knock=2.2,twist=62),1.25)
     strike(a,b,27,'Left',D=6.0,off=(0,4.2,0),lead=5,land=False)
     b.kicks=[('Right',41,55)];h(33,strike(b,a,33,'Right',D=5.6,off=(0,.1,0),p=1.15,lead=5,knock=2.),1.4)
-    h(45,strike(b,a,45,'RightFoot',D=9.4,part='Spine1',off=(0,.2,0),p=1.2,lead=5,knock=0),1.5);a.go(45.3,57,-14,snap=True);a.lay+=[('LeftArm',Z3,lambda t:-46*sm(lin(t,46,50))*(1-sm(lin(t,54,60)))),('RightArm',Z3,lambda t:-40*sm(lin(t,47,51))*(1-sm(lin(t,55,61))))]
+    h(45,strike(b,a,45,'RightFoot',D=9.6,part='Spine',off=(-.3,.1,0),p=.45,lead=5,knock=0,hold=.4),1.5);a.go(45,56,-17,snap=True);a.lay+=[('LeftArm',Z3,lambda t:-46*sm(lin(t,46,50))*(1-sm(lin(t,54,60)))),('RightArm',Z3,lambda t:-40*sm(lin(t,47,51))*(1-sm(lin(t,55,61))))]
     a.air=curve((0,0),(45,0),(47,1.1),(50,0),(60,0));return a.reset(),b.reset()
 def finish():
     """he slides to a stop, loads everything into one right hand and lets go"""
-    HITS.clear()
-    a=Move(A,1,(-13,0)).clip(B14,[(0,2770),(4,2788),(8,2801),(10,2812),(12,2832),(14,2856),(18,2862),(27,2872)],2856,'RightHand');b=Move(Bb,-1,(0,0)).clip(B13,[(0,1346),(14,1376),(40,1384)],1326,'RightHand',38)
+    HITS.clear();SWINGS.clear()
+    a=Move(A,1,(-13,0)).clip(B14,[(0,2770),(4,2788),(8,2801),(10,2812),(12,2832),(14,2856),(18,2866),(27,2892)],2856,'RightHand');b=Move(Bb,-1,(0,0)).clip(B13,[(0,1346),(14,1376),(40,1384)],1326,'RightHand',38)
     turn(a.lay,curve((0,-6),(7,-34),(9,-32),(12,22),(16,26)));a.lay+=[('LowerBack',Z3,curve((0,-14),(8,-20),(11,-12),(14,14),(17,18),(27,10))),('Spine1',Z3,curve((0,-8),(8,-16),(11,-16),(15,14),(18,18),(27,8))),('LeftArm',Z3,curve((8,0),(13,-30),(18,-44)))]
     a.shift=lambda t:(0,curve((0,-1.4),(7,-2.6),(9,-2.4),(13,-.2),(27,0))(t),0);a.go(0,5,-1.6)
     HITS.append((14,strike(a,b,14,'Right',D=6.6,off=(0,.35,0),p=.01,lead=5,knock=0,hold=2.5),2.2))
@@ -48,10 +49,12 @@ def flight():
      ('LeftArm',Z3,c((0,84),(5,60),(L,30),(L+3,64),(L+6,20),(L+9,-56),(L+12,-86),(L+16,-104),(40,-106))),('RightArm',Z3,c((0,70),(5,84),(L+1,44),(L+4,40),(L+7,0),(L+10,-68),(L+13,-88),(40,-96))),
      ('LeftUpLeg',Z3,c((0,-30),(4,-44),(L,-30),(L+2,-62),(L+5,-78),(L+7,-40),(L+10,10),(L+12,-14),(L+14,6),(L+17,24),(40,24))),('RightUpLeg',Z3,c((0,-32),(5,-62),(L+1,-52),(L+3,-86),(L+6,-104),(L+8,-70),(L+11,-14),(L+13,-40),(L+16,0),(L+19,6),(40,6))),
      ('LeftLeg',Z3,c((0,-8),(L,10),(L+3,40),(L+6,46),(L+9,10),(L+11,46),(L+15,4),(L+19,-44),(40,-46))),('RightLeg',Z3,c((0,4),(L+1,24),(L+4,30),(L+7,34),(L+10,0),(L+12,40),(L+17,10),(L+21,-34),(40,-36))),('all',X3,c((0,0),(L,6),(L+6,22),(L+11,12),(L+16,4),(40,4)))]
-    b.air=lambda t:max(0,4.6-(max(t,0)/L)**1.7*4.6) if t<L else 1.0*math.sin((t-L-1)/7*math.pi) if L+1<t<L+8 else .9*math.sin((t-L-10)/4*math.pi) if L+10<t<L+14 else -1.7*sm(lin(t,L+14,L+17));return None,b
+    b.air=lambda t:max(0,4.6-(max(t,0)/L)**1.7*4.6) if t<L else 1.0*math.sin((t-L-1)/7*math.pi) if L+1<t<L+8 else .9*math.sin((t-L-10)/4*math.pi) if L+10<t<L+14 else 0
+    b.rest=[('Left',lambda t:sm(lin(t,L+7,L+11)),(-13,-.45,2.2)),('Right',lambda t:sm(lin(t,L+8,L+12)),(-13,-.45,-4.2)),('Left',lambda t:sm(lin(t,L+10,L+14)),(10.5,-.5,1.9)),('Right',lambda t:sm(lin(t,L+12,L+17)),(10.5,-.5,-2.6))]
+    b.lay+=[('LeftFoot',Z3,lambda t:46*sm(lin(t,L+10,L+14))),('RightFoot',Z3,lambda t:46*sm(lin(t,L+12,L+17)))];return None,b
 def after():
-    a=Move(A,1).clip(B14,[(0,4402),(44,4428)],4446,'LeftHand');dn=lambda t:sm(lin(t,9,24));br=lambda t:math.sin(t/3.3)*(1-.35*t/40)
-    a.lay+=[('LowerBack',Z3,lambda t:-7+6*br(t)+5*dn(t)),('Spine1',Z3,lambda t:-6+7*br(t-2)+5*dn(t)),('Neck',Z3,lambda t:7-7*br(t-4)-6*dn(t)),('LeftArm',Z3,lambda t:3*br(t-3)-24*dn(t)),('RightArm',Z3,lambda t:3*br(t-3)-36*sm(lin(t,11,27))),('LeftForeArm',Z3,lambda t:-26*dn(t-3)),('RightForeArm',Z3,lambda t:-26*dn(t-4))]
+    a=Move(A,1).clip(B14,[(0,4402),(44,4428)],4446,'LeftHand');dn=lambda t:sm(lin(t,5,17));br=lambda t:math.sin(t/3.3)*(1-.35*t/40)
+    a.lay+=[('LowerBack',Z3,lambda t:-7+6*br(t)+5*dn(t)),('Spine1',Z3,lambda t:-6+7*br(t-2)+5*dn(t)),('Neck',Z3,lambda t:7-7*br(t-4)-6*dn(t)),('LeftArm',Z3,lambda t:3*br(t-3)-24*dn(t)),('RightArm',Z3,lambda t:3*br(t-3)-36*sm(lin(t,7,19))),('LeftForeArm',Z3,lambda t:-26*dn(t-3)),('RightForeArm',Z3,lambda t:-26*dn(t-4))]
     a.shift=lambda t:(.3*br(t-1)-.3*dn(t),.26*br(t)-.2,0);return a,None
 # ---------------------------------------------------------------- effects drawn on the finished 1080p frame
 class Pen:
@@ -104,27 +107,39 @@ def backdrop(n,g,hy,x,turnx,streak=0,skip=(),W=1920,H=1080):
         else: out=c[...,:3]
     return out
 class Shot:
-    def __init__(s,**k): s.__dict__.update(dict(t0=0,step=1,cam2=lambda f:(0,0,1),bg='meadow',g=.62,x0=0,run=None,streak=0,skip=(),fx=lambda *a:None,face=lambda f:{},neg=(),shadow=1,lw=.72,roll=0,os=1.2,sun=SUN,stop=None),**k)
+    def __init__(s,**k): s.__dict__.update(dict(t0=0,step=1,cam2=lambda f:(0,0,1),bg='meadow',g=.62,x0=0,run=None,streak=0,skip=(),fx=lambda *a:None,face=lambda f:{},neg=(),shadow=1,lw=.56,roll=0,os=1.2,sun=SUN,stop=None),**k)
     def tm(s,f):
         """hit-stop: time stands still for a moment on the big ones"""
         if s.stop is None: return f
         a,n=s.stop;return f if f<=a else max(a,f-n)
 def auto(p,f,pr,m):
     """sparks and spit for whatever landed"""
+    swipe(p,f,pr)
     for t,P,k in HITS:
         u=f-t;x,y=pr(P)
         if u==0: star(p,x,y,190*k,7,(255,214,120),13);star(p,x,y,135*k,5);rays(p,x,y,int(26*k),260+110*k,5)
         if u==1: star(p,x,y,95*k,9)
         if 1<=u<11: spit(p,x,y,u*.9,11+t,1 if P[0]>m[0].joint(t,'Head')[0]-.5 and t!=33 and t!=45 else -1,int(8*k))
+def swipe(p,f,pr,only=None):
+    """smear drawing: on the fastest frame the fist or boot is pulled into one tapered sweep of colour"""
+    for a,limb,t in SWINGS:
+        if not -1.6<f-t<=.1: continue
+        n=limb+'HandFinger1' if 'Foot' not in limb else limb;Q=np.array([pr(a.joint(q,n)) for q in np.linspace(f-1.7,f,9)]);d=np.gradient(Q,axis=0);L=np.linalg.norm(Q[-1]-Q[0])
+        if L<60: continue
+        Q=Q[np.linalg.norm(Q-Q[-1],axis=1)<=430] if L>430 else Q;d=np.gradient(Q,axis=0);L=min(L,430);m_=len(Q)
+        if m_<4: Q=np.stack([np.interp(np.linspace(0,1,9),np.linspace(0,1,m_),Q[:,c]) for c in(0,1)],1);d=np.gradient(Q,axis=0);m_=9
+        N=np.stack([-d[:,1],d[:,0]],1)/(np.linalg.norm(d,axis=1)[:,None]+1e-6);w=np.linspace(0,1,m_)[:,None]**.8*min(46,L*.16);c,dk=((226,112,48),(176,72,30)) if a.a.n=='A' else ((66,60,68),(38,33,40))
+        p.poly(np.concatenate([Q+N*w,(Q-N*w)[::-1]]),c,smooth=False);p.poly(np.concatenate([Q-N*w*.1,(Q-N*w)[::-1]]),dk)
+        for k in(-.45,.3): p.poly(np.concatenate([Q[2:]+N[2:]*(w[2:]*k+1.6),(Q[2:]+N[2:]*(w[2:]*k-1.6))[::-1]]),(255,236,214) if a.a.n=='A' else (120,112,122),.8)
 def jolt(f):
     x=y=0
-    for t,P,k in HITS: a,b=shake(f,t,.010*k,int(5+3*k));x+=a;y+=b
+    for t,P,k in HITS: a,b=shake(f,t,.017*k,int(4+3*k));x+=a;y+=b
     return x,y
 mid=lambda m,f,n='Hips':(m[0].joint(f,n)+m[1].joint(f,n))/2
 def smooth(fn,f,r=3): return np.mean([fn(f+i) for i in range(-r,r+1)],0)
 SH={}
 f0=lambda f:dict(A=('set','set'),B=('set','set'))
-SH['1wide']=Shot(n=14,mk=idle,step=2,eye=lambda m,f:np.array([-3+.10*f,3.2,41-.32*f]),look=lambda m,f:np.array([0,9.6,0]),fov=25,bg='low',g=.6,x0=300,face=f0)
+SH['1wide']=Shot(n=12,mk=idle,step=2,eye=lambda m,f:np.array([-13.+.10*f,3.0,27.-.25*f]),look=lambda m,f:np.array([-.6,9.6,.3]),fov=38,roll=6,bg='coast',g=.66,x0=300,run=lambda f:14*f,face=f0)
 SH['2eyesA']=Shot(n=9,mk=stare,step=2,eye=lambda m,f:m[0].joint(6,'Head')+[15,.1,5.5],look=lambda m,f:m[0].joint(6,'Head')+[0,.22,.2],fov=12,bg='close',g=.8,x0=1500,cam2=lambda f:(-20+5*f,0,1.0+.012*f),face=lambda f:dict(A=('set','set' if f<4 else 'grit')),shadow=0,only='A')
 SH['3eyesB']=Shot(n=8,mk=glare,step=2,eye=lambda m,f:m[1].joint(6,'Head')+[-15,-.4,6.5],look=lambda m,f:m[1].joint(6,'Head')+[-.2,.22,.1],fov=12.5,bg='close',g=.8,x0=3600,cam2=lambda f:(20-5*f,0,1.0+.012*f),face=lambda f:dict(B=('set','set') if f<4 else ('shock','grit')),shadow=0,only='B')
 def fxd(p,f,pr,m):
@@ -136,7 +151,9 @@ def fxd(p,f,pr,m):
         if q>4: puff(p,x-t*150,y+6-t*2,q,i)
 SH['4dash']=Shot(n=12,mk=dash,eye=lambda m,f:np.array([13-.5*f,5.2,27-.7*f]),look=lambda m,f:np.array([1.8,7.4+.17*f,0]),fov=31,roll=-5,bg='track',g=.7,run=lambda f:150*f+4*f*f,streak=70,skip=('front',),cam2=lambda f:(-330+40*f+((f%2)*2-1)*5,0,1.+.012*f),fx=fxd,face=lambda f:dict(A=('set','grit' if f<5 else 'open')),only='A')
 fc=lambda f:dict(A=('hit','open') if 33<=f<40 or 45<=f<54 else ('set','open' if any(0<=f-t<3 for t in(5,12,19,27)) else 'grit'),B=('hit','open') if any(0<=f-t<5 for t in(5,12)) or 19<=f<24 else ('set','open' if any(0<=f-t<4 for t in(33,45)) else 'grit'))
-SH['5combo']=Shot(n=22,mk=trade,eye=lambda m,f:smooth(lambda q:mid(m,q),f)*[1,0,0]+[-3+.22*f,9.2,31-.12*f],look=lambda m,f:smooth(lambda q:mid(m,q),f)*[1,0,0]+[.4,11.3,0],fov=29,roll=2,g=.66,x0=900,cam2=lambda f:(*jolt(f),1.),fx=auto,face=fc)
+hx=lambda m,i,f,n='Head':smooth(lambda q:m[i].joint(q,n),f,2)
+SH['5combo']=Shot(n=9,mk=trade,eye=lambda m,f:np.array([hx(m,1,f)[0]-10.5,6.2,24-.5*f]),look=lambda m,f:np.array([hx(m,1,f)[0]-3.0,10.9,0]),fov=34,roll=-8,bg='coast',g=.7,x0=900,run=lambda f:26*f,cam2=lambda f:(*jolt(f),1.),fx=auto,face=fc)
+SH['5reverse']=Shot(n=13,mk=trade,t0=9,eye=lambda m,f:np.array([hx(m,1,f)[0]+7.5,12.2-.12*(f-9),13.5]),look=lambda m,f:np.array([hx(m,0,f)[0]+2.6,12.8,.2]),fov=36,roll=8,bg='coast',g=.8,x0=1500,run=lambda f:-22*f,cam2=lambda f:(*jolt(f+9),1.+.004*f),fx=auto,face=fc)
 SH['6upper']=Shot(n=17,mk=trade,t0=22,eye=lambda m,f:smooth(lambda q:mid(m,q),f)*[1,0,0]+[8,5.4+.12*(f-22),25],look=lambda m,f:smooth(lambda q:mid(m,q),f)*[1,0,0]+[.2,9.4+2.2*sm(lin(f,28,35)),0],fov=29,roll=-8,bg='coast',g=.7,x0=2200,neg=(33,),cam2=lambda f:(*jolt(f+22),1.+.03*sm(lin(f,8,12))),fx=auto,face=fc)
 def fxk(p,f,pr,m):
     auto(p,f,pr,m)
@@ -145,7 +162,7 @@ def fxk(p,f,pr,m):
         if t<0: continue
         R=random.Random(i);x,y=pr(m[0].joint(b,'Hips')*[1,0,0]+[-.5,0,R.uniform(-.5,2)]);q=(20+t*6)*R.uniform(.7,1.3)*max(0,1-max(0,t-5)/7)
         if q>4: puff(p,x+t*9,y+8-t*3,q,i)
-SH['7kick']=Shot(n=18,mk=trade,t0=39,eye=lambda m,f:np.array([smooth(lambda q:mid(m,q),f,4)[0]-1,7.2,37-.25*(f-39)]),look=lambda m,f:np.array([smooth(lambda q:mid(m,q),f,4)[0],9.2,0]),fov=28,roll=3,g=.62,x0=3000,cam2=lambda f:(*jolt(f+39),1.),fx=fxk,face=fc)
+SH['7kick']=Shot(n=14,mk=trade,t0=39,eye=lambda m,f:np.array([smooth(lambda q:mid(m,q),f,4)[0]-1,7.2,37-.25*(f-39)]),look=lambda m,f:np.array([smooth(lambda q:mid(m,q),f,4)[0],9.2,0]),fov=28,roll=4,bg='coast',g=.66,x0=2900,cam2=lambda f:(*jolt(f+39),1.),fx=fxk,face=fc)
 fx_=lambda f:-7.2+.25*min(f,9)+2.6*sm(lin(f,9,14))+19.*lin(f,16.5,22)**1.2
 def fxf(p,f,pr,m):
     if f<8: R=random.Random(5);x,y=pr(m[0].joint(f,'LeftFoot')*[1,0,1]);[puff(p,x-20-f*16*v,y+6,(24+f*5)*v*max(0,1-f/9),i) for i,v in enumerate((1.,.7,.5))]
@@ -166,10 +183,10 @@ def fxl(p,f,pr,m):
             for i in range(n_): a=-R.uniform(.3,2.7);v=R.uniform(20,58);X_,Y_=x0[0]+math.cos(a)*v*t*.7-t*26,x0[1]+math.sin(a)*v*t*.7+2.9*t*t;q=R.uniform(6,17);z=[(X_+math.cos(k*1.4+i+t*.4)*q*R.uniform(.7,1.2),Y_+math.sin(k*1.4+i+t*.4)*q) for k in range(4)];p.poly(z,(26,19,24));p.poly([(X_+(a_-X_)*.72,Y_+(b_-Y_)*.72) for a_,b_ in z],(112,84,50))
     if f<LAND: rays(p,-1500,560,38,1400,f,al=.55,w=.0045)
 def cam7(f): a=shake(f,LAND,.016,8);b=shake(f,LAND+10,.010,6);return a[0]+b[0]-120*(1-sm(lin(f,0,7))),a[1]+b[1],1+.05*sm(f/30)
-SH['9flight']=Shot(n=30,mk=flight,eye=lambda m,f:np.array([-2,6.2,38]),look=lambda m,f:np.array([0,6.4,0]),fov=24,bg='track',g=.7,x0=0,run=lambda f:(f*120 if f<LAND else LAND*120+(f-LAND)*92-max(0,f-LAND)**2*2.2),streak=61,skip=('front',),cam2=cam7,fx=fxl,face=lambda f:dict(B=('hit','open' if f<LAND+4 else 'grit')),only='B')
+SH['9flight']=Shot(n=27,mk=flight,eye=lambda m,f:np.array([-2,6.2,38]),look=lambda m,f:np.array([0,6.4,0]),fov=24,bg='track',g=.7,x0=0,run=lambda f:(f*120 if f<LAND else LAND*120+(f-LAND)*92-max(0,f-LAND)**2*2.2),streak=61,skip=('front',),cam2=cam7,fx=fxl,face=lambda f:dict(B=('hit','open' if f<LAND+4 else 'grit')),only='B')
 def fxe(p,f,pr,m):
     for i in range(5): R=random.Random(i+40);puff(p,R.uniform(-60,1980)-f*R.uniform(3,7),1110-R.uniform(0,40),R.uniform(60,120)*max(.15,1-f/40),i)
-SH['Aend']=Shot(n=30,mk=after,step=2,eye=lambda m,f:m[0].joint(8,'Head')+[17,-4.2,7],look=lambda m,f:m[0].joint(8,'Head')+[0,-1.7,0],fov=23,bg='low',g=.66,x0=2600,cam2=lambda f:(0,-14*f/30,1+.08*sm(f/30)),face=lambda f:dict(A=('set','open' if f<7 else 'grit' if f<17 else 'set')),fx=fxe,only='A',shadow=0)
+SH['Aend']=Shot(n=22,mk=after,step=2,eye=lambda m,f:m[0].joint(8,'Head')+[17,-4.2,7],look=lambda m,f:m[0].joint(8,'Head')+[0,-1.7,0],fov=23,bg='low',g=.66,x0=2600,cam2=lambda f:(0,-14*f/30,1+.08*sm(f/30)),face=lambda f:dict(A=('set','open' if f<5 else 'grit' if f<13 else 'set')),fx=fxe,only='A',shadow=0)
 ORDER=list(SH);GV=np.array([[-400,0,-400],[-400,0,400],[400,0,400],[400,0,-400.]])
 def frame(S,sh,m,f,cache):
     W,H=1920,1080;k=f-f%sh.step;t=sh.tm(k)+sh.t0;eye,look=np.array(sh.eye(m,t),float),np.array(sh.look(m,t),float);neg=t in sh.neg and sh.tm(k)==k

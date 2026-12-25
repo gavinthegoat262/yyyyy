@@ -15,7 +15,7 @@ def rig(h,b):
 def polar(M): U,_,V=np.linalg.svd(M);d=np.linalg.det(U@V);U[...,:,2]*=d[...,None];return U@V
 class Move:
     def __init__(s,a,face,at=(0,0)):
-        s.a,s.h,s.face,s.scale=a,a.h,face,a.h.scale;s.at=np.array([at[0],0,at[1]],float);s.segs=[];s.lay=[];s.dk=[];s.reach=[];s.kicks=[];s.air=s.shift=None;s.lock=True;s.free=999;s.lc={};s.feet=None
+        s.a,s.h,s.face,s.scale=a,a.h,face,a.h.scale;s.at=np.array([at[0],0,at[1]],float);s.segs=[];s.lay=[];s.dk=[];s.reach=[];s.kicks=[];s.air=s.shift=None;s.lock=True;s.free=999;s.lc={};s.feet=None;s.rest=[]
     def kids(s,j):
         k=[j]
         for i in range(len(s.h.names)):
@@ -73,6 +73,9 @@ class Move:
                 if any(k==sd and a<=f<=b for k,a,b in s.kicks): continue
                 F,T=s.feet[sd];d=np.array([np.interp(f,F,T[:,c]) for c in range(3)])*w;n=h.names.index(sd+'Foot');Q=s.bend(Q,G,sd+'UpLeg',sd+'Leg',sd+'Foot',G0[n]*w+G[n]*(1-w)+d)
         elif s.shift is not None: r=r+np.array(s.shift(f))/s.scale
+        for limb,w,o in s.rest:  # limbs laid out on the ground, relative to the hips
+            w=w(f)
+            if w>0: G=h.joints(Q,r);J=(limb+'UpLeg',limb+'Leg',limb+'Foot') if o[0]*s.face<0 else (limb+'Arm',limb+'ForeArm',limb+'HandFinger1');e=G[h.names.index(J[2])];Q=s.bend(Q,G,*J,e+(G[0]+np.array(o)/s.scale-e)*w,.985)
         if aim:
             for limb,t,P,hold in s.reach:
                 w=float(np.interp(f-t,[-2.5,-1,0,hold,hold+4],[0,.62,1,1,0]))
@@ -97,8 +100,8 @@ class Move:
             P_=a.P;ax=F_+d-S0;ax/=np.linalg.norm(ax);P_=P_+(part*u)[:,None]*d;c=S0+((P_-S0)@ax)[:,None]*ax;a.P=P_+((c-P_)*min(.2,L*.05))*(part*np.sin(u*np.pi))[:,None]
         return a
 # ---- choreography
-HITS=[]
-def turn(lay,g,lag=2):
+HITS=[];SWINGS=[]
+def turn(lay,g,lag=3):
     """hips swing first, chest follows a few frames later"""
     lay+=[('all',Y3,g),('Spine',Y3,lambda t:(g(t-lag)-g(t))*.8)]
 def react(v,t,d,p=1.,low=False,knock=1.6,twist=20):
@@ -106,9 +109,11 @@ def react(v,t,d,p=1.,low=False,knock=1.6,twist=20):
     if low: v.lay+=[('Neck',Z3,lambda x:pulse(x,t+1,d*30*p,2,9)),('Spine1',Z3,lambda x:pulse(x,t,d*30*p,1,11)),('LowerBack',Z3,lambda x:pulse(x,t+1,d*22*p,2,11))]
     else: v.lay+=[('Neck',Z3,lambda x:pulse(x,t,-d*42*p,1,8)),('Neck',Y3,lambda x:pulse(x,t,twist*p,1,8)),('Spine1',Z3,lambda x:pulse(x,t+1,-d*20*p,1,9)),('LowerBack',Z3,lambda x:pulse(x,t+2,-d*14*p,2,9))]
     knock and v.go(t+.5,t+6,d*knock*p,snap=True)
-def strike(a,v,t,limb,D=6.4,part='Head',off=(0,.55,0),p=1.,lead=5,land=True,hold=1.5,**k):
+def strike(a,v,t,limb,D=6.4,part='Head',off=(0,.55,0),p=1.,lead=5,land=True,hold=1.5,bend=1.,**k):
     """close the distance so the blow lands exactly at frame t"""
     d=a.face;h=v.joint(t-.5,part);c=a.joint(t,'Head');z=v.joint(t-.5,'Head')[2] if part!='Head' else h[2];a.go(t-lead,t,h[0]-d*D-c[0],(z-c[2]));P=h+np.array(off,float)+[-d*(.85 if part=='Head' else 2.1),0,0]
-    a.reach.append((limb,t,P+(0 if land else np.array([d*2.,0,0])),hold));a.reset()
+    # the spine winds back, then whips through: hips first, chest a frame later
+    a.lay+=[('LowerBack',Z3,curve((t-lead-1,0),(t-3.5,d*11*bend),(t-.6,-d*11*bend),(t+3,-d*6*bend),(t+7,0))),('Spine1',Z3,curve((t-lead,0),(t-2.5,d*13*bend),(t+.2,-d*13*bend),(t+3.5,-d*7*bend),(t+8,0)))]
+    SWINGS.append((a,limb,t));a.reach.append((limb,t,P+(0 if land else np.array([d*2.,0,0])),hold));a.reset()
     if land: react(v,t,d,p,low=part!='Head',**k)
     return P
