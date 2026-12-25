@@ -15,7 +15,7 @@ def rig(h,b):
 def polar(M): U,_,V=np.linalg.svd(M);d=np.linalg.det(U@V);U[...,:,2]*=d[...,None];return U@V
 class Move:
     def __init__(s,a,face,at=(0,0)):
-        s.a,s.h,s.face,s.scale=a,a.h,face,a.h.scale;s.at=np.array([at[0],0,at[1]],float);s.segs=[];s.lay=[];s.dk=[];s.reach=[];s.kicks=[];s.air=s.shift=None;s.lock=True;s.free=999;s.lc={};s.feet=None;s.rest=[];s.stay=False;s.gaze=None;s.lay+=[('LeftShoulder',X3,lambda t,d=-11*face:d),('RightShoulder',X3,lambda t,d=11*face:d)]
+        s.a,s.h,s.face,s.scale=a,a.h,face,a.h.scale;s.at=np.array([at[0],0,at[1]],float);s.segs=[];s.lay=[];s.dk=[];s.reach=[];s.kicks=[];s.air=s.shift=None;s.lock=True;s.free=999;s.lc={};s.feet=None;s.rest=[];s.stay=False;s.gaze=None;s.guide=[];s.lay+=[('LeftShoulder',X3,lambda t,d=-15*face:d),('RightShoulder',X3,lambda t,d=15*face:d)]
     def kids(s,j):
         k=[j]
         for i in range(len(s.h.names)):
@@ -60,9 +60,11 @@ class Move:
                     an=to.copy();i+=n;hold=0
                 else: T[i]=[an[0]-P[i][0],0,an[1]-P[i][1]];i+=1;hold+=1
             s.feet[sd]=(F,T)
-    def bend(s,Q,G,up,mid,end,t,mx=.997):
+    def bend(s,Q,G,up,mid,end,t,mx=.997,pole=None,pw=1.):
         """two-bone limb: put the end at t, keeping the bend on the side it was"""
-        ix=s.h.names.index;H,K,A=G[ix(up)],G[ix(mid)],G[ix(end)];l1,l2=np.linalg.norm(K-H),np.linalg.norm(A-K);u=t-H;R=np.linalg.norm(u);u=u/R;R=min(max(R,abs(l1-l2)*1.02),(l1+l2)*mx);t=H+u*R;a=(l1*l1-l2*l2+R*R)/(2*R);b=math.sqrt(max(0,l1*l1-a*a));p=(K-H)-u*((K-H)@u);p/=np.linalg.norm(p)+1e-9;k=H+u*a+p*b;Q=Q.copy();i,j=s.kids(ix(up)),s.kids(ix(mid));i=[x for x in i if x not in j]
+        ix=s.h.names.index;H,K,A=G[ix(up)],G[ix(mid)],G[ix(end)];l1,l2=np.linalg.norm(K-H),np.linalg.norm(A-K);u=t-H;R=np.linalg.norm(u);u=u/R;R=min(max(R,abs(l1-l2)*1.02),(l1+l2)*mx);t=H+u*R;a=(l1*l1-l2*l2+R*R)/(2*R);b=math.sqrt(max(0,l1*l1-a*a));p=(K-H)-u*((K-H)@u);p/=np.linalg.norm(p)+1e-9
+        if pole is not None: q=np.array(pole,float);q-=u*(q@u);q/=np.linalg.norm(q)+1e-9;p=p*(1-pw)+q*pw;p-=u*(p@u);p/=np.linalg.norm(p)+1e-9
+        k=H+u*a+p*b;Q=Q.copy();i,j=s.kids(ix(up)),s.kids(ix(mid));i=[x for x in i if x not in j]
         leg='Leg' in mid;i=[ix(up)] if leg else i;j=[ix(mid)] if leg else j;Q[i]=rotv(K-H,k-H)@Q[i];Q[j]=rotv(A-K,t-k)@Q[j];return Q
     def raw(s,f,aim=True):
         Q,r=s.raw0(f);h=s.h
@@ -80,6 +82,9 @@ class Move:
         for limb,w,o in s.rest:  # limbs laid out on the ground, relative to the hips
             w=w(f)
             if w>0: G=h.joints(Q,r);J=(limb+'UpLeg',limb+'Leg',limb+'Foot') if o[0]*s.face<0 else (limb+'Arm',limb+'ForeArm',limb+'HandFinger1');e=G[h.names.index(J[2])];Q=s.bend(Q,G,*J,e+(G[0]+np.array(o)/s.scale-e)*w,.985)
+        for limb,w,bone,o,pole in s.guide:  # a hand carried where the drawing wants it: (forward, up, to the person's right) from a joint
+            w=w(f)
+            if w>0: G=h.joints(Q,r);o=np.array(o(f) if callable(o) else o,float)*[s.face,1,s.face]/s.scale;e=G[h.names.index(limb+'HandFinger1')];Q=s.bend(Q,G,limb+'Arm',limb+'ForeArm',limb+'HandFinger1',e+(G[h.names.index(bone)]+o-e)*w,.97,np.array(pole,float)*[s.face,1,s.face],min(1,w*1.6))
         if aim:
             for limb,t,P,hold in s.reach:
                 w=float(np.interp(f-t,[-2.5,-1,0,hold,hold+4],[0,.4,1,1,0]))

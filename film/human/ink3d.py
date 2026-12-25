@@ -120,7 +120,6 @@ def ink(S,d,A,sun,lw=1.,flat=None):
                 if mo=='set': line(FACE['shut_m'][0]);fill(FACE['lip'][0],sk)
                 elif mo=='grit': fill(FACE['teeth'][0],(240,235,224));[line(m) for m in FACE['tmid']];line(FACE['tup'][0]);line(FACE['tlow'][0]);[line(m,tuple(int(v*.45) for v in sk),.8) for m in FACE['fold']]
                 else: p=fill(FACE['open'][0],(70,24,28));p is not None and (fill(FACE['oteeth'][0],(240,235,224),p),fill(FACE['tongue'][0],(176,84,88),p));line(FACE['tup'][0])
-                if a.n=='A': [line(m,tuple(int(v*.5) for v in sk)) for m in FACE['cheek']]
                 if getattr(a,'hurt',0): [line(m) for m in FACE['bruise']]
             px=sf.toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32);k=(px[...,3:]/255)*(mask&~edge)[...,None];rgb=rgb*(1-k)+(px[...,:3] if grp=='face' else rgb*.28)*k
     return np.dstack([rgb*alpha[...,None],alpha*255])

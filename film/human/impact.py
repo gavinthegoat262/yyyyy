@@ -152,8 +152,9 @@ def dust(pen, x, y, size, age, seed, lean=0.0):
     for u in us:
         e = (u / crest) if u < crest else (1 - u) / (1 - crest)
         env.append(max(0.0, e) ** .7 * base.uniform(.55, 1.2))
-    env[0] = env[-1] = 0.0
+    env[0] = env[-1] = 0.0; env[1] *= .6; env[-2] = min(env[-2], .34); env[-3] = min(env[-3], .7)   # both ends run out low
     lumps = [base.choice((.03, .05, .09, .14, .24)) for _ in range(n)]
+    lumps[0] = min(lumps[0], .05); lumps[-1] = .03
     foot_j = [base.uniform(-.035, .035) for _ in range(9)]
 
     if age <= 8:
