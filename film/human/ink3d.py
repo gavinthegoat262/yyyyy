@@ -44,8 +44,8 @@ SOLE=(Actor.ref if Actor.ref is not None else Human(REFSHAPE,1.).V)[:NB,1].min()
 def region(a,R,t):
     """costume zones straight from body coordinates, so edges are razor clean. 1 skin 2 suit 3 accent 4 glove 5 boot 6 hair 7 beard"""
     x,y,z=np.abs(R[...,0]),R[...,1],R[...,2];o=np.full(x.shape,2,np.uint8);arm=t>.02
-    if a=='A': yk=5.02+.62*np.clip(x/1.9,0,1)-.28*np.clip(1-x/.5,0,1);o[(y>yk)&(~arm|(t<.33))]=3;fz=np.clip((z+.25)/.8,0,1);fz=fz*fz*(3-2*fz);col=6.30+.42*np.minimum(x,.8)+.12*(1-fz)-.32*np.clip(1-x/.62,0,1)*fz;o[y>col-.17]=2;o[y>col]=1;o[t>1.42]=4;o[(t>1.42)&(t<1.50)]=8;o[(y<1.62)&(y>1.20)&~arm]=5;o[(y<1.66)&(y>1.16)&(x<.26)&(z>0)&~arm]=8;em=x/.36+np.abs(y-4.95)/.50;o[(em<1)&(z>0)&~arm]=8;o[(em<.42)&(z>0)&~arm]=2;o[(y<-4.75+.35*np.clip(z*1.2,-1,1))&~arm]=5
-    else: o[(x<.36*(y-3.35))&(y>3.35)&(z>.15)&~arm]=3;fz=np.clip((z+.25)/.8,0,1);fz=fz*fz*(3-2*fz);col=6.22+.42*np.minimum(x,.8)+.12-.24*fz;o[y>col]=1;o[(y<1.6)&(y>1.18)&~arm]=5;o[t>1.55]=4;o[(t>1.55)&(t<1.62)]=8;o[(y<-3.7+.3*np.clip(z*1.2,-1,1))&~arm]=5
+    if a=='A': yk=5.02+.62*np.clip(x/1.9,0,1)-.28*np.clip(1-x/.5,0,1);o[(y>yk)&(~arm|(t<.33))]=3;fz=np.clip((z+.25)/.8,0,1);fz=fz*fz*(3-2*fz);col=6.30+.42*x+1.6*np.maximum(x-.66,0)+.12*(1-fz)-.32*np.clip(1-x/.62,0,1)*fz;o[y>col-.17]=2;o[y>col]=1;o[t>1.42]=4;o[(t>1.42)&(t<1.50)]=8;o[(y<1.62)&(y>1.20)&~arm]=5;o[(y<1.66)&(y>1.16)&(x<.26)&(z>0)&~arm]=8;em=x/.36+np.abs(y-4.95)/.50;o[(em<1)&(z>0)&~arm]=8;o[(em<.42)&(z>0)&~arm]=2;o[(y<-4.75+.35*np.clip(z*1.2,-1,1))&~arm]=5
+    else: o[(x<.36*(y-3.35))&(y>3.35)&(z>.15)&~arm]=3;fz=np.clip((z+.25)/.8,0,1);fz=fz*fz*(3-2*fz);col=6.22+.42*x+1.6*np.maximum(x-.66,0)+.12-.24*fz;o[y>col]=1;o[(y<1.6)&(y>1.18)&~arm]=5;o[t>1.55]=4;o[(t>1.55)&(t<1.62)]=8;o[(y<-3.7+.3*np.clip(z*1.2,-1,1))&~arm]=5
     ear=(x>.80)&(y<8.45);o[(o==1)&~ear&(y>hairline(R)+.05*np.abs(((np.arctan2(R[...,0],z-.4)*5)%1)*2-1)*(1 if a=='A' else .2))]=6
     if a=='B':
         jaw=(y<7.74-.10*np.clip(x/.4,0,1)+.42*np.clip((x-.52)/.2,0,1))&(y>6.93+.25*np.clip(.75-z,0,1))&(z>.22)&(o==1);mouth=((x/.255)**2+((y-7.455)/.115)**2)<1;ms=(x<.33)&(y<7.70)&(y>7.56-.25*np.clip(x-.18,0,1));o[jaw&~mouth&((y<7.56)|ms|(x>.33))]=7
