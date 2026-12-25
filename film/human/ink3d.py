@@ -46,9 +46,9 @@ def region(a,R,t):
     x,y,z=np.abs(R[...,0]),R[...,1],R[...,2];o=np.full(x.shape,2,np.uint8);arm=t>.02
     if a=='A': yk=5.02+.62*np.clip(x/1.9,0,1)-.28*np.clip(1-x/.5,0,1);o[(y>yk)&(~arm|(t<.33))]=3;col=6.30+.42*x+np.where(z>.3,-.32*np.clip(1-x/.62,0,1),.12);o[y>col-.17]=2;o[y>col]=1;o[t>1.42]=4;o[(t>1.42)&(t<1.50)]=8;o[(y<1.62)&(y>1.20)&~arm]=5;o[(y<1.66)&(y>1.16)&(x<.26)&(z>0)&~arm]=8;em=x/.36+np.abs(y-4.95)/.50;o[(em<1)&(z>0)&~arm]=8;o[(em<.42)&(z>0)&~arm]=2;o[(y<-4.75+.35*np.clip(z*1.2,-1,1))&~arm]=5
     else: o[(x<.36*(y-3.35))&(y>3.35)&(z>.15)&~arm]=3;col=6.22+.42*x+np.where(z>.3,-.12,.12);o[y>col]=1;o[(y<1.6)&(y>1.18)&~arm]=5;o[t>1.55]=4;o[(t>1.55)&(t<1.62)]=8;o[(y<-3.7+.3*np.clip(z*1.2,-1,1))&~arm]=5
-    ear=(x>.80)&(y<8.45);o[(o==1)&~ear&(y>hairline(R)+.05*np.abs(((np.arctan2(R[...,0],z-.4)*5)%1)*2-1)*(1 if a=='A' else .6))]=6
+    ear=(x>.80)&(y<8.45);o[(o==1)&~ear&(y>hairline(R)+.05*np.abs(((np.arctan2(R[...,0],z-.4)*5)%1)*2-1)*(1 if a=='A' else .2))]=6
     if a=='B':
-        jaw=(y<7.72+.05*np.abs(((x*9)%1)*2-1)-.10*np.clip(x/.4,0,1)+.42*np.clip((x-.52)/.2,0,1))&(y>6.93+.25*np.clip(.75-z,0,1))&(z>.22)&(o==1);mouth=((x/.255)**2+((y-7.455)/.115)**2)<1;ms=(x<.33)&(y<7.70)&(y>7.56-.25*np.clip(x-.18,0,1));o[jaw&~mouth&((y<7.56)|ms|(x>.33))]=7
+        jaw=(y<7.74-.10*np.clip(x/.4,0,1)+.42*np.clip((x-.52)/.2,0,1))&(y>6.93+.25*np.clip(.75-z,0,1))&(z>.22)&(o==1);mouth=((x/.255)**2+((y-7.455)/.115)**2)<1;ms=(x<.33)&(y<7.70)&(y>7.56-.25*np.clip(x-.18,0,1));o[jaw&~mouth&((y<7.56)|ms|(x>.33))]=7
     return o
 def shade_of(c,z): return {1:'skin',2:'suit',3:'acc',4:'glove',5:'boot',6:'hair',7:'beard',8:'emb'}[z]
 def ink(S,d,A,sun,lw=1.,flat=None):
@@ -109,7 +109,7 @@ def ink(S,d,A,sun,lw=1.,flat=None):
             else:
                 x=getattr(a,'expr','set');sk=hexc(a.col['skin'][1]);mo=getattr(a,'mouth',x)
                 if a.n=='A': [line(m,sk) for m in FACE['scar']]
-                [fill(m,sk) for m in (FACE['hollow'] if a.n=='A' else [])+FACE['sock']+FACE['under']];fill(FACE['nshade'][0],sk);[line(m) for m in FACE['nose']];[line(m,tuple(int(v*.45) for v in sk)) for m in FACE['frown']]
+                [fill(m,sk) for m in FACE['sock']+FACE['under']];fill(FACE['nshade'][0],sk);[line(m) for m in FACE['nose']];[line(m,tuple(int(v*.45) for v in sk)) for m in FACE['frown']]
                 if x=='hit': [line(m) for m in FACE['shut']]
                 else:
                     for i in(0,1):
