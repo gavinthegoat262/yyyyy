@@ -45,7 +45,7 @@ TRUNK={'buttocks/buttocks-volume-decr':1.,'hip/hip-scale-horiz-decr':.45,'hip/hi
 LOOK=dict(
  A=dict(shape={**MALE,**MUS,**ARM,**TRUNK,'head/head-scale-vert-decr':1.,'head/head-scale-horiz-incr':.25,'head/head-square':.6,'chin/chin-width-incr':.7,'chin/chin-bones-incr':.5,'chin/chin-height-decr':.3,'neck/neck-scale-horiz-incr':1.,'neck/neck-scale-depth-incr':.7,'neck/neck-scale-vert-decr':1.,'neck/measure-neck-height-decr':.6,'torso/measure-shoulder-dist-decr':.5,'torso/torso-muscle-pectoral-decr':.9,'nose/nose-scale-vert-decr':.4,'nose/nose-scale-depth-decr':.35,'nose/nose-point-up':.4,'nose/nose-hump-decr':.4},scale=1.,hair='spiky',
   col=dict(skin=('#dba377','#a46c49'),suit=('#3a4d6e','#25324b'),acc=('#dc6a30','#a4461f'),glove=('#dc6a30','#a4461f'),boot=('#dc6a30','#a4461f'),hair=('#23242f','#14151c'),beard=None,emb=('#efe6d2','#b5a98f'),iris='#7a4e1f',brow='#1a1a22')),
- B=dict(shape={**MALE,**MUS,**ARM,**TRUNK,'head/head-scale-vert-decr':.75,'head/head-scale-horiz-incr':.4,'head/head-square':.8,'chin/chin-width-incr':1.,'chin/chin-bones-incr':.8,'neck/neck-scale-horiz-incr':1.3,'neck/neck-scale-depth-incr':1.,'neck/neck-scale-vert-decr':1.,'neck/measure-neck-height-decr':.7,'torso/torso-scale-depth-incr':.3,'torso/torso-muscle-pectoral-decr':.8,'nose/nose-scale-vert-decr':.3,'nose/nose-scale-depth-decr':.2,'nose/nose-width1-incr':.4},scale=1.07,hair='short',
+ B=dict(shape={**MALE,**MUS,**ARM,**TRUNK,'head/head-scale-vert-decr':.75,'head/head-scale-horiz-incr':.4,'head/head-square':.8,'chin/chin-width-incr':1.,'chin/chin-bones-incr':.8,'neck/neck-scale-horiz-incr':1.3,'neck/neck-scale-depth-incr':1.,'neck/neck-scale-vert-decr':1.,'neck/measure-neck-height-decr':.7,'torso/torso-muscle-pectoral-decr':1.,'nose/nose-scale-vert-decr':.3,'nose/nose-scale-depth-decr':.2,'nose/nose-width1-incr':.4},scale=1.07,hair='short',
   col=dict(skin=('#b57a53','#815035'),suit=('#8a3340','#5c1f2c'),acc=('#d3cbbb','#9b9384'),glove=('#37323a','#211d25'),boot=('#37323a','#211d25'),hair=('#d9d4c9','#a8a298'),beard=('#d9d4c9','#a8a298'),emb=('#d3cbbb','#9b9384'),iris='#4a6a7a',brow='#c9c3b6')))
 def load(n): return Human({k:v for k,v in LOOK[n]['shape'].items()},LOOK[n]['scale'])
 def subdiv(F,n):
@@ -70,6 +70,7 @@ class Actor:
         for _ in range(14): M=np.stack([np.bincount(ED[:,0],Z[ED[:,1],c],NB)+np.bincount(ED[:,1],Z[ED[:,0],c],NB) for c in range(3)],1)/np.maximum(deg,1);Z=Z*(1-foot*.6)+M*foot*.6
         s.R[:NB]=Z+normals(Z,3)*foot*.15;yb=s.R[:NB,1];lo=yb.min();fl=np.clip((lo+.62-yb)/.3,0,1)*(foot[:,0]>.5);s.R[:NB,1]=yb*(1-fl)+(lo-.04)*fl
         hw=h.W[:NB,h.names.index('Head')];jy=h.J[h.names.index('Head')][1];s.R[:NB,1]-=(s.R[:NB,1]-jy)*hw*(.075 if n=='A' else .05)
+        ny=s.R[np.argmin(np.linalg.norm(q-np.array([0,7.735,q[np.abs(q[:,1]-7.735)<.1,2].max()]),axis=1)),1];s.R[:NB,1]+=np.maximum(ny-s.R[:NB,1],0)*hw*(.17 if n=='A' else .13)  # short, square lower face
         j=lambda k:h.J[h.names.index(k)];s.head=h.names.index('Head')
         # drawn lines are placed on one body and carried to the other by shared topology
         r=Actor.ref[:NB];t=np.zeros(NB)  # arm coordinate: 0 shoulder, 1 elbow, 2 wrist, 3 hand

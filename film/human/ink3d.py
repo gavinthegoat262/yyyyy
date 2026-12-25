@@ -30,9 +30,9 @@ circ=lambda x,y,r,n=10:[(x+math.cos(a)*r,y+math.sin(a)*r*1.1) for a in np.linspa
 BODY=[Mark('line',[(0,5.3),(.02,4.8),(0,4.35)],w=2.8),Mark('line',[(0,3.9),(.01,3.1),(0,2.2)],w=2.6)]+both('line',[(.10,4.22),(.65,4.02),(1.22,4.18),(1.52,4.62)],w=3.6)+both('line',[(1.62,5.75),(1.50,5.2),(1.56,4.7)],w=3.2)+both('line',[(.14,3.55),(.50,3.52)],w=2.6)+both('line',[(.14,2.98),(.48,2.96)],w=2.6)+both('line',[(.98,3.55),(.80,2.7),(.86,1.9)],w=2.8)+both('line',[(1.28,3.62),(1.02,3.44)],w=2.6)+both('line',[(1.26,3.30),(1.02,3.14)],w=2.6)+both('line',[(1.02,1.1),(.62,.62),(.36,.25)],w=2.8)+both('line',[(.32,6.05),(.85,6.02),(1.3,6.12)],w=2.8)+both('line',[(1.25,-2.85),(1.5,-3.1),(1.75,-2.9)],w=2.6)+both('line',[(1.02,5.25),(1.14,5.08)],w=2.2)+both('line',[(1.14,5.30),(1.26,5.13)],w=2.2)+both('line',[(1.5,-.5),(1.42,-1.6)],w=2.4)
 BODY+=[Mark('line',[(0,5.4),(.02,4.0),(0,2.2)],side=-1,w=3)]+both('line',[(.42,5.5),(.70,4.6),(1.45,4.35)],side=-1,w=3)+both('line',[(1.2,3.6),(.72,2.7),(.66,2.0)],side=-1,w=2.6)+both('line',[(.35,.05),(.75,-.12),(1.25,.05)],side=-1,w=2.8)+both('line',[(1.25,-3.05),(1.7,-3.05)],side=-1,w=2.4)
 MSHADE=both('fill',[(.10,4.22,1),(.65,4.02),(1.22,4.18),(1.52,4.62,1),(1.26,3.98),(.66,3.78),(.16,3.98,1)])+both('fill',[(.98,3.55,1),(.80,2.7),(.86,1.9,1),(1.02,2.6)])+both('fill',[(.14,3.55,1),(.50,3.52,1),(.40,3.40),(.18,3.42,1)])+both('fill',[(.42,5.5,1),(.70,4.6),(1.45,4.35,1),(.85,4.30),(.45,4.7)],side=-1)
-SE=lambda P:[(.275+(p[0]-.29)*.66,8.215+(p[1]-8.21)*.60,*p[2:]) for p in P]
+SE=lambda P:[(.275+(p[0]-.29)*.60,8.215+(p[1]-8.21)*.54,*p[2:]) for p in P]
 EYE=SE([(.105,8.165,1),(.17,8.25),(.31,8.285),(.475,8.235,1),(.38,8.13),(.21,8.115)])
-FACE=dict(white=both('fill',EYE),lid=both('line',SE([(.085,8.145),(.165,8.262),(.31,8.298),(.50,8.232)]),w=6.),low=both('line',SE([(.19,8.105),(.3,8.10),(.41,8.135)]),w=2.4),iris=[Mark('fill',circ(x,8.215,.06)) for x in(.272,-.272)],pupil=[Mark('fill',circ(x,8.215,.03)) for x in(.272,-.272)],
+FACE=dict(white=both('fill',EYE),lid=both('line',SE([(.085,8.145),(.165,8.262),(.31,8.298),(.50,8.232)]),w=6.),low=both('line',SE([(.19,8.105),(.3,8.10),(.41,8.135)]),w=2.4),iris=[Mark('fill',circ(x,8.215,.054)) for x in(.272,-.272)],pupil=[Mark('fill',circ(x,8.215,.03)) for x in(.272,-.272)],
  browang=both('fill',[(.055,8.235,1),(.20,8.305),(.40,8.405),(.60,8.36,1),(.43,8.52),(.22,8.465),(.055,8.385,1)]),browup=both('fill',[(.08,8.47,1),(.22,8.50),(.40,8.50),(.58,8.41,1),(.42,8.585),(.22,8.60),(.08,8.55,1)]),frown=both('line',[(.035,8.33),(.055,8.42),(.04,8.5)],w=2.6),
  shut=both('line',[(.09,8.16),(.2,8.20),(.33,8.21),(.49,8.255)],w=7)+both('line',[(.13,8.09),(.26,8.13),(.42,8.15)],w=3)+both('line',[(.50,8.27),(.58,8.31)],w=3)+both('line',[(.51,8.22),(.60,8.23)],w=3),
  nose=[Mark('line',[(-.10,7.775),(0,7.735),(.10,7.775)],w=3),Mark('line',[(.075,8.10),(.105,7.93)],w=2.6)],nshade=[Mark('fill',[(-.115,7.775,1),(0,7.735),(.115,7.775,1),(.05,7.675),(-.05,7.675)])],fold=both('line',[(.24,7.74),(.33,7.56)],w=2.8),hollow=both('fill',[(.70,7.98,1),(.56,7.80),(.47,7.52,1),(.62,7.66)]),sock=both('fill',[(.06,8.26,1),(.20,8.31),(.17,8.21),(.09,8.13,1)]),under=[Mark('fill',[(-.17,7.30,1),(0,7.275),(.17,7.30,1),(.08,7.235),(-.08,7.235)])],
@@ -55,7 +55,7 @@ def ink(S,d,A,sun,lw=1.,flat=None):
     """d: data pictures from Stage.shoot; A: actors in view. returns premultiplied RGBA at working size"""
     global K
     K=S.w/1920
-    N,R,I,Z=d['N'][...,:3],d['R'][...,:3],d['I'],d['Depth.Z'];al=d['Combined'][...,3]>.5;gr=al&(I[...,1]>50);al=al&~gr;h,w=al.shape;L=np.array(sun,float);L/=np.linalg.norm(L);n=N/(np.linalg.norm(N,axis=-1,keepdims=True)+1e-9);dl=n@L;lit=d['Diffuse Direct'][...,0]>1e-4;S.shadow=(gr&~lit).astype(np.float32)
+    N,R,I,Z=d['N'][...,:3],d['R'][...,:3],d['I'],d['Depth.Z'];al=d['Combined'][...,3]>.5;gr=al&(I[...,1]>50);al=al&~gr;h,w=al.shape;L=np.array(sun,float);L/=np.linalg.norm(L);n=N/(np.linalg.norm(N,axis=-1,keepdims=True)+1e-9);dl=n@L;lit=d['Diffuse Direct'][...,0]>1e-4;S.shadow=(cv2.GaussianBlur((gr&~lit).astype(np.float32),(0,0),4*K)>.42).astype(np.float32)
     who=np.where(al,np.round(I[...,1]),0).astype(int);hair=al&(I[...,0]>5);zone=np.zeros((h,w),np.uint8);rgb=np.zeros((h,w,3),np.float32);sh=np.zeros((h,w),bool)
     for a in A:
         m=who==a.who;zone[m]=region(a.n,R[m],I[m][:,0])
@@ -79,7 +79,7 @@ def ink(S,d,A,sun,lw=1.,flat=None):
     e=np.zeros((h,w),np.uint8);inn=e.copy();lock=np.where(hair,np.round(I[...,2]),0);Zf=np.where(al,Z,1e4)
     for ax in(0,1):
         s0=(slice(None,-1),slice(None)) if ax==0 else (slice(None),slice(None,-1));s1=(slice(1,None),slice(None)) if ax==0 else (slice(None),slice(1,None))
-        dz=np.abs(Zf[s0]-Zf[s1]);mth=(np.abs(R[s0][...,0])<.36)&(R[s0][...,1]>7.25)&(R[s0][...,1]<7.66);eyz=(R[s0][...,1]>8.02)&(R[s0][...,1]<8.36)&(np.abs(R[s0][...,0])<.6);lim=np.where(face[s0]&face[s1],np.where(mth|eyz,9.,.15),np.where((I[s0][...,0]>2.1)&(I[s0][...,0]<5),.09,.30));out=(who[s0]!=who[s1])|(dz>lim*1.6);e[s0]|=out;q=((zone[s0]!=zone[s1])|((dz>lim*.75)&~hair[s0])|((lock[s0]!=lock[s1])&(dz>.42)))&~out;inn[s0]|=q
+        dz=np.abs(Zf[s0]-Zf[s1]);mth=(np.abs(R[s0][...,0])<.36)&(R[s0][...,1]>7.25)&(R[s0][...,1]<7.66);eyz=(R[s0][...,1]>8.02)&(R[s0][...,1]<8.36)&(np.abs(R[s0][...,0])<.6);lim=np.where(face[s0]&face[s1],np.where(mth|eyz,9.,.15),np.where((I[s0][...,0]>2.1)&(I[s0][...,0]<5),.09,.30));lim=np.where(hair[s0]&hair[s1]&(who[s0]==2),.9,lim);out=(who[s0]!=who[s1])|(dz>lim*1.6);e[s0]|=out;q=((zone[s0]!=zone[s1])|((dz>lim*.75)&~hair[s0])|((lock[s0]!=lock[s1])&(dz>.42)&(who[s0]==1)))&~out;inn[s0]|=q
     el=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(r,r));r1=max(3,int(round(4.0*K*lw))|1);r2=max(3,int(round(2.6*K*lw))|1);edge=cv2.dilate(e,el(r1))|cv2.dilate(inn,el(r2));outer=(cv2.GaussianBlur(cv2.dilate(e,el(r1)).astype(np.float32),(0,0),1.1)>.5);edge=(cv2.GaussianBlur(edge.astype(np.float32),(0,0),1.1)>.5)|outer;soft=edge&~outer;rgb[outer]=INK if flat is None else flat[1];rgb[soft]=rgb[soft]*.34 if flat is None else flat[1];alpha=(al|edge).astype(np.float32)
     # hand-placed lines and faces, kept to the skin they belong to
     for a in (A if flat is None else []):
@@ -101,7 +101,7 @@ def ink(S,d,A,sun,lw=1.,flat=None):
                 if clip is not None: c.restore()
                 return p
             def eye(mk,clip):
-                P=mk.pos(V);q=S.project(P)[:,:2].mean(0);u=.066*a.h.scale*S.foc/np.linalg.norm(P.mean(0)-S.eye);vw=S.eye-P.mean(0);vw/=np.linalg.norm(vw);k=max(.55,abs(float(vw@fwd)));c.save();c.clipPath(clip,True)
+                P=mk.pos(V);q=S.project(P)[:,:2].mean(0);u=.060*a.h.scale*S.foc/np.linalg.norm(P.mean(0)-S.eye);vw=S.eye-P.mean(0);vw/=np.linalg.norm(vw);k=max(.55,abs(float(vw@fwd)));c.save();c.clipPath(clip,True)
                 for g,cl in((.92,tuple(int(v*.62) for v in hexc(a.col['iris']))),(.42,INK)): c.drawOval(skia.Rect.MakeXYWH(float(q[0]-u*k*g),float(q[1]-u*g*1.1),float(2*u*k*g),float(2*u*g*1.1)),skia.Paint(Color=skia.Color(*cl),AntiAlias=True))
                 c.restore()
             if grp=='body':

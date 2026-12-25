@@ -308,7 +308,7 @@ def dash(img, amount, ang=0.0, seed=0, bgr=True):
     H, W = img.shape[:2]; k = W / 1920.0
     a = math.radians(ang); ux, uy = math.cos(a), math.sin(a)
     src = img.astype(np.float32)
-    ln = 150 * amount * k
+    ln = 14 * amount * k
     out = src
     step = ln / 3
     for _ in range(3):                              # three passes of 4 taps: a long smooth directional blur
