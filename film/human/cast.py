@@ -38,11 +38,11 @@ def normals(V,k=0,F=FA,E=ED):
         N=M/(np.linalg.norm(M,axis=1,keepdims=True)+1e-9)
     return N
 X='expression/units/caucasian/'
-MUS={k:v for s in 'lr' for k,v in {f'arms/{s}-upperarm-shoulder-muscle-incr':.55,f'arms/{s}-upperarm-muscle-incr':.5,f'arms/{s}-lowerarm-muscle-incr':.6,f'arms/{s}-lowerarm-scale-horiz-incr':.25}.items()}
+MUS={k:v for s in 'lr' for k,v in {f'arms/{s}-upperarm-shoulder-muscle-incr':.2,f'arms/{s}-upperarm-muscle-incr':.5,f'arms/{s}-lowerarm-muscle-incr':.6,f'arms/{s}-lowerarm-scale-horiz-incr':.25}.items()}
 LOOK=dict(
- A=dict(shape={**MALE,**MUS,'macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions':.7,'chin/chin-width-incr':.25,'head/head-square':.3,'neck/neck-scale-horiz-incr':.35,'torso/measure-shoulder-dist-incr':.5,'torso/torso-vshape-incr':.5,'nose/nose-scale-vert-decr':.2},scale=1.,hair='spiky',
+ A=dict(shape={**MALE,**MUS,'macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions':.7,'chin/chin-width-incr':.25,'head/head-square':.3,'neck/neck-scale-horiz-incr':.35,'torso/measure-shoulder-dist-incr':.3,'torso/torso-vshape-incr':.4,'torso/torso-muscle-pectoral-decr':.8,'nose/nose-scale-vert-decr':.2},scale=1.,hair='spiky',
   col=dict(skin=('#dba377','#a46c49'),suit=('#3a4d6e','#25324b'),acc=('#dc6a30','#a4461f'),glove=('#dc6a30','#a4461f'),boot=('#dc6a30','#a4461f'),hair=('#23242f','#14151c'),beard=None,iris='#7a4e1f',brow='#1a1a22')),
- B=dict(shape={**MALE,**MUS,'macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions':.7,'torso/measure-bust-circ-incr':.35,'chin/chin-width-incr':.6,'head/head-rectangular':.5,'neck/neck-scale-horiz-incr':.6,'torso/measure-shoulder-dist-incr':.7,'torso/torso-vshape-incr':.4,'nose/nose-hump-incr':.3},scale=1.07,hair='short',
+ B=dict(shape={**MALE,**MUS,'macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions':.7,'chin/chin-width-incr':.6,'head/head-rectangular':.5,'neck/neck-scale-horiz-incr':.6,'torso/measure-shoulder-dist-incr':.5,'torso/torso-vshape-incr':.4,'torso/torso-muscle-pectoral-decr':.6,'nose/nose-hump-incr':.3},scale=1.07,hair='short',
   col=dict(skin=('#b57a53','#815035'),suit=('#8a3340','#5c1f2c'),acc=('#d3cbbb','#9b9384'),glove=('#37323a','#211d25'),boot=('#37323a','#211d25'),hair=('#d9d4c9','#a8a298'),beard=('#d9d4c9','#a8a298'),iris='#4a6a7a',brow='#c9c3b6')))
 def load(n): return Human({k:v for k,v in LOOK[n]['shape'].items()},LOOK[n]['scale'])
 def subdiv(F,n):
@@ -61,8 +61,8 @@ class Actor:
         s.n=n;s.who=who;s.L=LOOK[n];s.h=load(n);h=s.h;s.col=s.L['col'];s.R=h.V.copy();s.R[:]=fists(h.V);
         Actor.ref=load('A').V if Actor.ref is None else Actor.ref;q=Actor.ref[:NB];N=normals(s.R[:NB],2);up=np.clip((q[:,1]-hairline(q))/.30,0,1)*(h.W[:NB,h.names.index('Head')]>.9)*~((np.abs(q[:,0])>.80)&(q[:,1]<8.45));s.R[:NB]+=N*(up*(.10 if n=='A' else .15))[:,None]
         foot=np.clip((-7.2-q[:,1])/.4,0,1)[:,None];Z=s.R[:NB].copy();deg=np.bincount(ED.ravel(),minlength=NB)[:,None]
-        for _ in range(30): M=np.stack([np.bincount(ED[:,0],Z[ED[:,1],c],NB)+np.bincount(ED[:,1],Z[ED[:,0],c],NB) for c in range(3)],1)/np.maximum(deg,1);Z=Z*(1-foot*.6)+M*foot*.6
-        s.R[:NB]=Z+normals(Z,3)*foot*.13
+        for _ in range(14): M=np.stack([np.bincount(ED[:,0],Z[ED[:,1],c],NB)+np.bincount(ED[:,1],Z[ED[:,0],c],NB) for c in range(3)],1)/np.maximum(deg,1);Z=Z*(1-foot*.6)+M*foot*.6
+        s.R[:NB]=Z+normals(Z,3)*foot*.15;yb=s.R[:NB,1];lo=yb.min();fl=np.clip((lo+.62-yb)/.3,0,1)*(foot[:,0]>.5);s.R[:NB,1]=yb*(1-fl)+(lo-.04)*fl
         j=lambda k:h.J[h.names.index(k)];s.head=h.names.index('Head')
         # drawn lines are placed on one body and carried to the other by shared topology
         r=Actor.ref[:NB];t=np.zeros(NB)  # arm coordinate: 0 shoulder, 1 elbow, 2 wrist, 3 hand

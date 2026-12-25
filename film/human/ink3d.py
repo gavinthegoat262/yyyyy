@@ -27,7 +27,7 @@ class Mark:
     def pos(s,V): return (V[s.t]*s.b[...,None]).sum(1)
 def both(kind,q,**k): return [Mark(kind,q,**k),Mark(kind,mir(q),**k)]
 circ=lambda x,y,r,n=10:[(x+math.cos(a)*r,y+math.sin(a)*r*1.1) for a in np.linspace(0,2*np.pi,n,False)]
-BODY=[Mark('line',[(0,5.7),(.02,5.1),(0,4.4)],w=3),Mark('line',[(0,4.0),(.02,3.2),(0,2.35)],w=2.8)]+both('line',[(.14,4.28),(.7,4.12),(1.25,4.28),(1.62,4.8)],w=3.6)+both('line',[(.12,3.6),(.34,3.55),(.56,3.64)],w=2.6)+both('line',[(.12,3.1),(.34,3.05),(.54,3.14)],w=2.6)+both('line',[(1.22,3.7),(.9,3.0),(.95,2.3)],w=2.8)+both('line',[(1.15,1.75),(.75,1.2),(.4,.75)],w=3)+both('line',[(.3,6.16),(.8,6.2),(1.5,6.12)],w=2.8)+both('line',[(1.2,-2.85),(1.47,-3.2),(1.78,-2.9)],w=2.8)+both('line',[(1.75,-.2),(1.72,-1.0),(1.55,-1.9)],w=2.6)+[Mark('line',[(0,5.6),(.03,4.2),(0,2.2)],side=-1,w=3)]+both('line',[(.55,5.4),(.75,4.6),(1.45,4.5)],side=-1,w=3)+both('line',[(.1,.42),(.7,.0),(1.45,.35)],side=-1,w=3)+both('line',[(1.2,-3.0),(1.5,-3.1),(1.75,-3.0)],side=-1,w=2.4)
+BODY=[Mark('line',[(0,5.7),(.02,5.1),(0,4.4)],w=3),Mark('line',[(0,4.0),(.02,3.2),(0,2.35)],w=2.8)]+both('line',[(.14,4.28),(.7,4.12),(1.25,4.28),(1.5,4.55)],w=2.4)+both('line',[(.12,3.6),(.34,3.55),(.56,3.64)],w=2.6)+both('line',[(.12,3.1),(.34,3.05),(.54,3.14)],w=2.6)+both('line',[(1.22,3.7),(.9,3.0),(.95,2.3)],w=2.8)+both('line',[(1.15,1.75),(.75,1.2),(.4,.75)],w=3)+both('line',[(.3,6.16),(.8,6.2),(1.5,6.12)],w=2.8)+both('line',[(1.2,-2.85),(1.47,-3.2),(1.78,-2.9)],w=2.8)+both('line',[(1.75,-.2),(1.72,-1.0),(1.55,-1.9)],w=2.6)+[Mark('line',[(0,5.6),(.03,4.2),(0,2.2)],side=-1,w=3)]+both('line',[(.55,5.4),(.75,4.6),(1.45,4.5)],side=-1,w=3)+both('line',[(.1,.42),(.7,.0),(1.45,.35)],side=-1,w=3)+both('line',[(1.2,-3.0),(1.5,-3.1),(1.75,-3.0)],side=-1,w=2.4)
 SE=lambda P:[(.29+(p[0]-.29)*.84,8.21+(p[1]-8.21)*.74,*p[2:]) for p in P]
 EYE=SE([(.105,8.165,1),(.17,8.25),(.31,8.285),(.475,8.235,1),(.38,8.13),(.21,8.115)])
 FACE=dict(white=both('fill',EYE),lid=both('line',SE([(.085,8.145),(.165,8.262),(.31,8.298),(.50,8.232)]),w=6.5),low=both('line',SE([(.19,8.105),(.3,8.10),(.41,8.135)]),w=2.4),iris=[Mark('fill',circ(x,8.205,.078)) for x in(.285,-.285)],pupil=[Mark('fill',circ(x,8.205,.034)) for x in(.285,-.285)],
@@ -100,7 +100,7 @@ def ink(S,d,A,sun,lw=1.,flat=None):
                 return p
             def eye(mk,clip):
                 P=mk.pos(V);q=S.project(P)[:,:2].mean(0);u=.066*a.h.scale*S.foc/np.linalg.norm(P.mean(0)-S.eye);vw=S.eye-P.mean(0);vw/=np.linalg.norm(vw);k=max(.55,abs(float(vw@fwd)));c.save();c.clipPath(clip,True)
-                for g,cl in((1.,INK),(.74,hexc(a.col['iris'])),(.40,INK)): c.drawOval(skia.Rect.MakeXYWH(float(q[0]-u*k*g),float(q[1]-u*g*1.1),float(2*u*k*g),float(2*u*g*1.1)),skia.Paint(Color=skia.Color(*cl),AntiAlias=True))
+                for g,cl in((.92,tuple(int(v*.62) for v in hexc(a.col['iris']))),(.42,INK)): c.drawOval(skia.Rect.MakeXYWH(float(q[0]-u*k*g),float(q[1]-u*g*1.1),float(2*u*k*g),float(2*u*g*1.1)),skia.Paint(Color=skia.Color(*cl),AntiAlias=True))
                 c.restore()
             if grp=='body': [line(m) for m in BODY]
             else:
@@ -115,8 +115,8 @@ def ink(S,d,A,sun,lw=1.,flat=None):
                         line(FACE['lid'][i]);line(FACE['low'][i])
                 for m in FACE['browup' if x in('hit','shock') else 'browang']: fill(m,hexc(a.col['brow']));
                 if mo=='set': line(FACE['shut_m'][0]);fill(FACE['lip'][0],sk)
-                elif mo=='grit': fill(FACE['teeth'][0],(240,235,224));[line(m) for m in FACE['tmid']];line(FACE['tup'][0]);line(FACE['tlow'][0]);[line(m) for m in FACE['fold']]
-                else: p=fill(FACE['open'][0],(70,24,28));p is not None and (fill(FACE['oteeth'][0],(240,235,224),p),fill(FACE['tongue'][0],(176,84,88),p));line(FACE['tup'][0]);[line(m) for m in FACE['fold']]
+                elif mo=='grit': fill(FACE['teeth'][0],(240,235,224));[line(m) for m in FACE['tmid']];line(FACE['tup'][0]);line(FACE['tlow'][0]);[line(m,INK,.6) for m in FACE['fold']]
+                else: p=fill(FACE['open'][0],(70,24,28));p is not None and (fill(FACE['oteeth'][0],(240,235,224),p),fill(FACE['tongue'][0],(176,84,88),p));line(FACE['tup'][0])
                 if a.n=='A': [line(m) for m in FACE['cheek']]
                 if getattr(a,'hurt',0): [line(m) for m in FACE['bruise']]
             px=sf.toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32);k=(px[...,3:]/255)*(mask&~edge)[...,None];rgb=rgb*(1-k)+px[...,:3]*k
