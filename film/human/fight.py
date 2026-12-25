@@ -23,17 +23,17 @@ def trade():
     a=Move(A,1,(-12.,0)).clip(B14,[(0,2286),(3,2306),(5,2320),(7,2332),(10,2362),(12,2380),(13,2386)],2320,'RightHand').clip(B14,[(16,2818),(19,2856),(21,2864),(24,2892),(27,2918),(30,2930),(34,2946)],2856,'RightHand').clip(B13,[(38,1244),(60,1262)],1326,'RightHand')
     b=Move(Bb,-1,(0,0)).clip(B13,[(0,1232),(12,1246),(19,1254),(23,1276),(27,1288),(30,1300),(33,1318),(36,1330)],1326,'RightHand').clip(BK,[(40,788),(43,803),(45,815),(47,826),(51,846),(62,860)],815,'RightFoot')
     turn(a.lay,curve((-2,-30),(2,-30),(4,16),(5,24),(8,24),(9.5,28),(10.5,-8),(12,-32),(15,-24),(16,-30),(18,18),(19,28),(23,24),(26,-22),(27,-32),(30,-40),(34,-10),(40,0)),);a.lay+=[('LeftArm',Z3,curve((0,0),(3,-20),(5,-72),(7,-60),(10,0),(16,0),(19,-70),(21,-50),(24,0))),('RightArm',Z3,curve((8,0),(12,-66),(14,-40),(16,0),(24,0),(27,-60),(31,-30),(34,0))),('LowerBack',Z3,curve((25,0),(27.5,-16),(29.5,-24),(33,0))),('Spine1',Z3,curve((25.5,0),(28,-12),(30,-20),(33,0)))];a.lay+=[('Spine',Z3,curve((0,-12),(3,-12),(6,8),(10,-6),(13,8),(16,-14),(20,12),(24,-8),(28,-14),(34,4)))]
-    b.lay+=[('LowerBack',Z3,curve((21,0),(25,16),(29,14),(33,-8),(37,0)))];turn(b.lay,curve((27,0),(30,30),(33,-20),(37,-10),(39,0),(42,-40),(44.4,28),(46,34),(50,14),(55,0)));b.lay+=[('LowerBack',Z3,curve((40,0),(42.5,8),(45,-20),(48,-16),(53,0))),('LeftArm',Z3,curve((42,0),(45,34),(49,26),(54,0)))]
+    b.lay+=[('LowerBack',Z3,curve((21,0),(25,-6),(29,-8),(33,-12),(37,0))),('Spine1',Z3,curve((21,0),(25,-10),(30,-12),(34,-6),(38,0))),('Neck',Z3,curve((21,0),(24.5,-26),(30,-30),(33,-16),(37,0)))];turn(b.lay,curve((27,0),(30,14),(33,-20),(37,-10),(39,0),(42,-40),(44.4,28),(46,34),(50,14),(55,0)));b.lay+=[('LowerBack',Z3,curve((40,0),(42.5,8),(45,-20),(48,-16),(53,0))),('LeftArm',Z3,curve((42,0),(45,34),(49,26),(54,0)))]
     b.lay+=[('RightArm',Z3,curve((0,58),(5,66),(7,84),(10,88),(12,72),(16,44),(22,0)))]
     b.lay+=[('LeftArm',Z3,curve((4,0),(7,44),(10,46),(13,16),(18,0)))]
-    b.shift=lambda t:(0,curve((20,0),(24,-3.6),(28,-3.8),(32,0),(34,.5),(38,0))(t),0);a.shift=lambda t:(0,curve((0,-.9),(5,-.2),(9,-1.1),(12,-.5),(16,-1.1),(19,0),(30,0),(46,-.4),(50,-2.2),(58,-1.6))(t),0)
+    b.shift=lambda t:(0,curve((20,0),(24,-4.4),(28,-5.),(31,-4.6),(33,-2.9),(35,.2),(38,0))(t),0);a.shift=lambda t:(0,curve((0,-.9),(5,-.2),(9,-1.1),(12,-.5),(16,-1.1),(19,0),(30,0),(46,-.4),(50,-2.2),(58,-1.6))(t),0)
     h=lambda t,P,k: HITS.append((t,P,k))
     h(5,strike(a,b,5,'Right',D=6.6,p=.85,lead=5,knock=1.6),1.);h(12,strike(a,b,12,'Left',D=8.6,part='Spine1',off=(0,-1.2,0),p=1.15,lead=5,knock=2.2,hold=.2),1.);h(19,strike(a,b,19,'Right',D=6.4,p=1.15,lead=5,knock=2.2,twist=62),1.25)
     strike(a,b,27,'Left',D=6.0,off=(0,4.2,0),lead=5,land=False)
     b.reset()
     up=lambda *p:(lambda f:sm(np.interp(f,[q[0] for q in p],[q[1] for q in p])));pth=lambda *p:(lambda f:[float(np.interp(f,[q[0] for q in p],[q[1][i] for q in p])) for i in range(3)])
     # fists: cocked at the ribs before the first punch, guard kept clear of the face, a true uppercut from hip to chin, arms thrown wide when hit
-    a.guide=[('Right',up((-3,1),(4,1),(5,0)),'RightArm',pth((0,(.7,-2.9,.1)),(2.4,(.7,-2.9,.1)),(4,(2.8,-1.0,.1))),(-1,-1,0)),('Left',up((13,0),(14.2,1),(17,1),(19,0)),'LeftArm',(2.0,-1.5,.2),(-.3,-1,0)),('Right',up((33,0),(34.5,1),(39,1),(43,0)),'Spine1',pth((33,(1.5,0,2.4)),(36,(-1.6,-1.6,2.9)),(39,(-.4,-1.8,2.6))),(-1,-.2,.5)),('Left',up((33,0),(35,1),(39,1),(43,0)),'Spine1',pth((33,(1.5,0,-2.4)),(36,(.4,-2.2,-2.8)),(39,(1.2,-1.6,-2.4))),(-1,-.2,-.5))]
+    a.guide=[('Right',up((-3,1),(4,1),(5,0)),'RightArm',pth((0,(.7,-2.9,.1)),(2.4,(.7,-2.9,.1)),(4,(2.8,-1.0,.1))),(-1,-1,0)),('Left',up((13,0),(14.2,1),(17,1),(19,0)),'LeftArm',(2.0,-1.5,.2),(-.3,-1,0)),('Right',up((33,0),(34.5,1),(39,1),(43,0)),'Spine1',pth((33,(.9,-2.2,2.6)),(36,(-1.2,-2.2,3.)),(39,(-.4,-1.8,2.6))),(-.6,-1,.3)),('Left',up((29,0),(31,1),(39,1),(43,0)),'Spine1',pth((33,(1.5,0,-2.4)),(36,(.4,-2.2,-2.8)),(39,(1.2,-1.6,-2.4))),(-1,-.2,-.5))]
     b.guide=[('Left',up((26,0),(28,1),(32,1),(33,0)),'Hips',pth((28,(-.4,.3,-2.2)),(30,(-1.2,-.4,-2.4)),(31,(1.4,-.2,-2.)),(32,(3.8,2.6,-1.2)),(33,(4.6,5.2,-.4))),(-.8,-1,-.2)),('Right',up((26,0),(28.5,1),(37,1),(41,0)),'RightArm',(1.6,-1.5,-.3),(-.3,-1,.3)),('Left',up((33.6,0),(35,1),(36.5,1),(40,0)),'LeftArm',(1.9,2.6,-.2),(0,-1,-.3))]
     b.kicks=[('Right',41,51)];h(33,strike(b,a,33,'Left',D=6.5,off=(0,-.25,0),p=1.15,lead=5,knock=3.4),1.4)
     h(45,strike(b,a,45,'RightFoot',D=11.3,part='Spine',off=(1.3,.5,0),p=.45,lead=5,knock=0,hold=.4),1.5);a.go(45,56,-17,snap=True);a.lay+=[('LeftArm',Z3,lambda t:-20*sm(lin(t,34,37))*(1-sm(lin(t,54,60)))),('RightArm',Z3,lambda t:-16*sm(lin(t,35,38))*(1-sm(lin(t,55,61))))]
@@ -140,7 +140,7 @@ mid=lambda m,f,n='Hips':(m[0].joint(f,n)+m[1].joint(f,n))/2
 def smooth(fn,f,r=3): return np.mean([fn(f+i) for i in range(-r,r+1)],0)
 SH={}
 f0=lambda f:dict(A=('set','set'),B=('set','set'))
-SH['1wide']=Shot(n=12,mk=idle,step=2,eye=lambda m,f:np.array([-12.6,4.9,27.]),look=lambda m,f:np.array([-.4,8.3,.3]),fov=38,roll=5,bg='coast',g=.66,x0=300,face=f0)
+SH['1wide']=Shot(n=12,mk=idle,step=2,eye=lambda m,f:np.array([-12.6,4.9,27.]),look=lambda m,f:np.array([-.4,8.3,.3]),fov=38,roll=5,bg='coast',g=.66,x0=560,face=f0)
 SH['2eyesA']=Shot(n=8,mk=stare,step=2,eye=lambda m,f:m[0].joint(6,'Head')+[15,.1,5.5],look=lambda m,f:m[0].joint(6,'Head')+[0,.22,.2],fov=12,bg='close',g=.8,x0=1500,cam2=lambda f:(-20+5*f,0,1.0+.012*f),face=lambda f:dict(A=('set','set' if f<4 else 'grit')),shadow=0,only='A')
 SH['3eyesB']=Shot(n=6,mk=glare,step=2,eye=lambda m,f:m[1].joint(6,'Head')+[-15,-.4,6.5],look=lambda m,f:m[1].joint(6,'Head')+[-.2,.22,.1],fov=12.5,bg='close',g=.8,x0=3600,cam2=lambda f:(20-5*f,0,1.0+.012*f),face=lambda f:dict(B=('set','set') if f<2 else ('set','grit')),shadow=0,only='B')
 def fxd(p,f,pr,m):
@@ -159,7 +159,7 @@ fc=lambda f:dict(A=('hit','open') if 33<=f<40 or 45<=f<54 else ('set','open' if 
 hx=lambda m,i,f,n='Head':smooth(lambda q:m[i].joint(q,n),f,2)
 SH['5combo']=Shot(n=9,mk=trade,eye=lambda m,f:np.array([hx(m,1,f)[0]-10.5,6.2,24-.5*f]),look=lambda m,f:np.array([hx(m,1,f)[0]-3.0,10.9,0]),fov=34,roll=-8,bg='coast',g=.7,x0=900,run=lambda f:26*f,cam2=lambda f:(*jolt(f),1.),fx=auto,face=fc)
 SH['5reverse']=Shot(n=13,mk=trade,t0=9,eye=lambda m,f:np.array([hx(m,1,f)[0]+7.5,12.2-.12*(f-9),13.5]),look=lambda m,f:np.array([hx(m,0,f)[0]+2.6,12.8,.2]),fov=36,roll=8,bg='coast',g=.8,x0=1500,run=lambda f:-22*f,cam2=lambda f:(*jolt(f+9),1.+.004*f),fx=auto,face=fc)
-SH['6upper']=Shot(n=17,mk=trade,t0=22,eye=lambda m,f:smooth(lambda q:mid(m,q),f)*[1,0,0]+[8,5.4+.12*(f-22),25],look=lambda m,f:smooth(lambda q:mid(m,q),f)*[1,0,0]+[.2,9.6+2.6*sm(lin(f,28,35)),0],fov=31,roll=-8,bg='coast',g=.7,x0=2200,neg=(33,),cam2=lambda f:(*jolt(f+22),1.+.03*sm(lin(f,8,12))),fx=auto,face=fc)
+SH['6upper']=Shot(n=17,mk=trade,t0=22,eye=lambda m,f:smooth(lambda q:mid(m,q),f)*[1,0,0]+[8,5.4+.12*(f-22),25],look=lambda m,f:smooth(lambda q:mid(m,q),f)*[1,0,0]+[.2,9.6+2.6*sm(lin(f,28,35)),0],fov=31,roll=-8,bg='cove',g=.7,x0=2750,neg=(33,),cam2=lambda f:(*jolt(f+22),1.+.03*sm(lin(f,8,12))),fx=auto,face=fc)
 def fxk(p,f,pr,m):
     auto(p,f,pr,m)
     for i in range(14):
@@ -172,7 +172,7 @@ def fxf(p,f,pr,m):
     if f<8: R=random.Random(5);x,y=pr(m[0].joint(f,'LeftFoot')*[1,0,1]);impact.dust(p,x-20-f*14,y+10,95,int(f)+2,5)
     if 9<=f<14: x,y=pr(m[1].joint(13,'Head')+[0,.6,0]);rays(p,x,y,26,620,f,al=.55,w=.007)
     auto(p,f,pr,m)
-SH['8finish']=Shot(n=25,mk=finish,stop=(14,3),eye=lambda m,f:np.array([fx_(f)+3,5.,37-.42*min(f,14)]),look=lambda m,f:np.array([fx_(f),9.4+1.3*sm(lin(f,8,14))-.6*sm(lin(f,17,22)),0]),fov=30,roll=7,os=1.25,bg='coast',g=.72,x0=600,neg=(14,),cam2=lambda f:(*shake(f,15,.017,10),1.+.05*sm(lin(f,14,16))),fx=fxf,face=lambda f:dict(A=('set','grit' if f<11 else 'open'),B=('hit','open') if f>=14 else ('set','grit')))
+SH['8finish']=Shot(n=25,mk=finish,stop=(14,3),eye=lambda m,f:np.array([fx_(f)+3,5.,37-.42*min(f,14)]),look=lambda m,f:np.array([fx_(f),9.4+1.3*sm(lin(f,8,14))-.6*sm(lin(f,17,22)),0]),fov=30,roll=7,os=1.25,bg='bluff',g=.72,x0=600,neg=(14,),cam2=lambda f:(*shake(f,15,.017,10),1.+.05*sm(lin(f,14,16))),fx=fxf,face=lambda f:dict(A=('set','grit' if f<11 else 'open'),B=('hit','open') if f>=14 else ('set','grit')))
 def fxu(p,f,pr,m):
     strokes(p,f,1-lin(f,LAND+6,LAND+15),pr)
     for h_,sz in((LAND,1.25),(LAND+10,.8)):  # cracks run out from where he hit, flattened by the view
