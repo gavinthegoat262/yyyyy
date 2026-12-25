@@ -881,14 +881,22 @@ def far_layer(name, hz, H, seed):
     ridge(L, random.Random(8), hz + 1, [(x, h * k, w) for x, h, w in m], 51, '#9fb6c6', '#8ea6b9', '#bccfd4', 6 * k, hz + 1)
     headland(L, random.Random(77), hz, strip, k)
     r = random.Random(12)
-    for x, y, w, h in ((2250, .36, 92, 170), (1420, .26, 54, 108)):
+    for x, y, w, h in ((2250, .36, 92, 170), (1420, .26, 54, 108)) if name != 'track' else ():
         y = hz + y * strip; g = max(k, .68); h *= g; w *= .5 + .5 * g
-        drawn_rock(L, r, x, y, w, h, '#99928c', '#b6ae9d', '#7d7a82', 3.2, clip=path([(0, 0), (W, 0), (W, y), (0, y)]))
-        L.fill(path(rough(r, [(x - w * .56, y - 7), (x + w * .6, y - 8), (x + w * .5, y + 1), (x - w * .5, y + 1)], 2, 12)), '#5d5a66')
-        ink(L, r, [(x - w * .62, y + 1), (x, y + 2), (x + w * .66, y)], 3.4, '#4a3f42')
-        for x0, x1, dy in ((x - w * 1.25, x - w * .1, 2), (x + w * .15, x + w * 1.3, 4), (x - w * .5, x + w * .6, 9)):
+        P = lambda pts: rough(r, [(x + u * w, y - v * h) for u, v in pts], 2.5, 14)
+        sil = path(P([(-1.45, -.02), (-1.05, .13), (-.66, .2), (-.45, .34), (-.36, .72), (-.14, .78), (-.06, 1.0), (.16, .9),
+                      (.3, .58), (.52, .38), (.94, .2), (1.55, -.02)]))
+        L.fill(sil, '#99928c')                              # one rock: a broad foot narrowing to a crag
+        L.fill(path(P([(-.06, 1.02), (.5, .7), (1.7, -.1), (.2, -.1), (.34, .26), (.05, .5)])), '#7d7a82', clip=sil)
+        L.fill(path(P([(-1.1, .1), (-.5, .22), (-.34, .7), (-.14, .76), (-.2, .4), (-.52, .12)])), '#b6ae9d', clip=sil)
+        L.fill(path([(x - w * 2, y - 8), (x + w * 2, y - 8), (x + w * 2, y + 8), (x - w * 2, y + 8)]), '#5d5a66', clip=sil)
+        ink(L, r, P([(-1.45, -.02), (-1.05, .13), (-.66, .2), (-.45, .34), (-.36, .72), (-.14, .78), (-.06, 1.0), (.16, .9),
+                     (.3, .58), (.52, .38), (.94, .2), (1.55, -.02)]), 3.2, '#4a3935')
+        crack(L, r, x - w * .08, y - h * .72, 1.4, h * .42, 2.6, '#4a3935', clip=sil)
+        ink(L, r, [(x - w * 1.5, y + 1), (x, y + 2), (x + w * 1.6, y)], 3.4, '#4a3f42')
+        for x0, x1, dy in ((x - w * 2.2, x - w * .5, 3), (x - w * .1, x + w * 2.3, 5), (x - w * 1.1, x + w * .9, 11)):
             ink(L, r, [(x0, y + dy + 1), ((x0 + x1) / 2, y + dy + r.uniform(-2, 2)), (x1, y + dy)], r.uniform(4.0, 6.5), '#dce7e6')
-        L.fill(path(blob(r, x, y + 15, w * .34, 2.4, .2, 16)), '#4d6d7e', .75)
+        L.fill(path(blob(r, x, y + 18, w * .6, 2.6, .2, 16)), '#4d6d7e', .75)
     return L
 
 SPEC = {'meadow': (2160, .58, 11), 'coast': (2160, .58, 23), 'low': (2400, .80, 37),
