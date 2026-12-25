@@ -746,8 +746,8 @@ def near_layer(name, hz, H, seed):
         else: G.rock(x, y, a, a * rng.uniform(.4, .6))
     # the foreground falls into a darker edge
     y0 = hz + (H - hz) * .62
-    pts = [(-40, H + 40)] + [(x, y0 + (H - y0) * (.34 + .2 * math.sin(x * .0041) * math.sin(x * .0017 + 1) + (.05 if (x // 20) % 2 else 0))) for x in range(-40, W + 60, 20)] + [(W + 60, H + 40)]
-    L.fill(path([(-40, y0), (W + 40, y0), (W + 40, H + 40), (-40, H + 40)]), '#2c4636', 1.0, shader=vgrad(y0, H, [(0, '#2c4636', 0), (1, '#2c4636', .34)]), clip=G.sil)
+    pts = [(0, H + 40)] + [(x, y0 + (H - y0) * (.34 + .2 * math.sin(x * math.tau * 4 / W) * math.sin(x * math.tau * 2 / W + 1) + (.05 if (x // 20) % 2 else 0))) for x in range(0, W + 1, 20)] + [(W, H + 40)]
+    L.fill(path([(0, y0), (W, y0), (W, H + 40), (0, H + 40)]), '#2c4636', 1.0, shader=vgrad(y0, H, [(0, '#2c4636', 0), (1, '#2c4636', .34)]), clip=G.sil)
     L.fill(path(pts), '#3d5a3c', .28, clip=G.sil)
     return L, G
 
