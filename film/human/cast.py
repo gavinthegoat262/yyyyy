@@ -44,9 +44,9 @@ ARM={k:v for q in 'lr' for k,v in {f'arms/{q}-upperarm-shoulder-muscle-decr':.25
 TRUNK={'buttocks/buttocks-volume-decr':1.,'hip/hip-scale-horiz-decr':.45,'hip/hip-scale-depth-decr':.4,'torso/measure-hips-circ-decr':.4,'torso/measure-waist-circ-incr':.75,'torso/torso-scale-horiz-incr':.45,'torso/torso-muscle-dorsi-incr':.6,'torso/torso-vshape-incr':.4,'macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions':.7}
 LOOK=dict(
  A=dict(shape={**MALE,**MUS,**ARM,**TRUNK,'head/head-scale-vert-decr':1.,'head/head-scale-horiz-incr':.25,'head/head-square':.6,'chin/chin-width-incr':.7,'chin/chin-bones-incr':.5,'chin/chin-height-decr':.3,'neck/neck-scale-horiz-incr':1.,'neck/neck-scale-depth-incr':.7,'neck/neck-scale-vert-decr':1.,'neck/measure-neck-height-decr':.6,'torso/measure-shoulder-dist-decr':.5,'torso/torso-muscle-pectoral-decr':.9,'nose/nose-scale-vert-decr':.4,'nose/nose-scale-depth-decr':.35,'nose/nose-point-up':.4,'nose/nose-hump-decr':.4},scale=1.,hair='spiky',
-  col=dict(skin=('#dba377','#a46c49'),suit=('#3a4d6e','#25324b'),acc=('#dc6a30','#a4461f'),glove=('#dc6a30','#a4461f'),boot=('#dc6a30','#a4461f'),hair=('#23242f','#14151c'),beard=None,emb=('#efe6d2','#b5a98f'),iris='#7a4e1f',brow='#1a1a22')),
+  col=dict(skin=('#f0bf95','#cf9474'),suit=('#3b62a8','#2c4a86'),acc=('#f7892b','#d0651f'),glove=('#f7892b','#d0651f'),boot=('#f7892b','#d0651f'),hair=('#2b2d38','#1d1e28'),beard=None,emb=('#fbf4e2','#cfc3c4'),iris='#7a4e1f',brow='#1a1a22')),
  B=dict(shape={**MALE,**MUS,**ARM,**TRUNK,'head/head-scale-vert-decr':.75,'head/head-scale-horiz-incr':.4,'head/head-square':.8,'chin/chin-width-incr':1.,'chin/chin-bones-incr':.8,'neck/neck-scale-horiz-incr':1.3,'neck/neck-scale-depth-incr':1.,'neck/neck-scale-vert-decr':1.,'neck/measure-neck-height-decr':.7,'torso/torso-muscle-pectoral-decr':1.,'nose/nose-scale-vert-decr':.3,'nose/nose-scale-depth-decr':.2,'nose/nose-width1-incr':.4},scale=1.07,hair='short',
-  col=dict(skin=('#b57a53','#815035'),suit=('#8a3340','#5c1f2c'),acc=('#d3cbbb','#9b9384'),glove=('#37323a','#211d25'),boot=('#37323a','#211d25'),hair=('#d9d4c9','#a8a298'),beard=('#d9d4c9','#a8a298'),emb=('#d3cbbb','#9b9384'),iris='#4a6a7a',brow='#c9c3b6')))
+  col=dict(skin=('#d39a72','#ac7558'),suit=('#7650ad','#583a88'),acc=('#efeae0','#c0b6c6'),glove=('#45424f','#302d3a'),boot=('#45424f','#302d3a'),hair=('#e9e7e2','#bdb7c6'),beard=('#e9e7e2','#bdb7c6'),emb=('#efeae0','#c0b6c6'),iris='#4a6a7a',brow='#c9c3b6')))
 def load(n): return Human({k:v for k,v in LOOK[n]['shape'].items()},LOOK[n]['scale'])
 def subdiv(F,n):
     """one round of Catmull-Clark smoothing as a matrix, so every pose gets rounded outlines cheaply"""
@@ -71,7 +71,12 @@ class Actor:
         s.R[:NB]=Z+normals(Z,3)*foot*.15;yb=s.R[:NB,1];lo=yb.min();fl=np.clip((lo+.62-yb)/.3,0,1)*(foot[:,0]>.5);s.R[:NB,1]=yb*(1-fl)+(lo-.04)*fl
         hw=h.W[:NB,h.names.index('Head')];jy=h.J[h.names.index('Head')][1];s.R[:NB,1]-=(s.R[:NB,1]-jy)*hw*(.075 if n=='A' else .05)
         ny=s.R[np.argmin(np.linalg.norm(q-np.array([0,7.735,q[np.abs(q[:,1]-7.735)<.1,2].max()]),axis=1)),1];s.R[:NB,1]+=np.maximum(ny-s.R[:NB,1],0)*hw*(.17 if n=='A' else .13)  # short, square lower face
+        fr=hw*np.clip((q[:,2]-.45)/.4,0,1);w=np.exp(-((q[:,1]-7.06)/.17)**2)*fr;s.R[:NB,0]*=1+.17*w;s.R[:NB,2]+=.05*w
+        w=np.exp(-((q[:,1]-7.32)/.22)**2-((np.abs(q[:,0])-.72)/.25)**2-((q[:,2]-.42)/.35)**2)*hw;s.R[:NB,0]+=np.sign(q[:,0])*(-.045 if n=='A' else -.02)*w
+        s.sink=np.clip((q[:,1]-6.25)/.8,0,1)*(h.W[:NB,[h.names.index('Neck'),h.names.index('Head')]].sum(1)>.35)
         j=lambda k:h.J[h.names.index(k)];s.head=h.names.index('Head')
+        for sd in('Left','Right'):
+            w=h.W[:NB,[h.names.index(sd+k) for k in('Hand','FingerBase','HandFinger1')]+[h.names.index(sd[0]+'Thumb')]].sum(1);s.R[:NB]+=(s.R[:NB]-j(sd+'Hand'))*(.17*w)[:,None]
         # drawn lines are placed on one body and carried to the other by shared topology
         r=Actor.ref[:NB];t=np.zeros(NB)  # arm coordinate: 0 shoulder, 1 elbow, 2 wrist, 3 hand
         for sd in('Left','Right'):
@@ -116,13 +121,14 @@ class Actor:
         for n,w in s.ex.items():
             I,x=target(X+n) if n not in CACHE else CACHE[n];CACHE[n]=(I,x);V[I]+=x*w
         h=s.h;P=h.skin(Q,root,V);s.G=h.joints(Q,root)*h.scale;B=P[s.src];M=Q[s.head]@h.A[s.head];HV=s.HV
-        if lag is not None: HV=HV+(s.tip**1.5)[:,None]*np.asarray(lag)
+        if lag is not None: HV=HV+(s.tip**1.5)[:,None]*np.asarray(lag)*(1. if s.n=='A' else .35)
         H=(HV-h.J[s.head])@M.T*h.scale+s.G[s.head]
         for sd in('Left','Right'):  # with the arm down, press the shoulder cap into a slope running out of the neck
             S0,E0,N0=(s.G[h.names.index(k)] for k in(sd+'Arm',sd+'ForeArm','Neck'));up=N0-s.G[h.names.index('Spine1')];up/=np.linalg.norm(up);ar=E0-S0;ar/=np.linalg.norm(ar);k=np.clip((-(ar@up)+.35)/.6,0,1)
             if k>0:  # nothing may stand above a straight line from the side of the neck down to the top of the arm
                 out=S0-N0;out-=up*(out@up);wd=np.linalg.norm(out);out/=wd;hh=(B-S0)@up;x=(B-N0)@out/wd;hn=(N0-S0)@up+.10*h.scale;hs=.06*h.scale;ceil=hn+(hs-hn)*np.clip((x-.42)/.62,0,1.7)-.35*h.scale*np.clip(x-1.04,0,1)
                 w=np.clip((x-.42)/.22,0,1)*(np.linalg.norm(B-S0,axis=1)<2.9*h.scale)*(s.src<NB)*(s.rest[:,1]<6.9)*(s.pid[:,0]<.6);over=np.maximum(hh-ceil,0);B=B-up*(over*.86*w*k)[:,None]
+        up=s.G[s.head]-s.G[h.names.index('Neck')];up=up/np.linalg.norm(up)*h.scale*(.15 if s.n=='A' else .13);B=B-up*np.where(s.src<NB,s.sink[np.minimum(s.src,NB-1)],1.)[:,None];H=H-up;s.G=s.G.copy();s.G[s.head]=s.G[s.head]-up
         if warp: B=warp(B);H=warp(H)
         s.P=B;s.H=H;s.M=M;return B,H
     def put(s,S):

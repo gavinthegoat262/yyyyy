@@ -11,9 +11,9 @@ STRIP = {'meadow': .12, 'coast': .215, 'cove': .30, 'bluff': .215, 'low': .17, '
 RISE = {'meadow': 500, 'coast': 500, 'cove': 620, 'bluff': 980, 'low': 800, 'close': 400, 'track': 270}       # tall headland above the horizon
 
 def grade(r, g, b):
-    """pull every paint towards a calmer, slightly darker range so the fighters stay the brightest things in frame"""
-    l = .3 * r + .59 * g + .11 * b; green = g > r and g > b and l < .8; k = .24 + (.14 if green else 0); warm = .02 * l if green else 0
-    return tuple(max(0, min(1, (c * (1 - k) + l * k) * (.90 if l < .8 else .97) + w)) for c, w in ((r, warm * 2), (g, 0), (b, 0)))
+    """bright, airy, slightly greyed paint: the scenery stays light and quiet, the inked fighters carry the colour"""
+    l = .3 * r + .59 * g + .11 * b; green = g > r and g > b and l < .8; k = .40 if green else .34; warm = .05 * l if green else 0
+    return tuple(max(0, min(1, 1 - (1 - (c * (1 - k) + l * k) - w) * .74)) for c, w in ((r, warm * 1.6), (g, 0), (b, 0)))
 
 def col(h, a=1.0):
     return skia.Color4f(*grade(*(int(h[i:i+2], 16) / 255 for i in (1, 3, 5))), a)
@@ -57,7 +57,9 @@ class Layer:
             s.c.drawPath(p, pt); s.c.restore()
 
     def line(s, pts, w, color=INK, taper=True, clip=None):
-        """one clean pen stroke, thicker in the middle"""
+        """a brush stroke, thicker in the middle; scenery carries no ink outlines, only a faint darker edge"""
+        faint = color == INK
+        if faint: w *= .55
         d = [pts[0]]
         for (ax, ay), (bx, by) in zip(pts, pts[1:]):
             m = max(1, int(math.hypot(bx - ax, by - ay) / 14))
@@ -69,7 +71,7 @@ class Layer:
             u = i / max(1, len(d) - 1)
             h = w * .5 * ((.35 + .65 * math.sin(math.pi * (.06 + .88 * u)) ** .5) if taper else 1)
             lf.append((x + nx * h, y + ny * h)); rt.append((x - nx * h, y - ny * h))
-        s.fill(path(lf + rt[::-1]), color, clip=clip)
+        s.fill(path(lf + rt[::-1]), color, .20 if faint else 1.0, clip=clip)
 
     def rgba(s):
         return s.s.toarray(colorType=skia.kRGBA_8888_ColorType, alphaType=skia.kUnpremul_AlphaType).copy()
@@ -153,11 +155,11 @@ def cloud_kinds(rng):
 def sky(name, H, hz):
     rng = random.Random({'meadow': 3, 'coast': 8, 'cove': 4, 'bluff': 17, 'low': 5, 'close': 13, 'track': 21}[name])
     y = np.arange(H, dtype=np.float32)
-    stops = [(0, '#1f55a0'), (.42, '#2f74bc'), (.72, '#589bd0'), (.9, '#8cc2e2'), (1.0, '#b4dbe8')]
-    ys = np.array([p * hz for p, _ in stops]); cs = np.array([[v * 255 for v in grade(*(int(c[i:i+2], 16) / 255 for i in (1, 3, 5)))] for _, c in stops], np.float32)
+    stops = [(0, '#4db4ea'), (.42, '#74cbf1'), (.72, '#a2e0f5'), (.9, '#c8eff6'), (1.0, '#e2f7f4')]
+    ys = np.array([p * hz for p, _ in stops]); cs = np.array([[int(c[i:i+2], 16) for i in (1, 3, 5)] for _, c in stops], np.float32)
     img = np.stack([np.interp(y, ys, cs[:, j]) for j in range(3)], 1).astype(np.float32)[:, None, :].repeat(W, 1)
     L = Layer(H); K = cloud_kinds(rng)
-    def add(kind, cx, base, w, h, white='#f2f4ee', shade='#a6bfdc'):
+    def add(kind, cx, base, w, h, white='#ffffff', shade='#bfe0f2'):
         if kind == 'streak': return streaks(L, rng, cx, base, w, h, white, shade)
         blobs, warp, flat = K[kind]
         cloud(L, rng, cx, base, w, h, white, shade, blobs, warp, flat)
@@ -175,6 +177,8 @@ def sky(name, H, hz):
         add('streak', 5600, hz - 1000 * k, 620, 110)
         add('bank', 2650, hz - 150 * k, 460, 100, '#cfe6ee', '#a3cbe2')
     a = L.rgba().astype(np.float32); al = a[..., 3:] / 255
+    pm = np.dstack([a[..., :3] * al, al]); wide = np.concatenate([pm[:, -90:], pm, pm[:, :90]], 1)    # painted, soft-edged cloud
+    soft = (cv2.GaussianBlur(wide, (0, 0), 7) * .6 + cv2.GaussianBlur(wide, (0, 0), 20) * .4)[:, 90:-90]; al = soft[..., 3:]; a = np.dstack([soft[..., :3] / np.maximum(al, 1e-4), al])
     img = img * (1 - al) + a[..., :3] * al
     img += np.random.default_rng(1).random(img.shape[:2], np.float32)[..., None] - .5
     return np.clip(img, 0, 255).astype(np.uint8)
@@ -432,6 +436,7 @@ def near_layer(name, hz, H):
     if name != 'close':
         k = (D / 907) ** .5
         for gx, dy, w in ((760, 70, 330), (1900, 190, 520), (3720, 40, 250), (5000, 130, 430)):
+            if name == 'coast' and gx == 1900: continue
             y = top + dy * k
             L.fill(path([(gx - w * .46, y + 4), (gx - w * .2, y - w * .05), (gx + w * .8, y - w * .02), (gx + w * 1.12, y + w * .07), (gx + w * .84, y + w * .14), (gx - w * .2, y + w * .11)]), '#1f4524', clip=turf)
             for dx, ddy, ww, hh in ((-.28, -6, .5, .3), (.12, 2, .7, .52), (.52, 12, .32, .18)):
@@ -513,13 +518,25 @@ def png(dst, rgba):
     rgba[..., :3] = rgb
     put(dst, cv2.cvtColor(rgba, cv2.COLOR_RGBA2BGRA), [cv2.IMWRITE_PNG_COMPRESSION, 3])
 
+def brush(a, hz, H, seed, haze):
+    """dry-brush unevenness and air: long soft strokes in the paint, everything paler near the horizon"""
+    g = np.random.default_rng(seed); t = np.zeros((H, W), np.float32)
+    for cx, cy, k in ((230, 46, .030), (70, 16, .022), (26, 7, .014)):
+        n = g.random((H // cy + 3, W // cx)).astype(np.float32) * 2 - 1; n = np.concatenate([n[:, -2:], n, n[:, :2]], 1)
+        big = cv2.resize(n, (int(n.shape[1] * W / (n.shape[1] - 4)), H), interpolation=cv2.INTER_CUBIC); o = (big.shape[1] - W) // 2; t += big[:, o:o + W] * k
+    rgb = a[..., :3].astype(np.float32) * (1 + t[..., None])
+    if haze:
+        y = np.arange(H, dtype=np.float32); w = haze * np.exp(-np.maximum(0, y - hz) / ((H - hz) * .33))[:, None, None]
+        rgb = rgb * (1 - w) + np.array([214, 238, 240], np.float32) * w
+    a[..., :3] = np.clip(rgb, 0, 255); return a
+
 def run(name):
     H, f = SPEC[name]; hz = int(round(H * f))
     out = lambda s: os.path.join(TEX, f'h_{name}_{s}')
     put(out('sky.jpg'), sky(name, H, hz)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 94])
-    png(out('far.png'), far_layer(name, hz, H).rgba())
-    png(out('near.png'), near_layer(name, hz, H).rgba())
-    png(out('front.png'), front_layer(name, hz, H).rgba())
+    png(out('far.png'), brush(far_layer(name, hz, H).rgba(), hz, H, 1, .16))
+    png(out('near.png'), brush(near_layer(name, hz, H).rgba(), hz, H, 2, .26))
+    png(out('front.png'), brush(front_layer(name, hz, H).rgba(), hz, H, 3, 0))
     j = os.path.join(TEX, 'h_plates.json')
     d = json.load(open(j)) if os.path.exists(j) else {}
     d[name] = {'horizon': round(hz / H, 5), 'size': [W, H]}
