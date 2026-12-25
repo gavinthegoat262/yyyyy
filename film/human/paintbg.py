@@ -120,6 +120,96 @@ def calm(rgb, k):
     l = (rgb[..., 0] * .3 + rgb[..., 1] * .59 + rgb[..., 2] * .11)[..., None]
     return np.clip(l + (rgb - l) * k, 0, 255)
 
+# ------------------------------------------------------------------ drawn line work
+INK = '#4a3935'
+
+def rough(rng, pts, amp, step, closed=True):
+    """hand-cut edge: subdivide and nudge, so no side is a ruled line"""
+    out = []
+    n = len(pts) if closed else len(pts) - 1
+    for i in range(n):
+        (ax, ay), (bx, by) = pts[i], pts[(i + 1) % len(pts)]
+        ln = math.hypot(bx - ax, by - ay) or 1
+        m = max(1, int(ln / step)); nx, ny = -(by - ay) / ln, (bx - ax) / ln
+        for j in range(m):
+            t = j / m; d = rng.uniform(-amp, amp) if j else 0
+            out.append((ax + (bx - ax) * t + nx * d, ay + (by - ay) * t + ny * d))
+    if not closed: out.append(pts[-1])
+    return out
+
+def ink(L, rng, pts, w, color=INK, a=1.0, clip=None, gaps=.0):
+    """pen line: swells, thins, tapers at the ends and sometimes lifts off the paper"""
+    d = [pts[0]]
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        m = max(1, int(math.hypot(bx - ax, by - ay) / max(6, w * 3)))
+        d += [(ax + (bx - ax) * j / m, ay + (by - ay) * j / m) for j in range(1, m + 1)]
+    if len(d) < 2: return
+    runs, cur = [], [d[0]]
+    for q in d[1:]:
+        cur.append(q)
+        if gaps and len(cur) > 3 and rng.random() < gaps:
+            runs.append(cur); cur = []
+    runs.append(cur)
+    for run_ in runs:
+        if len(run_) < 2: continue
+        lf, rt = [], []; k = rng.uniform(.6, 1.3)
+        for i, (x, y) in enumerate(run_):
+            x0, y0 = run_[max(0, i - 1)]; x1, y1 = run_[min(len(run_) - 1, i + 1)]
+            ln = math.hypot(x1 - x0, y1 - y0) or 1; nx, ny = -(y1 - y0) / ln, (x1 - x0) / ln
+            u = i / (len(run_) - 1)
+            h = w * .5 * k * (.3 + .7 * math.sin(math.pi * (.08 + .84 * u)) ** .5) * rng.uniform(.7, 1.3)
+            lf.append((x + nx * h, y + ny * h)); rt.append((x - nx * h, y - ny * h))
+        L.fill(path(lf + rt[::-1]), color, a, clip=clip)
+
+def crack(L, rng, x, y, ang, length, w, color=INK, a=1.0, clip=None, branch=True):
+    pts = [(x, y)]; t = ang; n = rng.randint(3, 6)
+    for i in range(n):
+        t = ang + rng.uniform(-.75, .75)
+        x += math.cos(t) * length / n * rng.uniform(.6, 1.4); y += math.sin(t) * length / n * rng.uniform(.6, 1.4)
+        pts.append((x, y))
+    for i in range(n):                                  # thick at the root, a hair at the tip
+        ink(L, rng, pts[i:i + 2], max(.9, w * (1 - i / (n + .5))), color, a, clip)
+    if branch and n > 3 and rng.random() < .7:
+        bx, by = pts[rng.randint(1, n - 2)]
+        crack(L, rng, bx, by, ang + rng.choice((-1, 1)) * rng.uniform(.6, 1.3), length * .4, w * .6, color, a, clip, False)
+
+def hatch(L, rng, x, y, n, ln, ang, w, color=INK, a=.8, clip=None):
+    ca, sa = math.cos(ang), math.sin(ang); gap = ln * rng.uniform(.2, .34)
+    for i in range(n):
+        px = x + i * gap + rng.uniform(-.2, .2) * gap; py = y + i * gap * rng.uniform(-.1, .25)
+        q = ln * rng.uniform(.45, 1.1)
+        ink(L, rng, [(px, py), (px + ca * q, py + sa * q)], w * rng.uniform(.7, 1.1), color, a, clip)
+
+def drawn_rock(L, rng, x, y, w, h, base, lit, shade, lw, line=INK, clip=None):
+    """a boulder drawn from scratch each time: own outline, planes, cracks and hatching"""
+    n = rng.randint(4, 8)
+    ts = sorted(rng.uniform(.08, .92) for _ in range(n))
+    top = [(x - w * .5 * rng.uniform(.85, 1.1), y)]
+    skew = rng.uniform(.25, .75); flat = rng.uniform(.3, .8)
+    for t in ts:
+        env = max(0, 1 - abs((t - skew) / (skew if t < skew else 1 - skew)) ** 2.2) ** flat
+        top.append((x + (t - .5) * w, y - h * (.22 + .78 * env) * rng.uniform(.74, 1.12)))
+    top.append((x + w * .5 * rng.uniform(.85, 1.15), y - h * rng.uniform(0, .12)))
+    foot = [(x + w * rng.uniform(.2, .36), y + h * rng.uniform(.04, .14)), (x - w * rng.uniform(.1, .34), y + h * rng.uniform(.02, .12))]
+    pts = rough(rng, top + foot, min(h, w) * .045, max(9, w * .09))
+    sil = path(pts)
+    if clip is not None: sil = skia.Op(sil, clip, skia.PathOp.kIntersect_PathOp)
+    L.fill(sil, base)
+    peak = min(top, key=lambda q: q[1])
+    mid = (peak[0] + w * rng.uniform(-.08, .16), y - h * rng.uniform(.3, .56))
+    right = [q for q in top if q[0] >= peak[0]]
+    low = (mid[0] + w * rng.uniform(-.04, .2), y + h * .2)
+    L.fill(path(rough(rng, right + [(x + w * .7, y + h * .2), low, mid], h * .03, w * .1)), shade, clip=sil)
+    left = [q for q in top if q[0] <= peak[0]]
+    if len(left) > 1:
+        L.fill(path(rough(rng, left[1:] + [(mid[0] - w * .03, mid[1] - h * .08), (left[1][0] + w * .08, y - h * rng.uniform(.2, .5))], h * .03, w * .1)), lit, clip=sil)
+    ink(L, rng, pts + [pts[0]], lw, line, gaps=.07)
+    ink(L, rng, rough(rng, [peak, mid, low], h * .03, w * .08, False), lw * .75, line, clip=sil, gaps=.12)
+    if rng.random() < .75:
+        crack(L, rng, x + w * rng.uniform(-.34, .1), y - h * rng.uniform(.45, .8), rng.uniform(.7, 2.2), h * rng.uniform(.3, .7), lw * .7, line, clip=sil)
+    if rng.random() < .7:
+        hatch(L, rng, mid[0] + w * rng.uniform(.04, .16), y - h * rng.uniform(.12, .4), rng.randint(3, 6), h * rng.uniform(.14, .3), rng.uniform(1.9, 2.4), lw * .5, line, clip=sil)
+
 # ------------------------------------------------------------------ sky and clouds
 def puff_path(rng, x, y, r, sq=1.0):
     ph = rng.uniform(0, 7); k = rng.choice((3, 5, 6, 8, 11)); amp = rng.uniform(.025, .085)
@@ -143,8 +233,8 @@ def cloud(L, rng, cx, base, w, h, tones, lean=0.0, style=None):
     n = max(5, int(w / max(h, 1) * 3.0))
     for i in range(n):
         u = (i + rng.uniform(.2, .8)) / n; env = math.sin(math.pi * u) ** .6
-        r = h * (.12 + .22 * env) * rng.uniform(.65, 1.35)
-        lift = rng.uniform(.25, .6) if style != 'ragged' else rng.uniform(.15, 1.1)
+        r = h * (.19 + .18 * env) * rng.uniform(.8, 1.3)
+        lift = rng.uniform(.25, .6)
         puffs.append([cx + (u - .5) * w * .92, base - r * lift, r])
     for i in range(max(3, int(n * rng.uniform(.35, .75)))):
         peak, spread = rng.choice(peaks_)
@@ -156,7 +246,7 @@ def cloud(L, rng, cx, base, w, h, tones, lean=0.0, style=None):
         for _ in range(2 if style == 'ragged' else 1):
             if rng.random() < .55:
                 a = rng.uniform(-3.0, -.15)
-                puffs.append([x + math.cos(a) * r * .9, y + math.sin(a) * r * .9, r * rng.uniform(.18, .46)])
+                puffs.append([x + math.cos(a) * r * .72, y + math.sin(a) * r * .72, r * rng.uniform(.34, .5)])
     puffs.sort(key=lambda p: p[1])
     shapes = [puff_path(rng, x, y, r, sq) for x, y, r in puffs]
     union = skia.Path()
@@ -207,11 +297,6 @@ def cloud(L, rng, cx, base, w, h, tones, lean=0.0, style=None):
             c.restore()
         c.drawPath(sh, paint(shade)); c.drawPath(deep, paint(under))
         c.restore(); c.restore()
-    if style == 'ragged' or rng.random() < .25:             # thin scraps trailing off the base
-        for i in range(rng.randint(1, 3)):
-            sx = cx + rng.choice((-1, 1)) * w * rng.uniform(.5, .66)
-            L.fill(path(blob(rng, sx, base - h * rng.uniform(.0, .14), w * rng.uniform(.08, .16), h * rng.uniform(.014, .03), .2, 24)), shade)
-
 def bar(L, rng, cx, cy, w, h, tone, a=1.0):
     """long flat stratus / water sliver: thin stepped strip with pointed ends"""
     def one(cx, cy, w, h):
@@ -259,10 +344,10 @@ def sky(name, H, hz, seed):
             for j in range(rng.randint(2, 4)):
                 bar(B, rng, x + rng.uniform(-.4, .4) * w, yb + rng.uniform(-30, 25), w * rng.uniform(.4, 1.2), rng.uniform(6, 15), Tf[rng.choice((2, 3))], .9)
         else:
-            cloud(L, rng, x, yb, w, h, Tf)
+            cloud(L, rng, x, yb, max(w, 240), max(h, 40), Tf)
         x += w * rng.choice((.6, 1.1, 1.7, 2.6))
     if name == 'track':
-        for i in range(9):
+        for i in range(5):
             cy = rng.uniform(.14, .6) * hz; w = rng.uniform(600, 1500)
             bar(B, rng, i * W / 14 + rng.uniform(-200, 200), cy, w, w * rng.uniform(.018, .032), rng.choice(('#c6d6dd', '#b8cbd5', '#d8e0e0')), .75)
         for i in range(5):
@@ -273,18 +358,19 @@ def sky(name, H, hz, seed):
         n, wr, hr, by = big
         off = rng.uniform(0, W / n)
         simple = name == 'close'
+        bigs = []
         for i in range(n):
             cx = off + i * W / n + rng.uniform(-160, 160)
             sc = (1.0, .66, .9, .74, 1.08, .6)[i % 6]
             w = rng.uniform(*wr) * sc; h = rng.uniform(*hr) * sc
             yb = hz * (by + rng.uniform(-.06, .05) - (.13 if name == 'low' and i % 2 else 0))
-            cloud(L, rng, cx, yb, w, h, T, rng.uniform(-.1, .2))
+            bigs.append((cx, yb, w, h, rng.uniform(-.1, .2)))
             # companions
             if simple: continue
-            cloud(L, rng, cx + w * rng.uniform(.62, .8), yb + rng.uniform(-30, 40), w * .34, h * .26, Tm)
+            cloud(L, rng, cx + w * rng.uniform(.4, .48), yb + rng.uniform(-6, 6), w * .36, h * .32, Tm)
             cloud(L, rng, cx + W / n * .52 + rng.uniform(-120, 120), yb - hz * rng.uniform(.2, .36), rng.uniform(280, 500), rng.uniform(85, 150), T)
-            bar(B, rng, cx - w * .55, yb + rng.uniform(5, 30), rng.uniform(300, 640), 11, Tm[2])
-            bar(B, rng, cx + w * .4, yb - h * rng.uniform(1.15, 1.6), rng.uniform(300, 620), 15, '#c4d5dd', .7)
+        for cx, yb, w, h, lean in bigs:
+            cloud(L, rng, cx, yb, w, h, T, lean)
     pm = warp(L.rgba(), seed + 5, 11.0, 44)
     a_ = pm[..., 3] / 255
     pm[..., :3] = np.minimum(brushed(pm[..., :3], brush_field(H, seed + 90, 5200, 150, 34, -.42, .3), 3.6, .7, a_), pm[..., 3:])
@@ -363,7 +449,7 @@ def headland(L, rng, hz, strip, k=1.0):
         for j in range(m):
             t = j / m
             pts.append((a + (b - a) * t, hz - (va + (vb - va) * t) + (rng.uniform(-11, 11) if j else 0)))
-    pts.append((root, hz + strip * 1.95))
+    pts = rough(rng, pts + [(root, hz + strip * 1.95)], 9, 60, False)
     foot = [(x, hz + yf(water_k, x) + rng.uniform(-5, 5)) for x in np.arange(root, tip - 1, -90.0)]
     sil = path(pts + foot)
     hazed = lambda c, x: mix(c, '#b4c8d0', max(0, min(.34, (4400 - x) / 1900 * .34)))
@@ -371,37 +457,59 @@ def headland(L, rng, hz, strip, k=1.0):
     for x0 in range(int(tip) - 20, int(root), 300):         # base rock, stepping into haze toward the point
         band = path([(x0, 0), (x0 + 301, 0), (x0 + 301, H), (x0, H)])
         L.fill(skia.Op(sil, band, skia.PathOp.kIntersect_PathOp), hazed('#aea394', x0 + 150))
-    x = tip + 80                                            # large masses, each different
-    while x < root - 100:
-        w = rng.choice((110, 170, 250, 380)) * rng.uniform(.75, 1.25)
-        top = crest_y(x + w * .4) + rng.uniform(0, 26); bot = hz + yf(water_k, x + w * .5) + 6; hh = bot - top
-        if hh > 30:
-            kind = rng.choice(('nose', 'slab', 'gully', 'nose', 'recess'))
-            if kind in ('nose', 'slab'):
-                sp = rng.uniform(.35, .7)
-                edge_ = [(x + w * sp, top), (x + w * (sp + rng.uniform(-.06, .16)), top + hh * .3), (x + w * (sp + rng.uniform(0, .12)), top + hh * .42),
-                         (x + w * (sp + rng.uniform(.08, .3)), top + hh * .72), (x + w * (sp + rng.uniform(.1, .34)), bot)]
-                L.fill(path(edge_ + [(x + w * 1.08, bot), (x + w * (1.0 if kind == 'slab' else .86), top + hh * .45), (x + w * .92, top)]), hazed('#87828a', x), clip=sil)
-                L.fill(path([(x + w * .04, top + hh * .12), (x + w * sp, top), (x + w * (sp - .06), top + hh * rng.uniform(.3, .7)), (x + w * .1, top + hh * rng.uniform(.4, .75))]), hazed('#c1b7a2', x), .85, clip=sil)
-                L.fill(path([(x + w * (sp + .05), top + hh * .45), (x + w * (sp + .14), bot), (x + w * (sp + .02), bot)]), hazed('#6f6c76', x), clip=sil)
-            elif kind == 'gully':
-                gx = x + w * .5
-                L.fill(path([(gx - w * .28, top - 26), (gx + w * .22, top - 26), (gx + w * .1, top + hh * .4), (gx + w * .2, top + hh * .66), (gx + w * .02, top + hh * .9), (gx - w * .1, top + hh * .5)]), hazed('#767179', x), clip=sil)
-                L.fill(path([(gx - w * .22, top - 26), (gx + w * .12, top - 26), (gx + w * .02, top + hh * .34), (gx + w * .08, top + hh * .55), (gx - w * .1, top + hh * .3)]), hazed('#70845a', x), clip=sil)
-                L.fill(path([(gx - w * .3, bot + 6), (gx - w * .02, top + hh * .68), (gx + w * .34, bot + 6)]), hazed('#958e7e', x), clip=sil)
-            else:                                           # a whole bay of the face turned from the light
-                L.fill(path([(x + w * .1, top - 30), (x + w * .95, top - 30), (x + w * .8, top + hh * .35), (x + w * .9, top + hh * .62), (x + w * .72, bot),
-                             (x + w * .34, bot), (x + w * .3, top + hh * .6), (x + w * .12, top + hh * .4)]), hazed('#7d7982', x), clip=sil)
-                L.fill(path([(x + w * .4, top + hh * .2), (x + w * .52, top + hh * .18), (x + w * .5, bot), (x + w * .42, bot)]), hazed('#a39b90', x), clip=sil)
-        x += w * rng.uniform(.8, 1.25)
-    for i in range(90):                                     # strata breaks, broken and uneven
-        px = rng.uniform(tip, root); py = rng.uniform(crest_y(px) + 40, max(crest_y(px) + 41, hz + yf(water_k, px)))
-        ln = rng.uniform(30, 130); sl = rng.uniform(-.12, .05)
-        L.fill(path([(px, py), (px + ln * .6, py + ln * sl - 6), (px + ln, py + ln * sl), (px + ln * .5, py + ln * sl + 3)]), hazed(rng.choice(('#c8bea8', '#837d85')), px), clip=sil)
+    wl = lambda px: hz + yf(water_k, px)
+    line = lambda px: hazed('#4d3c39', px)
+    x = tip + rng.uniform(150, 400)
+    while x < root - 200:                                   # broad faces turned from the light, ragged edged
+        w = rng.uniform(160, 520); top = crest_y(x) - 20; bot = wl(x) + 20; hh = bot - top
+        face = [(x, top), (x + w * rng.uniform(.5, .9), top), (x + w, top + hh * rng.uniform(.2, .5)), (x + w * rng.uniform(.7, 1.2), bot),
+                (x + w * rng.uniform(.25, .55), bot), (x + w * rng.uniform(.2, .5), top + hh * rng.uniform(.45, .75)), (x + w * rng.uniform(-.05, .15), top + hh * rng.uniform(.15, .4))]
+        L.fill(path(rough(rng, face, 11, 30)), hazed('#948e8e', x), clip=sil)
+        x += w + rng.uniform(150, 520)
+    for i in range(55):                                     # clusters of pen hatching where the face turns under
+        px = rng.uniform(tip + 120, root - 100); py = rng.uniform(crest_y(px) + 44, max(crest_y(px) + 45, wl(px) - 30))
+        hatch(L, rng, px, py, rng.randint(4, 8), rng.uniform(16, 44), rng.uniform(1.95, 2.3), 2.4, hazed('#55433e', px), .7, sil)
+    x = tip + 90
+    while x < root - 60:                                    # buttresses: every one walked out by hand
+        w = rng.choice((60, 100, 160, 240, 330)) * rng.uniform(.7, 1.3)
+        top = crest_y(x) + rng.uniform(8, 40); bot = wl(x) + 8; hh = bot - top
+        if hh > 34:
+            spine = [(x, top)]; px, py = x, top; drift = rng.uniform(-.12, .4)
+            while py < bot:
+                st = rng.uniform(22, 60); py += st; px += st * drift + rng.uniform(-13, 13)
+                spine.append((px, min(py, bot)))
+                if rng.random() < .22:                       # step out along a ledge
+                    px += rng.choice((-1, 1, 1)) * rng.uniform(14, 40); spine.append((px, min(py, bot) + rng.uniform(2, 9)))
+            kind = rng.random()
+            stop = len(spine) if kind < .6 else max(2, int(len(spine) * rng.uniform(.4, .75)))
+            part = spine[:stop] if rng.random() < .7 else spine[-stop:]
+            if kind < .85 and len(part) > 1:
+                wide = w * rng.uniform(.18, .62)
+                far_ = [(qx + wide * math.sin(math.pi * (.12 + .8 * i / len(part))) * rng.uniform(.5, 1.3), qy) for i, (qx, qy) in enumerate(part)]
+                L.fill(path(rough(rng, part + far_[::-1], 5, 24)), hazed(rng.choice(('#88828a', '#8d8689', '#807b85')), x), clip=sil)
+                if rng.random() < .7:
+                    k_ = rng.randrange(len(part) - 1)
+                    hatch(L, rng, part[k_][0] + 8, part[k_][1] + 6, rng.randint(3, 6), rng.uniform(20, 46), rng.uniform(1.95, 2.3), 2.6, line(x), .75, sil)
+            lit_w = w * rng.uniform(.2, .5)
+            lit_ = [(x - lit_w, top + rng.uniform(4, 30)), (x - lit_w * .12, top + 6), (x - 7, top + hh * rng.uniform(.25, .55)),
+                    (x - lit_w * .6, top + hh * rng.uniform(.4, .8)), (x - lit_w * rng.uniform(.8, 1.2), top + hh * rng.uniform(.2, .5))]
+            if rng.random() < .9:
+                L.fill(path(rough(rng, lit_, 6, 22)), hazed('#c3b8a0', x), clip=sil)
+            ink(L, rng, rough(rng, spine, 4, 16, False), rng.uniform(3.0, 5.2), line(x), clip=sil, gaps=.09)
+            if rng.random() < .9:
+                crack(L, rng, x + rng.uniform(.2, .8) * w, top + rng.uniform(.0, .5) * hh, rng.uniform(1.25, 1.9), hh * rng.uniform(.18, .5), 3.0, line(x), clip=sil)
+        x += w * rng.uniform(.7, 1.2)
+    for i in range(46):                                     # ledges: a drawn lip with its own shadow under it
+        px = rng.uniform(tip + 60, root); py = rng.uniform(crest_y(px) + 36, max(crest_y(px) + 37, wl(px) - 14))
+        ln = rng.uniform(24, 130); sl = rng.uniform(-.14, .1)
+        lip = rough(rng, [(px, py), (px + ln * rng.uniform(.3, .7), py + rng.uniform(-6, 5)), (px + ln, py + ln * sl)], 3, 16, False)
+        L.fill(path(lip + [(px + ln * .72, py + ln * sl + rng.uniform(7, 17)), (px + ln * .3, py + rng.uniform(4, 11))]), hazed('#857e84', px), clip=sil)
+        ink(L, rng, lip, rng.uniform(2.2, 3.6), line(px), clip=sil)
+    ink(L, rng, [(px, wl(px) - 2) for px in np.arange(tip + 40, root, 60)], 3.4, line(3600), clip=sil, gaps=.2)
     n_ = PN(91, 70)                                         # turf: deep irregular cap with tongues running down
     depth = []
     for i, (px, py) in enumerate(pts):
-        d = max(8, 34 + 30 * float(n_(px * 2.3))) * (rng.uniform(1.5, 2.5) if rng.random() < .13 else 1) * (1 if i % 2 else .6)
+        d = max(8, 30 + 24 * float(n_(px * 2.3))) * (rng.uniform(1.4, 2.3) if rng.random() < .1 else 1) * rng.uniform(.75, 1.15)
         depth.append((px + rng.uniform(-8, 8), d))
     up = [(px, py - 4) for px, py in pts]
     bound = path(up + foot)
@@ -410,14 +518,32 @@ def headland(L, rng, hz, strip, k=1.0):
         for k_, c in ((1.0, '#6c8256'), (.42, '#8fa166')):
             dn = [(qx, py + d * k_) for (px, py), (qx, d) in zip(pts, depth)]
             L.fill(skia.Op(skia.Op(path(up + dn[::-1]), bound, skia.PathOp.kIntersect_PathOp), band, skia.PathOp.kIntersect_PathOp), hazed(c, x0 + 150))
-    for px, py in foot:                                     # fallen rock
+    ink(L, rng, up, 3.6, hazed('#3f3f31', 3800), gaps=.04)                      # crest line and the turf's lower edge
+    ink(L, rng, [(qx, py + d) for (px, py), (qx, d) in zip(pts, depth)], 2.8, hazed('#44402f', 3800), clip=sil, gaps=.14)
+    for px, py in pts:                                      # a few drawn grass strokes over the lip
         if rng.random() < .5:
-            r_ = rng.uniform(12, 40)
-            L.fill(path([(px - r_ * 1.4, py + 4), (px - r_ * .8, py - r_ * .8), (px + r_ * .3, py - r_ * 1.15), (px + r_ * 1.3, py + 4)]), hazed('#9b9282', px))
-            L.fill(path([(px + r_ * .05, py + 4), (px + r_ * .3, py - r_ * 1.15), (px + r_ * 1.3, py + 4)]), hazed('#757079', px))
-    for i in range(170):
-        px = rng.uniform(tip - 40, root)
-        L.fill(path(blob(rng, px, hz + yf(water_k, px) + rng.uniform(0, 12), rng.uniform(16, 60), rng.uniform(2.5, 8), .35, 20)), '#dde8e7')
+            hatch(L, rng, px, py + rng.uniform(4, 18), rng.randint(2, 4), rng.uniform(9, 20), rng.uniform(1.2, 1.9), 2.2, hazed('#44402f', px), .7, sil)
+    px = tip + 30
+    while px < root:                                        # fallen rock: heaps and gaps, no two alike
+        if rng.random() < .6:
+            for j in range(rng.randint(1, 3)):
+                r_ = rng.uniform(16, 62) * (1 if j == 0 else .5); qx = px + j * r_ * rng.uniform(.8, 1.5)
+                drawn_rock(L, rng, qx, wl(qx) + rng.uniform(-1, 8), r_ * rng.uniform(1.4, 2.4), r_ * rng.uniform(.5, 1.15),
+                           hazed('#9c9384', qx), hazed('#bcb29d', qx), hazed('#77717a', qx), 3.0, line(qx))
+        px += rng.uniform(60, 190)
+    foam(L, rng, tip - 40, root, lambda q: wl(q) + 8, 1.0)
+
+def foam(L, rng, x0, x1, yfn, k):
+    """broken surf: short thin strokes in runs, with open water between"""
+    x = x0 + rng.uniform(0, 60)
+    while x < x1:
+        ln = rng.uniform(18, 110) * k
+        y = yfn(x) + rng.uniform(-3, 9)
+        pts = [(x + ln * t, y + rng.uniform(-2.4, 2.4)) for t in (0, .22, .45, .7, 1)]
+        ink(L, rng, pts, rng.uniform(2.6, 7.0) * k, rng.choice(('#d3e0e0', '#c2d4d8', '#b3c9d0')))
+        for j in range(rng.randint(0, 3)):
+            L.fill(path(blob(rng, x + rng.uniform(0, ln), y + rng.uniform(5, 16), rng.uniform(3, 9) * k, rng.uniform(1.2, 2.6) * k, .3, 9)), '#c2d4d8')
+        x += ln + rng.uniform(14, 120)
 
 def sea_layer(L, rng, hz, bottom):
     D = bottom - hz
@@ -462,13 +588,11 @@ class Ground:
             pts = blob(r, x, y, rx, ry, .34, 22)
             c = self.haze(t, y)
             self.L.fill(smooth(pts), c, 1.0, clip=self.sil)
-            if spikes:                                      # grass tips breaking the far edge
-                h = (3 + 13 * s) * self.k
-                for i in range(int(rx / (h * 2.6 + 6))):
-                    xx = x + r.uniform(-.8, .8) * rx
-                    yy = y - ry * math.sqrt(max(0, 1 - ((xx - x) / rx) ** 2)) + h * .45
-                    for u in (-.6, 0, .6):
-                        self.blade(xx + u * h * .5, yy, h * r.uniform(.5, 1), h * .16, u * h * .5 + h * .15, c, 1.0, self.sil)
+            if spikes:
+                for sg in (-1, 1):                          # the brush lifting off at each end
+                    for j in range(r.randint(1, 3)):
+                        yy = y + r.uniform(-.6, .6) * ry; xx = x + sg * rx * r.uniform(.6, .95); ln = rx * r.uniform(.25, .6); th = ry * r.uniform(.12, .34)
+                        self.L.fill(path([(xx, yy - th), (xx + sg * ln, yy + r.uniform(-.3, .3) * th), (xx, yy + th * .6)]), c, clip=self.sil)
 
     def swells(self, n):
         """low rolls in the ground: crisp lit crest, shaded flank, melting into the field below"""
@@ -481,7 +605,7 @@ class Ground:
                 v = u / peak * .5 if u < peak else .5 + (u - peak) / (1 - peak) * .5
                 return y - h * math.sin(math.pi * v) ** 2
             us = [i / 80 for i in range(81)]
-            crest = [(x + (u - .5) * w, top(u) - (i % 2) * (1 + 4 * s) * math.sin(math.pi * u)) for i, u in enumerate(us)]
+            crest = [(x + (u - .5) * w, top(u) + (1 + 3 * s) * math.sin(u * 23 + x) * math.sin(math.pi * u)) for i, u in enumerate(us)]
             sil = path(crest + [(x + .5 * w, y + h * 1.3), (x - .5 * w, y + h * 1.3)])
             for tone, off in (('#a3c05e', 0.0), ('#739a49', 1.0)):
                 c = self.haze(tone, y)
@@ -500,7 +624,7 @@ class Ground:
         for i in range(30 if simple else 90):
             y = self.top + D * (.0 + .24 * r.random() ** 1.3); s = self.s(y); x = r.uniform(0, W)
             rx = r.uniform(180, 700) * (.3 + s * 2)
-            self.L.fill(path(blob(r, x, y, rx, 3 + 60 * s * r.uniform(.3, 1), .3, 48, 2 + 8 * s)),
+            self.L.fill(path(blob(r, x, y, rx, 3 + 60 * s * r.uniform(.3, 1), .34, 48)),
                         self.haze(r.choice(('#b9c56a', '#cbc778', '#678a46', '#779c4a', '#a9c25c')), y), 1.0, clip=self.sil)
         if simple: return
         for k, x0 in enumerate((700, 3600)):                # trail
@@ -542,7 +666,7 @@ class Ground:
                             '#2f6460', 1.0, clip=self.sil) if False else None
             p = skia.Path()
             for j in range(3):
-                p.addPath(path(blob(r, x + (j - 1) * rx * .65, y + r.uniform(-ry, ry) * .6, rx * r.uniform(.5, .9), ry * r.uniform(.6, 1.15), .34, 110, 7 + 22 * self.s(y))))
+                p.addPath(path(blob(r, x + (j - 1) * rx * .65, y + r.uniform(-ry, ry) * .6, rx * r.uniform(.5, .9), ry * r.uniform(.6, 1.15), .34, 70)))
             p.setFillType(skia.PathFillType.kWinding)
             self.L.fill(p, '#285a63', .21, clip=self.sil)
 
@@ -555,16 +679,26 @@ class Ground:
         p.close()
         self.L.fill(p, color, alpha, clip)
 
+    def stem(self, x, y, h, w, lean, color, droop=0.0, line=False):
+        """one drawn blade with its own bend"""
+        p = skia.Path()
+        tx, ty = x + lean, y - h * (1 - droop * .5)
+        cx_, cy_ = x + lean * .18, y - h * (.8 + droop * .5)
+        p.moveTo(x - w, y); p.quadTo(cx_ - w * .7, cy_, tx, ty); p.quadTo(cx_ + w * .7, cy_ + h * .05, x + w, y); p.close()
+        self.L.fill(p, color)
+        if line:
+            pts = [((1-t)**2 * (x + w * .8) + 2*t*(1-t) * (cx_ + w * .6) + t*t * tx, (1-t)**2 * y + 2*t*(1-t) * cy_ + t*t * ty) for t in [i / 8 for i in range(9)]]
+            ink(self.L, self.rng, pts, max(1.4, w * .3), self.haze('#2f4526', y), .7)
+
     def tuft(self, x, y, h, n=11, dark='#4f7a3b', mid='#6c9842', light='#9dbd58', spread=1.0, shadow=True):
-        r = self.rng; wd = h * .75 * spread
+        r = self.rng
         if shadow:
-            self.L.fill(path(blob(r, x + h * .18, y, wd * .92, h * .14, .2, 24)), self.haze('#557f3c', y))
-        for tone, cnt, hs, ws in ((dark, n, 1.0, 1.0), (mid, int(n * .8), .82, .85), (light, int(n * .45), .66, .55)):
-            tone = self.haze(tone, y)
-            for i in range(cnt):
-                u = r.uniform(-1, 1) - (.25 if tone == light else 0)
-                self.blade(x + u * wd * .55 * ws, y + r.uniform(-.03, .05) * h, h * hs * r.uniform(.55, 1.05) * (1 - .28 * u * u),
-                           h * r.uniform(.055, .095), u * h * r.uniform(.25, .65) + r.uniform(-.06, .14) * h, tone)
+            self.L.fill(path(blob(r, x + h * .1, y, h * r.uniform(.4, .7) * spread, h * .11, .34, 24)), self.haze('#557f3c', y))
+        for i in range(r.randint(max(3, n // 3), max(4, int(n * .75)))):
+            u = r.uniform(-1, 1)
+            self.stem(x + u * h * .42 * spread, y + r.uniform(-.04, .06) * h, h * r.uniform(.3, 1.15), h * r.uniform(.03, .075),
+                      u * h * r.uniform(.1, .8) + r.uniform(-.25, .3) * h, self.haze(r.choice((dark, dark, mid, mid, light)), y),
+                      r.choice((0, 0, 0, .3, .6)), r.random() < .2)
 
     def ticks(self, clusters, lo=.04):
         """little grouped strokes: texture that reads as grass, not noise"""
@@ -576,8 +710,9 @@ class Ground:
             c = self.haze('#5d8a40' if kind < .55 else '#aac764', y)
             for j in range(r.randint(3, 8)):
                 xx = x + r.uniform(-4, 4) * h; yy = y + r.uniform(-.45, .45) * h
-                for u in (-.55, 0, .55):
-                    self.blade(xx + u * h * .34, yy, h * r.uniform(.5, .9) * (1 - .25 * abs(u)), h * .075, u * h * .42 + h * .08, c, 1.0, self.sil)
+                for q in range(r.randint(1, 3)):
+                    u = r.uniform(-.8, .8)
+                    self.blade(xx + u * h * .34, yy + r.uniform(-.1, .1) * h, h * r.uniform(.3, 1.0), h * r.uniform(.04, .09), u * h * .3 + r.uniform(-.3, .4) * h, c, 1.0, self.sil)
 
     def flowers(self, n, lo=.06, hi=.9):
         r = self.rng
@@ -593,24 +728,18 @@ class Ground:
                 self.L.fill(path(blob(r, fx, fy, q, q * .62, .22, 12)), self.haze(c, fy))
 
     def clump(self, x, y, h):
-        """a brush-shaped mass of grass: ragged dark body, then blades gathered on it"""
-        r = self.rng; h *= 1.35; w = h * r.uniform(.9, 1.6)
-        def mass(dx, k, hk, c, n):
-            pts = [(x + dx - w * k, y)]
-            for i in range(n):
-                u = (i + .5) / n; e = math.sin(math.pi * u) ** .6
-                xx = x + dx - w * k + 2 * w * k * u
-                pts.append((xx - w * k / n * .9, y - h * hk * e * .45))
-                pts.append((xx + h * r.uniform(.05, .3), y - h * hk * e * r.uniform(.7, 1.15)))
-            pts.append((x + dx + w * k, y))
-            pts.append((x + dx, y + h * .16))
-            self.L.fill(path(pts), self.haze(c, y), 1.0)
-        self.L.fill(path(blob(r, x + h * .25, y + h * .06, w * 1.08, h * .2, .25, 30)), self.haze('#4f7240', y), 1.0, clip=self.sil)
-        mass(0, 1.0, 1.0, '#54783f', 9)
-        mass(-w * .12, .76, .74, '#6c9048', 7)
-        mass(-w * .28, .44, .52, '#92ab59', 5)
-        for i in range(3):
-            self.tuft(x + r.uniform(-.75, .75) * w, y + r.uniform(0, .08) * h, h * r.uniform(.6, .95), 6, shadow=False)
+        """a broad brush mass lying in the grass with a handful of blades drawn out of it; never twice the same"""
+        r = self.rng; w = h * r.uniform(1.3, 2.8)
+        for tone, k, dx, dy in (('#5d8044', 1.0, 0, 0), ('#739650', r.uniform(.5, .8), r.uniform(-.4, .1), -.1)):
+            pts = blob(r, x + dx * w, y + dy * h, w * k, h * r.uniform(.14, .3) * k, .42, 26)
+            self.L.fill(smooth(rough(r, pts, h * .05, max(8, h * .3))), self.haze(tone, y), 1.0, clip=self.sil)
+        for g_ in range(r.randint(1, 3)):
+            gx = x + r.uniform(-.8, .8) * w; gh = h * r.uniform(.45, 1.15)
+            lean = r.uniform(-.3, .5) * gh
+            for i in range(r.randint(2, 6)):
+                self.stem(gx + r.uniform(-.3, .3) * gh, y + r.uniform(-.02, .1) * h, gh * r.uniform(.35, 1.1), gh * r.uniform(.035, .08),
+                          lean + r.uniform(-.55, .55) * gh, self.haze(r.choice(('#4f7240', '#5f8545', '#7d9f54', '#a2b765')), y),
+                          r.choice((0, 0, .35, .7)), r.random() < .35)
 
     def outcrop(self, x, y, w):
         """a big weathered rock group"""
@@ -625,28 +754,20 @@ class Ground:
         """trampled earth: layered tones, pebbles, grass creeping over the rim"""
         r = self.rng; ry = rx * .13
         for k, c in ((1.0, '#8f8a62'), (.86, '#a49a75'), (.6, '#b5a985')):
-            self.L.fill(path(blob(r, x - rx * (1 - k) * .3, y + ry * (1 - k) * .2, rx * k, ry * k, .3, 90, 9)), self.haze(c, y), 1.0, clip=self.sil)
-        for i in range(60):
+            self.L.fill(path(rough(r, blob(r, x - rx * (1 - k) * .3, y + ry * (1 - k) * .2, rx * k, ry * k, .34, 40), 2 + 7 * self.s(y), 22)), self.haze(c, y), 1.0, clip=self.sil)
+        for i in range(int(1 + rx / 320)):                  # dry cracks in the bare earth
+            crack(self.L, r, x + r.uniform(-.6, .6) * rx, y + r.uniform(-.5, .5) * ry, r.choice((0, math.pi)) + r.uniform(-.25, .25), rx * r.uniform(.12, .3), 1.4 + 3 * self.s(y), self.haze('#6a5946', y), .75, self.sil)
+        for i in range(34):
             px = x + r.gauss(0, rx * .42); py = y + r.gauss(0, ry * .4); q = r.uniform(3, 13) * (.4 + self.s(y))
             self.L.fill(path(blob(r, px + q * .3, py + q * .3, q, q * .45, .25, 9)), self.haze('#77715a', y), 1.0, clip=self.sil)
             self.L.fill(path(blob(r, px, py, q * .85, q * .42, .25, 9)), self.haze('#c3bda6', y), 1.0, clip=self.sil)
 
     def rock(self, x, y, w, h):
         r = self.rng; L = self.L; c = lambda t: self.haze(t, y)
-        L.fill(path(blob(r, x + w * .14, y, w * .66, h * .2, .15, 30)), c('#547a40'))
-        j = lambda v: v * r.uniform(.8, 1.2)
-        kind = r.randrange(3)
-        if kind == 1: h *= .7; w *= 1.2
-        if kind == 2: h *= 1.2; w *= .82
-        P = [(x - j(w*.5), y), (x - j(w*.46), y - j(h*.5)), (x - j(w*.24), y - j(h*(.9, 1.0, .62)[kind])), (x + j(w*.07), y - j(h)),
-             (x + j(w*.32), y - j(h*.72)), (x + j(w*.5), y - j(h*.28)), (x + j(w*.47), y + h*.03), (x, y + h*.07)]
-        sil = smooth([p for q in zip(P, P[1:] + P[:1]) for p in (q[0], q[0], ((q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2))]); L.fill(sil, c('#aeaa9d'))
-        L.fill(path([P[1], P[2], P[3], P[4], (x + w*.12, y - h*.66), (x - w*.17, y - h*.6)]), c('#d0cab6'), clip=sil)
-        L.fill(path([(x + w*.12, y - h*.66), P[4], P[5], P[6], (x + w*.14, y + h*.1), (x + w*.2, y - h*.34)]), c('#7f8389'), clip=sil)
-        L.fill(path([(x - w*.5, y - h*.14), (x - w*.2, y - h*.2), (x + w*.18, y - h*.08), (x + w*.5, y - h*.14), (x + w*.5, y + h*.2), (x - w*.5, y + h*.2)]), c('#76777c'), clip=sil)
-        L.fill(path([(x - w*.1, y - h*.62), (x - w*.06, y - h*.62), (x - w*.14, y - h*.24)]), c('#8b8a86'))
-        for i in range(int(7 + w / 60)):
-            self.tuft(x + r.uniform(-.56, .56) * w, y + r.uniform(0, .09) * h, h * r.uniform(.18, .34), 6, shadow=False)
+        L.fill(path(blob(r, x + w * .12, y + h * .03, w * r.uniform(.55, .75), h * .2, .3, 30)), c('#547a40'))
+        drawn_rock(L, r, x, y, w * r.uniform(.8, 1.25), h * r.uniform(.75, 1.25), c('#a9a396'), c('#c9c2ad'), c('#7f7d80'), 2.0 + 4.5 * self.s(y), c('#4a3935'))
+        for i in range(r.randint(2, 5)):
+            self.tuft(x + r.uniform(-.56, .56) * w, y + r.uniform(.02, .12) * h, h * r.uniform(.16, .38), 7, shadow=False)
 
 def flat_edge(hz, seed, amp=14):
     a, b = PN(seed, 17), PN(seed + 1, 71)
@@ -661,21 +782,12 @@ def near_layer(name, hz, H, seed):
     rng = random.Random(seed); L = Layer(H); D = H - hz
     k = {'close': 1.8, 'low': .9}.get(name, 1.0)
     edge = coast_edge(name, hz, H)
-    if True:                                                # rock showing under the turf, in broken outcrops
-        x = rng.uniform(0, 200)
-        while x < W - 40:
-            w = rng.uniform(90, 330); xs_ = np.linspace(x, x + w, 11)
-            top = [(px, float(edge(px)) + 16) for px in xs_]
-            low = []
-            for i, px in enumerate(xs_[::-1]):
-                u = i / 10
-                low.append((px + rng.uniform(-9, 9), float(edge(px)) + 16 - math.sin(math.pi * u) ** .6 * rng.uniform(16, 52)))
-            sil = path([(q[0], q[1] + 4) for q in top] + low)
-            L.fill(sil, '#a8977f')
-            for i in range(int(w / 45)):
-                px = x + rng.uniform(.05, .95) * w; py = float(edge(px))
-                L.fill(path([(px, py - 60), (px + rng.uniform(14, 36), py - 60), (px + rng.uniform(2, 20), py + 30)]), '#7d7480', clip=sil)
-            x += w + rng.uniform(60, 420)
+    x = rng.uniform(0, 200)                                  # rock showing under the turf, in broken heaps
+    while x < W - 40:
+        for j in range(rng.randint(1, 4)):
+            qw = rng.uniform(40, 190); qx = x + j * qw * rng.uniform(.5, .9)
+            drawn_rock(L, rng, qx, float(edge(qx % W)) + 26, qw, rng.uniform(22, 66) * (1 if j == 0 else .7), '#a2937d', '#bcae95', '#7d7480', 3.0)
+        x = qx + rng.uniform(260, 1100)
     G = Ground(L, rng, hz, H, (lambda x: edge(x) + 12), k)
     G.top = hz + (H - hz) * STRIP[name] * 1.4
     G.base()
@@ -689,7 +801,7 @@ def near_layer(name, hz, H, seed):
             for j in range(41):
                 u = j / 40; e = math.sin(math.pi * u) ** .55; xx = x0 = (i * 811 % W) + (u - .5) * w
                 th = (4 + 46 * s) * e
-                top.append((xx, bar_y - th * (1 + .25 * math.sin(j * 2.1 + i)) - (j % 2) * s * 6 * e))
+                top.append((xx, bar_y - th * (1 + .2 * math.sin(j * .31 + i) + .1 * math.sin(j * .73 + i * 2))))
                 bot.append((xx, bar_y + th * .35))
             L.fill(path(top + bot[::-1]), G.haze(rng.choice(('#a7c35e', '#98b752', '#6e9442', '#5f873f', '#b9c96c', '#7ea04a')), y), clip=G.sil)
     else:
@@ -701,8 +813,8 @@ def near_layer(name, hz, H, seed):
     # dirt scrapes
     for i in range({'track': 3, 'low': 3, 'close': 1}.get(name, 6)):
         x = rng.uniform(0, W); y = G.y(.3, .8); s = G.s(y); rx = rng.uniform(150, 380) * (.2 + s)
-        L.fill(path(blob(rng, x, y, rx, rx * .09, .3, 60, 9 * s)), G.haze('#a5996a', y), clip=G.sil)
-        L.fill(path(blob(rng, x - rx * .08, y + rx * .012, rx * .7, rx * .055, .3, 50, 5 * s)), G.haze('#bfae80', y), clip=G.sil)
+        L.fill(path(blob(rng, x, y, rx, rx * .09, .34, 60)), G.haze('#a5996a', y), clip=G.sil)
+        L.fill(path(blob(rng, x - rx * .08, y + rx * .012, rx * .7, rx * .055, .34, 50)), G.haze('#bfae80', y), clip=G.sil)
     n = 6
     shadows = [((i + rng.uniform(.2, .8)) * W / n, (.13, .46, .92)[i % 3] + rng.uniform(-.05, .05),
                 rng.uniform(420, 760) * (.5, .85, 1.1)[i % 3], D * (.028, .065, .10)[i % 3]) for i in range(n)]
@@ -714,12 +826,12 @@ def near_layer(name, hz, H, seed):
     if True:                                                # sunlit grass lip along the cliff
         x = 0.0
         while x < W:
-            tall = rng.uniform(16, 46) * (1 if name == 'coast' else .7)
-            for j in range(rng.randint(3, 11)):
-                xx = x + j * rng.uniform(8, 17)
+            tall = rng.uniform(10, 38) * (1 if name == 'coast' else .7)
+            for j in range(rng.randint(2, 6)):
+                xx = x + j * rng.uniform(5, 26)
                 G.blade(xx, float(edge(xx % W)) + 17, tall * rng.uniform(.45, 1.0), rng.uniform(5, 10), rng.uniform(-8, 18),
                         rng.choice(('#a9c764', '#b9d072', '#8fb052')))
-            x = xx + rng.uniform(10, 120)
+            x = xx + rng.uniform(30, 330)
     # hero rocks and tufts, far to near
     items = []
     D2 = H - G.top
@@ -746,7 +858,7 @@ def near_layer(name, hz, H, seed):
         else: G.rock(x, y, a, a * rng.uniform(.4, .6))
     # the foreground falls into a darker edge
     y0 = hz + (H - hz) * .62
-    pts = [(0, H + 40)] + [(x, y0 + (H - y0) * (.34 + .2 * math.sin(x * math.tau * 4 / W) * math.sin(x * math.tau * 2 / W + 1) + (.05 if (x // 20) % 2 else 0))) for x in range(0, W + 1, 20)] + [(W, H + 40)]
+    pts = [(0, H + 40)] + [(x, y0 + (H - y0) * (.34 + .2 * float(PN(5, 11)(x) * .7 + PN(6, 29)(x) * .3))) for x in range(0, W + 1, 20)] + [(W, H + 40)]
     L.fill(path([(0, y0), (W, y0), (W, H + 40), (0, H + 40)]), '#2c4636', 1.0, shader=vgrad(y0, H, [(0, '#2c4636', 0), (1, '#2c4636', .34)]), clip=G.sil)
     L.fill(path(pts), '#3d5a3c', .28, clip=G.sil)
     return L, G
@@ -759,7 +871,7 @@ def front_layer(name, hz, H, seed):
     x = rng.uniform(100, 500)
     while x < W:
         for j in range(rng.randint(2, 4)):
-            G.tuft(x + j * rng.uniform(90, 170), H + rng.uniform(10, 50), rng.uniform(150, 290) * big, 13,
+            G.tuft(x + j * rng.uniform(90, 170), H + rng.uniform(10, 50), rng.uniform(130, 300) * big, 11,
                    '#34553a', '#456a3e', '#66854a', 1.15, False)
         if rng.random() < .5:
             for q in range(rng.randint(4, 8)):
@@ -786,9 +898,8 @@ def far_layer(name, hz, H, seed):
     r = random.Random(12)
     for x, y, w, h in ((2300, .34, 80, 130), (2175, .40, 44, 54), (1450, .2, 38, 46), (1960, .62, 56, 66)):
         y = hz + y * strip; h *= k; w *= (.55 + .45 * k)
-        L.fill(path([(x - w * .55, y), (x - w * .42, y - h * .5), (x - w * .2, y - h * .62), (x - w * .1, y - h), (x + w * .14, y - h * .92), (x + w * .22, y - h * .55), (x + w * .55, y)]), '#8d8a8f')
-        L.fill(path([(x - w * .55, y), (x - w * .42, y - h * .5), (x - w * .2, y - h * .62), (x - w * .1, y - h), (x - w * .06, y - h * .4), (x - w * .14, y)]), '#b4ac9b')
-        L.fill(path(blob(r, x, y + 2, w * .95, 5, .35, 24)), '#dde8e7')
+        drawn_rock(L, r, x, y, w * 1.1, h * 1.04, '#99928c', '#b6ae9d', '#7d7a82', 3.2)
+        foam(L, r, x - w * .9, x + w * .8, lambda q, y=y: y + 2, .7)
     return L
 
 SPEC = {'meadow': (2160, .58, 11), 'coast': (2160, .58, 23), 'low': (2400, .80, 37),
