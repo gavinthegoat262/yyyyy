@@ -137,7 +137,7 @@ def finish_(img,f):
     x=np.clip(img,0,255).astype(np.float32);x=x*.72+cv2.GaussianBlur(x,(0,0),1.1)*.28;hi=cv2.GaussianBlur(cv2.resize(np.maximum(x-212,0),(480,270),interpolation=cv2.INTER_AREA),(0,0),7);x=x+cv2.resize(hi,(1920,1080))*.55
     u=x/255;u=u*.86+.14*u*u*(3-2*u);l=u.mean(2,keepdims=True);u=l+(u-l)*.95;u=u*np.array([.985,.995,1.0])+np.array([.016,.010,.006])*(1-u);n=np.random.default_rng(int(f)//2).normal(0,1.5,(540,960,1)).astype(np.float32);return u*255*VIG+cv2.resize(n,(1920,1080))[...,None]
 def frame(S,sh,m,f,cache):
-    W,H=1920,1080;ro=sh.roll if callable(sh.roll) else (lambda t:sh.roll);k=sh.key(f);t=sh.tm(k)+sh.t0;tc=sh.tm(f)+sh.t0;eye,look=np.array(sh.eye(m,t),float),np.array(sh.look(m,t),float);lens=math.degrees(2*math.atan(math.tan(math.radians(sh.fov/2))*sh.os));neg=t in sh.neg and sh.tm(k)==k
+    W,H=1920,1080;ro=sh.roll if callable(sh.roll) else (lambda t:sh.roll);k=sh.key(f);t=sh.tm(k)+sh.t0;tc=sh.tm(f)+sh.t0;fxm.NOW=(f,lambda g:sh.tm(g)+sh.t0,tc);eye,look=np.array(sh.eye(m,t),float),np.array(sh.look(m,t),float);lens=math.degrees(2*math.atan(math.tan(math.radians(sh.fov/2))*sh.os));neg=t in sh.neg and sh.tm(k)==k
     if cache.get('k')!=(t,neg):
         V=[]
         for i,(mv,n) in enumerate(zip(m,'AB')):

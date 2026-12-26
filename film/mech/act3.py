@@ -31,7 +31,7 @@ def press():
     b4=Take(Bb,-1,g('02_07'),[(23,520),(27,588),(30,616),(32.5,664),(38,700)],mirror=True,face_at=(618,'LeftHand'));b4.lay+=[('LowerBack',Z3,curve((24,0),(27.6,-22),(30.4,16),(33,20),(38,10)))]
     a=Take(A,1,g('56_05'),[(-10,4600),(12,4640),(40,4700)],at=(0,0),face_at=4660);a.lay+=[('LowerBack',Z3,lambda t:-10),('Spine1',Z3,lambda t:-6),('Neck',Z3,lambda t:10)]
     ax=curve((-10,0),(T1,0),(T1+1.5,-2.2),(T1+4,-3.6),(T2,-3.8),(T2+1.5,-6.2),(T2+4,-7.4),(T3,-7.8),(T3+1.6,-12.6),(T3+5,-15.6),(T4,-16),(T4+2.4,-20.),(T4+8,-21.6))
-    a=Over(a,struck(T1,-1,'chest',.55)+struck(T2,-1,'chest',.6)+struck(T3,-1,'chest',.95)+[('LowerBack',Z3,curve((T4,0),(T4+1.6,-16),(T4+5,-26),(T4+9,-18))),('Spine1',X3,curve((T4,0),(T4+1.2,-26),(T4+5,-18),(T4+9,-10))),('Neck',Y3,curve((T4,0),(T4+1.4,30),(T4+6,16)))],off=lambda f:(ax(f),0,0))
+    a=Over(a,struck(T1,-1,'chest',.8,0)+struck(T2,-1,'chest',.85,0)+struck(T3,-1,'chest',1.25,0)+[('Spine1',Y3,curve((T1,0),(T1+1.2,24),(T1+5,4),(T2,0),(T2+1.2,-28),(T2+5,-4),(T3,0),(T3+1.2,32),(T3+7,6),(T4,0))),('Neck',Y3,curve((T1,0),(T1+1.4,30),(T1+5,0),(T2,0),(T2+1.4,-34),(T2+5,0),(T3,0),(T3+1.4,40),(T3+7,0))),('LowerBack',X3,curve((T1,0),(T1+1.6,10),(T1+5,0),(T2,0),(T2+1.6,-12),(T2+5,0),(T3,0),(T3+2,14),(T3+8,0))),('Neck',Z3,curve((T4,0),(T4+1.6,34),(T4+5,-20),(T4+9,-26))),('LowerBack',Z3,curve((T4,0),(T4+1.6,-16),(T4+5,-26),(T4+9,-18))),('Spine1',X3,curve((T4,0),(T4+1.2,-26),(T4+5,-18),(T4+9,-10))),('Neck',Y3,curve((T4,0),(T4+1.4,30),(T4+6,16)))],off=lambda f:(ax(f),0,0))
     a=Low(a,curve((-8,.6),(T1,.2),(T1+1.5,1.4),(T1+4,.6),(T2,.4),(T2+1.5,2.3),(T2+5,.8),(T3,.6),(T3+2,2.),(T3+7,1.),(T4,.8),(T4+2,2.8),(T4+8,2.4)),0.)
     # stand every stroke so the blade bites about halfway along, right where his forearms cross
     G=lambda f:a.joint(f,'Head')+np.array([3.2,-.9,.2])
@@ -46,7 +46,7 @@ def press():
     ad=lambda q,o:(lambda f:q(f)+np.array(o,float))
     PR and [print(n,np.round(q,1),np.round(a.joint(t,'Head'),1)) for n,t,q in((1,T1,X1),(2,T2,X2),(3,T3,X3_),(4,T4,bpt(b,T4,'Left',.5)))]
     H=lambda o,w:snapto((-99,rel(*w)),(T1-.3,ad(stay(X1,T1),o)),(T1+4.4,rel(*w)),(T2-.3,ad(stay(X2,T2),o)),(T2+5,rel(*w)),(T3-.3,ad(stay(X3_,T3),o)))
-    c=Over(a);c.aim('n',T3-30+0,H((-.5,1.7,-1.),(2.6,-1.6,1.2)),1,32+T3-T3+3,7);c.aim('f',T3-30,H((-.9,1.5,1.2),(3.,-1.2,-1.)),1,34,8);A_=c
+    c=Over(a);c.aim('n',T3-30+0,H((-.5,1.7,-1.),(2.6,-1.6,1.2)),1,32+T3-T3+3,7);c.aim('f',T3-30,H((-.9,1.5,1.2),(3.,-1.2,-1.)),1,34,8);c.aim('f',T4+4.6,lambda f:a.joint(f,'RightArm')+np.array([1.5,-.4,1.2]),3.4,20,5);A_=c
     film.HITS.clear()
     for t,X in((T1,X1),(T2,X2),(T3,X3_),(T4,bpt(b,T4,'Left',.5))): film.HITS.append((t,X,1.))
     return Loose(Steps(A_,-8,40),(T1,T2,T3,T4),.7),Loose(Steps(b,-8,40,free=((12.6,20.5),)),(T1,T2,T3,T4),.6)
@@ -256,7 +256,7 @@ def ringpost(t,j=0,un=1.):
         if not t<=f<t+12: return img
         P=film.HITS[j][1];x,y=pr(P)[:2];return fxm.ringwave(np.asarray(img,np.float32),float(x),float(y),UN(pr,P)*un,float(f-t)*1.4,gy=float(pr(P*[1,0,1])[1]))
     return g
-SH['3_boot']=Shot(n=16,t0=1,mk=boot,stop=[(KICK,2)],os=1.5,rise=.2,eye=lambda m,f:film.HITS[0][1]*G0+[-10.5-10*sm(lin(f,8.5,14)),2.4,9.5],look=lambda m,f:film.HITS[0][1]*[1,0,0]+[-.6+.5*(min(0,hp(m,0,f)-hp(m,0,8))),9.8-1.6*sm(lin(f,8,14)),0],fov=56,roll=lambda f:9-15*sm(lin(f,7.5,12)),bg='g_edge',g=.75,x0=700,
+SH['3_boot']=Shot(n=13,t0=4,mk=boot,stop=[(KICK,2)],os=1.5,rise=.2,eye=lambda m,f:film.HITS[0][1]*G0+[-10.5-10*sm(lin(f,8.5,14)),2.4,9.5],look=lambda m,f:film.HITS[0][1]*[1,0,0]+[-.6+.5*(min(0,hp(m,0,f)-hp(m,0,8))),9.8-1.6*sm(lin(f,8,14)),0],fov=56,roll=lambda f:9-15*sm(lin(f,7.5,12)),bg='g_edge',g=.75,x0=700,
     state=lambda f:dict(A=dict(A1,dmg=2,rattle=.9 if 8<=f<10 else 0),B=on(1,1)),under=pw_boot,fx=fx_boot,post=ringpost(8),blur=(0,lambda f:.22 if 9<f<14 else 0),cam2=lambda f:(lambda t:(*jolt3(t,.022,8),1.))(SH['3_boot'].tm(f)+1))
 def un_heel(p,f,pr,m): b=sm(lin(f,20,23));cliff(p,pr,b)
 def fx_heel(p,f,pr,m):

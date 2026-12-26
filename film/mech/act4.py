@@ -1,5 +1,6 @@
 """ACT 4, the payback: headbutt, two body blows, the wind-up, the punch, the flight over the edge, the sea, and the one left standing."""
 from film import *
+import os
 import film
 # ---------------------------------------------------------------- small tools
 class Put(Mover):
@@ -73,7 +74,7 @@ def big():
     a.key(3.,hip=(-7.6,8.9,0),fn=(-13.,1.2,3.4,10),pel=(10,40,0),ch=(18,44,0),hn=('s',(.6,-3.2,3.)))
     a.key(4.6,ease='drop',hip=(-8.6,8.,0),fn=(-14.4,0,3.6,0),pel=(8,54,0),ch=(14,62,4),hn=('s',(-1.8,-3.,3.8)))
     a.key(7.,hip=(-7.4,8.8,0),pel=(16,20,0),ch=(26,18,0),hd=(16,30,0),hn=('s',(2.6,-3.4,4.6)),hf=('s',(4.2,-1.,-.4)))
-    a.key(13.4,ease='fast',hip=(-9.9,6.8,0),pel=(0,70,0),ch=(-6,90,9),hd=(20,34,0),hn=('s',(-3.6,-1.2,5.2)),hf=('s',(6.4,-2.6,-.4)));a.key(16.4,hip=(-10.4,6.5,0),pel=(-2,74,0),ch=(-10,98,10),hd=(22,36,0),hn=('s',(-4.,-.9,5.2)),hf=('s',(6.4,-2.6,-.4)))
+    a.key(9.4,hip=(-8.2,8.4,0),pel=(12,34,0),ch=(18,40,2),hn=('s',(.8,-4.6,4.8)));a.key(11.6,hip=(-9.2,7.5,0),pel=(6,52,0),ch=(8,64,5),hn=('s',(-1.6,-4.2,5.4)),hf=('s',(6.4,-2.2,-.4)));a.key(13.8,hip=(-10.2,6.7,0),pel=(0,70,0),ch=(-4,88,9),hd=(20,34,0),hn=('s',(-3.6,-2.,5.4)));a.key(16.8,ease='fast',hip=(-10.8,6.1,0),pel=(-2,80,0),ch=(-12,106,12),hd=(22,38,0),hn=('s',(-4.6,.6,4.8)),hf=('s',(6.4,-2.6,-.4)))
     a.key(18.2,ease='snap',hip=(-4.6,8.6,0),pel=(14,30,0),ch=(6,56,2),hd=(16,6,0),hn=('s',(-4.6,-1.4,2.8)),hf=('s',(1.6,-1.4,-1.6)),fn=(-12.6,.3,3.4,30))
     a.key(CP,ease='lin',x=1.,hip=(-1.6,9.4,0),pel=(22,-14,0),ch=(26,-34,-6),hd=(20,6,0),hn=('w',lambda f:pn(f)),hf=('s',(-2.8,-1.6,-2.)),pn=(-.5,-.5,.9),fn=(-10.4,.4,3.2,40),ff=(2.6,0,-2.8,0))
     a.key(22.4,ease='fast',x=.8,hip=(2.8,8.9,0),pel=(28,-30,0),ch=(38,-56,-8),hd=(24,0,0),fn=(-7.4,.5,3.,40))
@@ -266,8 +267,8 @@ def fx_wind(p,f,pr,m):
     if f>=4.4: x,y,un=at_(pr,m[0].joint(6,'RightToeBase')*[1,0,1]+[0,0,1.4]);fxm.dustwall(p,x,y,un,f-4.4,9,-1,.32);fxm.dustwall(p,x,y,un,f-4.4,10,1,.3)
 WG=st(ap=lambda f:1.+.5*sm(lin(f,2,12)),ae=lambda f:1.+.5*sm(lin(f,8,14)),ag=lambda f:{8:.7+1.5*sm(lin(f,8,14)),9:1.+.6*sm(lin(f,1,6)),11:.6})
 SH['4_plant']=Shot(n=7,t0=1,mk=big,only='A',hits=(5,),eye=lambda m,f:np.array([-19.6+.1*f,1.3,9.6]),look=lambda m,f:np.array([-11.6,6.2,1.]),fov=62,roll=9,os=1.4,bg='g_low',g=.95,x0=900,skip=('front',),cam2=lambda f:(*sh_(f,(4,.030,8)),1.),state=WG,under=un_wind,fx=fx_wind)
-SH['4_wind']=Shot(n=12,t0=6,mk=big,only='A',eye=lambda m,f:np.array([-11.8-1.8*sm(lin(f,6,15)),6.9,14.2-.8*sm(lin(f,6,15))]),look=lambda m,f:np.array([-13.-1.*sm(lin(f,6,15)),11.,5.]),fov=60,roll=lambda f:-5-6*sm(lin(f,6,15)),os=1.4,bg='g_low',g=.95,x0=1900,skip=('front',),
-    cam2=lambda f:(3*math.sin(f*2.4)*lin(f,3,11),3*math.cos(f*3.1)*lin(f,3,11),1.+.004*f),state=WG,under=un_wind,fx=fx_ember,post=flow)
+SH['4_wind']=Shot(n=12,t0=6,mk=big,only='A',eye=lambda m,f:np.array([-11.4-1.6*lin(f,6,18),6.7,17.6-1.2*lin(f,6,18)]),look=lambda m,f:np.array([-10.6-3.9*sm(lin(f,8,15)),10.6-1.*sm(lin(f,8,15)),4.]),fov=60,roll=lambda f:-5-6*sm(lin(f,6,15)),os=1.4,bg='g_low',g=.95,x0=1900,skip=('front',),
+    cam2=lambda f:(9*math.sin(f*2.4)*lin(f,3,11)**2,9*math.cos(f*3.1)*lin(f,3,11)**2,1.+.006*f),state=WG,under=un_wind,fx=fx_ember,post=flow)
 # ---------------------------------------------------------------- (d) the punch
 PC=lambda m:m[0].joint(CP,'RightHand')+np.array([1.6,0,.8])
 def post_punch(img,f,pr,m):
@@ -315,8 +316,15 @@ def post_fly(img,f,pr,m):
 SH['4_fly']=Shot(streak=26,n=40,t0=0,mk=hurl,only='B',hits=(SK,),eye=lambda m,f:flycam(m,f)[0],look=lambda m,f:flycam(m,f)[1],fov=44,roll=flyroll,os=1.4,bg='a4_edge',g=.72,x0=0,run=run_,rise=.3,dash=lambda f:.55*(1-lin(f,SK,SK+3)),skip=('front',),
     cam2=lambda f:(*sh_(f,(SK,.034,11)),1.),state=st(bp=lambda f:.5,be=lambda f:.5,rb=((0,.4),(SK,1.),(SK+1.6,.5)),land=lambda f:min(400.,exf(f))),under=un_fly,fx=fx_fly,post=post_fly)
 # ---------------------------------------------------------------- (f) the fall and the sea
+_CL={}
+def cliffside():
+    """the painted headland, close to and smeared along the drop"""
+    if 0 not in _CL:
+        q=cv2.imread(os.environ['PLATES']+'h_g_sea_near.png',-1)[180:1790,560:1560].astype(np.float32);a=q[...,3:]/255;g=q[...,:3].mean(2,keepdims=True);c=(g+(q[...,:3]-g)*.8)*.91+np.array([204,216,222.])*.09
+        q=np.dstack([c*a,a*255]);q=cv2.resize(q,None,fx=1.5,fy=1.5,interpolation=cv2.INTER_CUBIC);q=cv2.blur(q,(1,27));q=cv2.GaussianBlur(q,(0,0),1.1);a=np.maximum(q[...,3:]/255,1e-3);_CL[0]=np.dstack([q[...,:3]/a,q[...,3]])
+    return _CL[0]
 def un_fall(p,f,pr,m):
-    v=lambda t:26*t+3.2*t*t;y=-v(f);q=wall(1150,4200,5);h=len(q);picture(p,q,None,-60-1.5*f,y);fxm.speedlines(p,-90,f,.18,(236,246,250),(150,190,214))
+    v=lambda t:26*t+3.2*t*t;y=-v(f);q=cliffside();picture(p,q,None,-520-4*f,-130+y);fxm.speedlines(p,-90,f,.18,(236,246,250),(150,190,214))
     trail(p,pr,f,lambda b:m[1].joint(b,'Spine1')+np.array([0,(v(f)-v(b))/un_(pr,np.zeros(3)),0]),-10,.8,1.2,life=18)
 def fx_fall(p,f,pr,m):
     R=random.Random(3)

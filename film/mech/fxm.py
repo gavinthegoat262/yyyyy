@@ -178,6 +178,13 @@ def _star(x,y,a,un,q,k,arms,core=1.):
         nx=arms[(i+1)%m];nb=nx[0]+(math.tau if i==m-1 else 0);t=a+da;P.append((x+math.cos(t)*r*un*k,y+math.sin(t)*r*un*k))
         c=a+(da+nb)/2;ir=min(r,nx[1])*un*k*.28+un*core*k;P.append((x+math.cos(c)*ir,y+math.sin(c)*ir))
     return P
+NOW=None
+def since(age):
+    """film frames gone by since something that happened `age` ago, however slowly time is running"""
+    if NOW is None: return int(age)
+    f,tm,t=NOW;k=0
+    while k<9 and f-k-1>=0 and tm(f-k-1)>=t-age-.02: k+=1
+    return k
 def clash(p,x,y,un,age,seed,ang=0,floor=None,size=1.):
     """metal on metal; ang = direction of the blow (the flash lies across it)"""
     if not 0<=age<LIFE['clash']: return
@@ -195,14 +202,15 @@ def clash(p,x,y,un,age,seed,ang=0,floor=None,size=1.):
             T=lambda k:[(x+math.cos(b+c*(u-r0)/(r1-r0))*u-math.sin(b)*v_*k,y+math.sin(b+c*(u-r0)/(r1-r0))*u+math.cos(b)*v_*k) for u,v_ in ((r0+(u-r0)*(.5+.5*k)+(r1-r0)*.06*(1-k),v_) for u,v_ in P)]
             _fill(p,T(1.),AMB,ink=RED,iw=un*.05);_fill(p,T(.62),HOT);_fill(p,T(.32),WHITE)
     kind=(int(seed)*7+int(abs(ang)))%3                          # never the same flash twice: a star, a long cross flare, or torn light only
-    if age<(2,2,1)[kind]:
+    k_=since(age)
+    if age<3 and k_<(3,2,2)[kind]:
         q=rng(seed,4);K=[(0,10.),(.36,3.4),(.80,6.),(1.2,3.1),(1.62,4.6),(2.1,2.9),(2.62,5.4),(math.pi,8.6),(3.55,3.2),(4.05,6.4),(4.5,2.8),(4.85,4.4),(5.35,5.8),(5.85,3.3)]
         if kind==1: K=[(0,14.),(.5,1.6),(1.5,5.5),(2.6,1.5),(math.pi,12.),(3.7,1.7),(4.6,6.5),(5.8,1.5)]
         if kind==2: K=[(i*.42,q.uniform(2.,6.)) for i in range(15)]
-        K=[(da+q.uniform(-.14,.14),r*q.uniform(.65,1.25)) for da,r in K];k=(.8,1.18,.74)[int(age)];sh=(1.,.9,.45)[int(age)]
+        K=[(da+q.uniform(-.14,.14),r*q.uniform(.65,1.25)) for da,r in K];k=(1.05,.9,.55)[min(k_,2)]*q.uniform(.7,1.1);sh=(1.,.8,.4)[min(k_,2)];t=t+q.uniform(-.5,.5)
         S=lambda s,ir:_star(x,y,t,un,q,k*s,[(d,r if i in(0,7) else r*sh) for i,(d,r) in enumerate(K)],ir)
         _fill(p,S(1.10,1.5),AMB,ink=RED,iw=un*.07);_fill(p,S(.92,1.25),HOT)
-        if age<2: _fill(p,S(.76,1.),WHITE)
+        if k_<2: _fill(p,S(.76,1.),WHITE)
     q=rng(seed,5)
     for i in range(16):                                        # needles of light outrunning everything
         b=q.uniform(0,math.tau);r=q.uniform(.8,1.7);w=q.uniform(.08,.20);j=age-q.uniform(0,1.2)

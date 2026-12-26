@@ -4,7 +4,7 @@ import numpy as np,math
 SCALE=1.17
 JOINTS={'LeftArm':(.95,.25,0),'LeftForeArm':(.12,-.13,0),'LeftHand':(.10,-.1,.12),'Neck':(0,-.35,.35)}
 ROCK,FRAME,CORE,EYE,WARM,RUST,SEAM,SEAMR,HOT,SCAR,SEAML=1,2,3,4,5,6,7,8,9,10,11
-ZONES={ROCK:dict(kind='matte',col=('#a39fac','#6d6976','#44414d')),FRAME:dict(kind='dark',col=('#3a363f','#26232b','#17151b')),
+ZONES={ROCK:dict(kind='matte',col=('#a39fac','#6d6976','#514d5a')),FRAME:dict(kind='dark',col=('#3a363f','#26232b','#17151b')),
  CORE:dict(kind='glow',group='core',col=('#ffc65a','#ff7a1e','#5e2614')),EYE:dict(kind='glow',group='eyes',col=('#fff0b0','#ff8a2a','#3a2020')),
  WARM:dict(kind='matte',col=('#9c908a','#6f6460','#4a4242')),RUST:dict(kind='matte',col=('#dd7436','#a94a22','#632a1b')),
  SEAM:dict(kind='glow',group='core',col=('#ff9a3c','#ff6414','#4a2018')),SEAMR:dict(kind='glow',group='core',col=('#ff9a3c','#ff6414','#4a2018')),SEAML:dict(kind='glow',group='core',col=('#ff9a3c','#ff6414','#4a2018')),
