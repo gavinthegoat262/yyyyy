@@ -1,0 +1,4 @@
+#!/bin/bash
+# slot CMD... : waits for one of 4 CPU slots, then runs CMD
+mkdir -p "$S/slots"
+while :; do for i in 0 1 2 3; do exec 9>"$S/slots/$i"; if flock -n 9; then "$@"; exit $?; fi; exec 9>&-; done; sleep 1; done
