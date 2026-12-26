@@ -276,13 +276,13 @@ SH['4_punch']=Shot(n=6,t0=18,mk=big,stop=[(CP,4)],neg=(CP,),hits=(19,),eye=lambd
 def fx_thru(p,f,pr,m):
     P=PC(m);u=f-CP;hit(p,pr,P,u+2,21,(1,.35,0),1.1,9,1)
     x,y,un=at_(pr,P*[1,0,1])
-    trail(p,pr,f,lambda b:m[1].joint(b,'Spine1'),CP+2,.5,1.3,seed=2)
 def un_thru(p,f,pr,m):
+    trail(p,pr,f,lambda b:m[1].joint(b,'Spine1'),CP+2,.17,1.3,seed=2)
     P=PC(m)*[1,0,1];x,y,un=at_(pr,P);u=f-CP
     fxm.windgrass(p,un,u*1.2,3,x,y);boom(p,pr,P+[2,0,-3],u,41,.8,.45);fxm.dustwall(p,x+un*3,y,un,u,42,1,.8);fxm.dustwall(p,x-un*3,y,un,u,43,-1,.8)
 def post_thru(img,f,pr,m):
     x,y,un=at_(pr,PC(m));g=at_(pr,PC(m)*[1,0,1])[1];u=f-CP;img=fxm.ringwave(img,x,y,un*1.9,u*1.5+1,g);img=fxm.ringwave(img,x,y,un*1.2,u*1.4-1.5,g);X,Y,q=at_(pr,pr.spot['A']['fistR']);return fxm.glowcore(img,X,Y,q*2.2,.9*(1-lin(u,1,11)))
-SH['4_thru']=Shot(n=12,t0=20.4,mk=big,hits=(21.4,22.4,23.4),eye=lambda m,f:np.array([-5.6+.2*(f-20),5.6,11.]),look=lambda m,f:np.array([9.+.9*min(f-20,6),13.6+.62*min(f-20,8),-1.]),fov=64,roll=lambda f:-13+8*sm(lin(f,20,27)),os=1.35,bg='g_coast',g=.75,x0=3300,skip=('front',),
+SH['4_thru']=Shot(n=10,t0=20.4,mk=big,hits=(21.4,22.4,23.4),eye=lambda m,f:np.array([24.+.5*(f-20),4.2,18.]),look=lambda m,f:np.array([8.+1.25*min(f-20,8),14.+.95*min(f-20,8),0.]),fov=66,roll=lambda f:-13+8*sm(lin(f,20,27)),os=1.35,bg='g_coast',g=.75,x0=3300,skip=('front',),
     cam2=lambda f:(*sh_(f,(0,.040,11)),1.),state=st(ap=lambda f:1.5-.5*lin(f,22,31),ae=lambda f:1.4,rb=((CP,1.),(22,.6)),be=lambda f:.5,ag=lambda f:{8:2.2-1.2*lin(f,22,31)}),under=un_thru,fx=fx_thru,post=post_thru)
 # ---------------------------------------------------------------- (e) across the headland and over
 FD=lambda f:34-9*sm(lin(f,1,SK-2))+37*sm(lin(f,ED-3,ED+11))
@@ -323,15 +323,12 @@ def fx_fall(p,f,pr,m):
 SH['4_fall']=Shot(n=16,t0=0,mk=drop,only='B',eye=lambda m,f:np.array([4.,15.,44.]),look=lambda m,f:np.array([6.,-1.5,0]),fov=40,roll=0,os=1.3,bg='a4_edge',g=.72,x0=1200,skip=('near','front'),shadow=0,state=st(bp=lambda f:.4,be=lambda f:.5),under=un_fall,fx=fx_fall)
 SEA_=lambda pr:at_(pr,np.array([-14.+1.1*HITF,0,0]))
 def un_sea(p,f,pr,m):
-    q=wall(3400,2100,8);x,y,un=at_(pr,np.array([-34.,TOP,0]));b=at_(pr,np.array([-34.,0,0]))[1];s=(b-y)/len(q)*1.02;picture(p,q,None,x-3400*s*.84,y,s)
-    R=random.Random(2)
-    for i in range(16): X=x-3400*s*R.uniform(-.02,.42);w=un*R.uniform(3,9);yy=b+un*R.uniform(-.6,1.6);p.poly([(X-w,yy),(X-w*.3,yy-un*1.),(X+w*.5,yy-un*.7),(X+w,yy+un*.1),(X,yy+un*.7)],(250,253,255) if i%3 else (206,226,238))
-    if f>=HITF: x,y,un=SEA_(pr);R=un*(20+7.5*(f-HITF));[p.poly([(x+math.cos(a)*R*(1+k),y+math.sin(a)*R*.13*(1+k)) for a in np.linspace(0,6.283,70)]+[(x+math.cos(a)*R*(.93+k),y+math.sin(a)*R*.115*(1+k)) for a in np.linspace(6.283,0,70)],(232,244,250),.8*(1-lin(f,HITF+6,HITF+26))) for k in(0,-.28)]
-    trail(p,pr,min(f,HITF),lambda b:m[1].joint(b,'Spine1') if b<HITF else np.array([-5.,2,0]),-3,.5,1.5,life=16)
+    if f>=HITF: x,y,un=SEA_(pr);R=un*(8+2.9*(f-HITF));[p.poly([(x+math.cos(a)*R*(1+k),y+math.sin(a)*R*.13*(1+k)) for a in np.linspace(0,6.283,70)]+[(x+math.cos(a)*R*(.93+k),y+math.sin(a)*R*.115*(1+k)) for a in np.linspace(6.283,0,70)],(232,244,250),.8*(1-lin(f,HITF+6,HITF+26))) for k in(0,-.28)]
+    trail(p,pr,min(f,HITF),lambda b:m[1].joint(b,'Spine1') if b<HITF else np.array([-5.,2,0]),-3,.12,1.2,life=16)
 def fx_sea(p,f,pr,m):
     if f<HITF-.5: return
-    x,y,un=SEA_(pr);u=(f-HITF+.5);fxm.splash(p,x-un*9,y-un*1.5,un*3.1,u*.9-2.5,12);fxm.splash(p,x+un*11,y-un*1.,un*2.8,u*.9-3.5,13);fxm.splash(p,x,y,un*6.6,u*.92,11)
-SH['4_sea']=Shot(n=34,t0=0,mk=plunge,eye=lambda m,f:np.array([-6.,34.,330.]),look=lambda m,f:np.array([-12.,78.-6*sm(lin(f,0,9))+10*sm(lin(f,10,26)),0]),fov=33,os=1.15,lw=.42,bg='a4_edge',g=.62,x0=1200,skip=('near','front'),shadow=0,cam2=lambda f:(*sh_(f,(HITF,.016,12)),1.+.0012*f),state=st(ap=lambda f:1.4,bp=lambda f:.4),under=un_sea,fx=fx_sea)
+    x,y,un=SEA_(pr);u=(f-HITF+.5);fxm.splash(p,x-un*5,y-un*.8,un*1.5,u*.9-2.5,12);fxm.splash(p,x+un*6,y-un*.5,un*1.4,u*.9-3.5,13);fxm.splash(p,x,y,un*3.2,u*.92,11)
+SH['4_sea']=Shot(n=28,t0=0,mk=plunge,only='B',eye=lambda m,f:np.array([-16.,7.,112.]),look=lambda m,f:np.array([-9.,25.-3*sm(lin(f,0,9))+6*sm(lin(f,10,26)),0]),fov=36,roll=lambda f:-4+2*sm(lin(f,8,26)),os=1.25,lw=.62,bg='g_sea',g=.74,x0=430,skip=('front',),shadow=0,cam2=lambda f:(*sh_(f,(HITF,.022,12)),1.+.0014*f),state=st(ap=lambda f:1.4,bp=lambda f:.4),under=un_sea,fx=fx_sea)
 # ---------------------------------------------------------------- (g) still standing
 def vent(p,f,pr,P,seed,t,ang,k=1.):
     x,y,un=at_(pr,P)
