@@ -24,6 +24,14 @@ def lat(u, v, n, seed):
     t = tab(seed, n); x = u * n; i = np.floor(x); a = x - i; i = i.astype(np.int32) % n; j = np.floor(v); b = v - j; j = j.astype(np.int32) & 255
     a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); i2 = (i + 1) % n; j2 = (j + 1) & 255
     return (t[j, i] * (1 - a) + t[j, i2] * a) * (1 - b) + (t[j2, i] * (1 - a) + t[j2, i2] * a) * b
+def soft(u, v, n, seed):
+    """two slanted lattices together, so no edge runs along the rows or columns"""
+    v = v + .35 * np.sin(u * 2 * math.pi * max(1, n // 5)); x = u * n
+    return .72 * (lat2(x + .53 * v, v - .0, n, seed) + lat2(x - .71 * v, v * .93 + 11.3, n, seed + 500))
+def lat2(x, v, n, seed):
+    t = tab(seed, n); i = np.floor(x); a = x - i; i = i.astype(np.int32) % n; j = np.floor(v); b = v - j; j = j.astype(np.int32) & 255
+    a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); i2 = (i + 1) % n; j2 = (j + 1) & 255
+    return (t[j, i] * (1 - a) + t[j, i2] * a) * (1 - b) + (t[j2, i] * (1 - a) + t[j2, i2] * a) * b
 def ring(x, n, seed): return lat(np.asarray(x, f32) / W, np.zeros_like(np.asarray(x, f32)) + .5, n, seed)
 def ground(x, D, sx, sz, seed):
     """noise lying on the ground: features sx metres across, sz metres deep"""
@@ -33,7 +41,7 @@ def ground(x, D, sx, sz, seed):
         n = max(3, int(round(W * 2. ** K / (F * sx))))
         if n > 60000: continue
         w = np.where(k0 == K, 1 - t, np.where(k0 == K - 1, t, 0)); m = w > 0
-        if m.any(): out[m] += (lat(u[m], D[m] / sz + 37.3 * K, n, seed) * w[m] / np.sqrt(w[m] ** 2 + (1 - w[m]) ** 2)).astype(f32)
+        if m.any(): out[m] += (soft(u[m], D[m] / sz + 37.3 * K, n, seed) * w[m] / np.sqrt(w[m] ** 2 + (1 - w[m]) ** 2)).astype(f32)
     return out
 def fine(x, D, r, sx, sz, seed, least=1.6):
     """the same, faded out where its cells get too small to paint"""
@@ -55,9 +63,16 @@ class Coast:
     def __init__(s, xc, pts, res=1., zig=(14, 45), seed=1, invert=False, pad=160):
         """pts: (plate column, distance)"""
         R = random.Random(seed); s.xc = xc; P = [((x - xc) * D / F, D) for x, D in pts]; Q = []
-        for (ax, ay), (bx, by) in zip(P, P[1:] + P[:1]):
-            L = math.hypot(bx - ax, by - ay); n = max(1, int(L / zig[1])); nx, ny = -(by - ay) / (L or 1), (bx - ax) / (L or 1); u = [0] + sorted(((j + R.uniform(-.3, .3)) / n) for j in range(1, n))
-            for j, t in enumerate(u): o = (R.uniform(.35, 1) * zig[0] * (1 if j % 2 else -1)) if j else 0; Q.append((ax + (bx - ax) * t + nx * o, ay + (by - ay) * t + ny * o))
+        def cut(P, amp, step, sure=.25):
+            Q = []
+            for (ax, ay), (bx, by) in zip(P, P[1:] + P[:1]):
+                L = math.hypot(bx - ax, by - ay) or 1; nx, ny = -(by - ay) / L, (bx - ax) / L; u = [0.]; side = R.choice((-1, 1))
+                while u[-1] < L: u.append(u[-1] + step * R.uniform(.35, 1.0) * (2.6 if R.random() < .22 else 1))
+                for j, t in enumerate(u[:-1]):
+                    if j and L - t < step * .2: continue
+                    o = side * R.uniform(sure, 1) * amp if j else 0; side = -side if R.random() < .85 else side; Q.append((ax + (bx - ax) * t / L + nx * o, ay + (by - ay) * t / L + ny * o))
+            return Q
+        Q = cut(cut(P, zig[0] * 3.0, zig[1] * 3.0), zig[0] * .5, zig[1] * .75)
         q = np.array(Q); s.o = q.min(0) - pad; s.res = res; wh = ((q.max(0) + pad - s.o) / res).astype(int) + 1
         m = np.zeros((wh[1], wh[0]), np.uint8); cv2.fillPoly(m, [np.round((q - s.o) / res * 16).astype(np.int32)], 255, cv2.LINE_8, 4)
         dt = lambda a: cv2.distanceTransform(a, cv2.DIST_L2, cv2.DIST_MASK_PRECISE); sd = (dt(m) - dt(255 - m)) * res
@@ -68,32 +83,34 @@ class Coast:
         if X.shape[0] < 32000 and X.shape[1] < 32000: return cv2.remap(s.sd, X, Z, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=s.out).reshape(sh)
         return np.concatenate([cv2.remap(s.sd, X[i:i+30000], Z[i:i+30000], cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=s.out) for i in range(0, len(X), 30000)]).reshape(sh)
 
-STEP = np.array([(-1, 0), (0, 0), (.05, .16), (.13, .20), (.20, .47), (.30, .50), (.39, .80), (.47, .82), (.55, 1.0), (1.5, 1.0)], f32)      # cliff in ledges: way inland, height
-def cliff(sd, h, lean=.32): return np.interp(sd / (h * lean), STEP[:, 0], STEP[:, 1]).astype(f32) * h
+STEP = np.array([(-1, 0), (0, 0), (.08, .22), (.115, .235), (.23, .56), (.29, .575), (.44, .93), (.55, 1.0), (1.5, 1.0)], f32)      # cliff in ledges: way inland, height
+def cliff(sd, h, lean=.32, x=None):
+    q = sd / (h * lean)
+    if x is not None: q = q + (.075 * ring(x, 150, 6) + .035 * ring(x, 610, 7)) * ss(-.02, .1, q) * ss(.62, .4, q)
+    return np.interp(q, STEP[:, 0], STEP[:, 1]).astype(f32) * h
 
 ROCK = dict(lit=C('#dccfb0'), warm=C('#cbb78f'), dark=C('#81798c'), deep=C('#5f5a73'))
 AIR = C('#c4dfea')
 def rock(x, Y, n, bed=9., tone=0.):
     """limestone: a lit and a shaded side with nothing between, thin beds, upright cracks"""
     lam = n[0] * SUN[0] + n[1] * SUN[1] + n[2] * SUN[2]; lit = ss(.30, .36, lam)[..., None]
-    wob = 1.6 * ring(x, 97, 3) + .7 * ring(x, 420, 4); q = (Y + wob * bed * .28 + x * .004) / bed; i = np.floor(q); fr = q - i; h = lat((x / W) % 1, i * 1.37 + .5, 180, 9)
-    col = mix(ROCK['lit'], ROCK['warm'], (ss(.1, .16, h) * .75)[..., None]); dk = mix(ROCK['dark'], ROCK['deep'], (ss(.0, .06, h) * .55)[..., None])
+    wob = 1.5 * ring(x, 97, 3) + .25 * ring(x, 420, 4); q = (Y + wob * bed * .28 + x * .004) / bed; i = np.floor(q); fr = q - i; h = lat((x / W) % 1, i * 1.37 + .5, 64, 9)
+    col = mix(ROCK['lit'], ROCK['warm'], (ss(.1, .2, h) * .6)[..., None]); dk = mix(ROCK['dark'], ROCK['deep'], (ss(.0, .06, h) * .55)[..., None])
     c = mix(dk, col, lit); thin = np.where(h > -.45, 1, 0) * (fr < .12 + .10 * (h > .3)); c = c * (1 - .17 * thin)[..., None]
-    q2 = (Y + wob * 2) / (bed * .31); thin2 = ((q2 - np.floor(q2)) < .16) * (lat((x / W) % 1, np.floor(q2) * .77 + .5, 420, 12) > .15); c = c * (1 - .07 * thin2)[..., None]
-    ck = lat((x / W) % 1, Y / (bed * 5) + 7.7, 1300, 14); c = c * (1 - .20 * ss(.62, .70, ck))[..., None]
+    q2 = (Y + wob * 2) / (bed * .31); thin2 = ((q2 - np.floor(q2)) < .16) * ss(.05, .15, lat((x / W) % 1, np.floor(q2) * .77 + .5, 150, 12)); c = c * (1 - .07 * thin2)[..., None]
+    ck = lat((x / W) % 1, Y / (bed * 5) + 7.7, 1300, 14); c = c * (1 - .16 * ss(.70, .76, ck))[..., None]
     return c, lit[..., 0]
 
 def grass(x, D, r, n, shade=0., fields=1., th=(.727, .797)):
     """broad flowing two-tone turf with small-scale marks that die away with distance"""
     lam = n[0] * SUN[0] + n[1] * SUN[1] + n[2] * SUN[2]; g1 = fine(x, D, r, 2.6, 5., 21); g2 = fine(x, D, r, .8, 2.0, 22); g3 = fine(x, D, r, 7., 12., 23)
-    tooth = .008 * g1 + .006 * g2 + .006 * g3
-    A, B, L2 = C('#86b356'), C('#5f9345'), C('#a3c566')
-    p = ground(x, D, 60., 85., 31) + .55 * ground(x, D, 17., 26., 32) + .22 * g3 + .1 * g1; c = np.broadcast_to(A, x.shape + (3,)).copy()
-    c = mix(c, C('#79a850'), (ss(.20, .24, p) * .9)[..., None]); c = mix(c, C('#98ba60'), (ss(.50, .54, -p) * .9)[..., None])
+    g4 = fine(x, D, r, .38, .9, 25, 2.); tooth = .006 * g1 + .008 * g2 + .006 * g3 + .004 * g4
+    A, B, L2 = C('#84a95a'), C('#628f4d'), C('#9dba69')
+    p = ground(x, D, 60., 85., 31) + .55 * ground(x, D, 17., 26., 32) + .16 * g3 + .1 * g1 + .12 * g2; c = np.broadcast_to(A, x.shape + (3,)).copy()
+    c = mix(c, C('#789f54'), (ss(.20, .24, p) * .9)[..., None]); c = mix(c, C('#92b163'), (ss(.50, .54, -p) * .9)[..., None])
     dry = ground(x, D, 95., 70., 35) + .4 * ground(x, D, 14., 20., 36) + .2 * g3; c = mix(c, C('#b3b868'), (ss(.62, .67, dry) * .55)[..., None])
     s = 1 - ss(th[0] - .004, th[0] + .004, lam + tooth); c = mix(c, B, (s * .92)[..., None]); c = mix(c, L2, (ss(th[1] - .004, th[1] + .004, lam + tooth) * .8)[..., None])
-    c = c * (1 + .05 * g2 + .035 * g1)[..., None]
-    t = fine(x, D, r, 1.1, 1.5, 24, 2.); c = c * (1 - .13 * ss(.52, .60, t) * (p > -.2) + .10 * ss(.60, .68, -t))[..., None]
+    c = c * (1 + .030 * g4 + .022 * g2)[..., None]
     return c, s
 
 def normals(h, x, D, e=1.2):
@@ -137,13 +154,13 @@ def cumulus(img, cx, base, w, h, seed, towers=((.3, .7, .16), (.55, 1., .15), (.
     c = mix(c, C('#bfd9e8'), (.6 * ss(.22, .0, up) * 1.)[..., None]); c = mix(c, C('#d6ebf2'), haze)
     a = cv2.GaussianBlur(al.astype(f32), (0, 0), 1.0) * (.35 + .65 * ss(0, .10, up)); y0 = int(base - by); x0 = int(cx - w / 2 - pad); ya, yb = max(0, y0), min(img.shape[0], y0 + gh)
     if yb <= ya: return
-    ix = (x0 + np.arange(gw)) % W; sl = slice(ya - y0, yb - y0); T = img[ya:yb][:, ix]; k = a[sl][..., None]; img[ya:yb, ix[None].repeat(yb - ya, 0)] = T * (1 - k) + c[sl] * k
+    ix = (x0 + np.arange(gw)) % W; sl = slice(ya - y0, yb - y0); T = img[ya:yb][:, ix]; k = a[sl][..., None]; img[ya:yb, ix] = T * (1 - k) + c[sl] * k
 def cirrus(img, cx, y, w, h, seed, al=.75):
     """thin torn bars of high cloud"""
     g = np.random.default_rng(seed); gw, gh = int(w), int(h); u = np.linspace(-1, 1, gw, dtype=f32)[None]; v = np.linspace(-1, 1, gh, dtype=f32)[:, None]
     n = cv2.resize(g.random((9, 7)).astype(f32), (gw, gh), interpolation=cv2.INTER_CUBIC) + .5 * cv2.resize(g.random((22, 26)).astype(f32), (gw, gh), interpolation=cv2.INTER_CUBIC) + .22 * cv2.resize(g.random((50, 90)).astype(f32), (gw, gh), interpolation=cv2.INTER_CUBIC)
     k = ss(.98, 1.06, n - .45 * (u * u + v * v)) * al; y0 = int(y - h / 2); ya, yb = max(0, y0), y0 + gh; ix = (int(cx - w / 2) + np.arange(gw)) % W; k = k[ya - y0:][..., None]
-    if yb > ya: img[ya:yb, ix[None].repeat(yb - ya, 0)] = img[ya:yb][:, ix] * (1 - k) + C('#eef6f9') * k
+    if yb > ya: img[ya:yb, ix] = img[ya:yb][:, ix] * (1 - k) + C('#eef6f9') * k
 
 T1 = ((.24, .55, .15), (.47, 1., .13), (.60, .8, .12), (.80, .42, .13)); T2 = ((.2, .8, .13), (.38, 1., .12), (.62, .5, .16), (.85, .3, .1)); T3 = ((.3, .5, .2), (.65, .9, .16)); T4 = ((.15, .4, .12), (.4, .55, .14), (.72, 1., .13), (.87, .6, .1))
 def sky(name, H, hz):
@@ -169,10 +186,11 @@ class Head(Coast):
     def __init__(s, xc, pts, high, seed=1, tilt=(0, 0), zig=(16, 46), arch=None, bed=9., lean=.32, res=1.): super().__init__(xc, pts, res, zig, seed); s.high, s.tilt, s.arch, s.bed, s.seed, s.lean = high, tilt, arch, bed, seed, lean
     def h(s, x, D):
         sd = s.at(x, D); dx = ((x - s.xc + W / 2) % W - W / 2) * D / F; cap = s.high * np.clip(1 + s.tilt[0] * dx / 100 + s.tilt[1] * (D - (s.D[0] + s.D[1]) / 2) / 100 + .07 * lat((x / W) % 1, D / 170., 60, s.seed) + .025 * lat((x / W) % 1, D / 60., 190, s.seed + 1), .12, 2)
-        return np.where(sd > 0, cliff(sd, cap, s.lean) + np.clip(sd - cap * s.lean * .55, 0, 160) * .16, -30) - SEA
-def farlayer(hz, heads, dull=0., near=0.):
+        return np.where(sd > 0, cliff(sd, cap, s.lean, x) + np.clip(sd - cap * s.lean * .55, 0, 160) * .16, -30) - SEA
+def farlayer(hz, heads, ramp=None, up=760):
+    """open water to the bottom of the picture with cliffs standing in it; ramp: rows under the horizon over which the water itself fades in"""
     heads = sorted(heads, key=lambda h: -(h.D[0] + h.D[1]))
-    top, bot = hz - 760, None
+    top = hz - up
     def paint(xs, ys):
         x, y = np.meshgrid(xs, ys); r = y - hz; D = np.where(r > .5, F * (EYE + SEA) / np.maximum(r, .5), 1e6).astype(f32); sea = r > 0; xw = x % W; c = np.zeros(x.shape + (3,), f32)
         # water: flat tones, small broken marks, white crests
@@ -181,7 +199,7 @@ def farlayer(hz, heads, dull=0., near=0.):
         w = fine(xw, q, r, 26., 34., 44, 1.4); w2 = fine(xw, q, r, 9., 13., 45, 1.4); c = c * (1 - .10 * ss(.42, .48, w) - .08 * ss(.45, .52, w2))[..., None]; c = mix(c, C('#86b9d2'), (.65 * ss(.60, .66, -w - .25 * w2))[..., None])
         w3 = fine(xw, q, r, 3.6, 5., 47, 1.6); c = c * (1 - .07 * ss(.4, .5, w3) + .06 * ss(.4, .5, -w3))[..., None]
         gust = ground(xw, q, 420., 700., 48); wc = fine(xw, q, r, 13., 20., 46, 1.1) + .30 * fine(xw, q, r, 4., 7., 49, 1.2); c = mix(c, C('#f1f8f8'), (ss(.80, .86, wc + .16 * gust))[..., None])
-        cover = sea.astype(f32); hazy = 1 - np.exp(-q / 9000.); c = mix(c, C('#a9cfe0'), (hazy * .75)[..., None])
+        cover = sea.astype(f32) if ramp is None else ss(ramp[0], ramp[1], r).astype(f32); hazy = 1 - np.exp(-q / 9000.); c = mix(c, C('#a9cfe0'), (hazy * .75)[..., None])
         for h in heads:                                     # shallows, wash and foam at the foot of the rock
             dx = np.abs((xs - h.xc + W / 2) % W - W / 2); k = dx < h.reach * F / h.D[0] + 4; k2 = (ys > hz + F * (EYE + SEA) / h.D[1] - 2) & (ys < hz + F * (EYE + SEA) / max(h.D[0], 30) + 2)
             if not k.any() or not k2.any(): continue
@@ -215,8 +233,8 @@ class Meadow:
         for b in s.bites: v = np.minimum(v, b.at(x, D))
         return v
     def h(s, x, D):
-        k = ss(s.flat[0], s.flat[1], D) * .88 + .12; g = ground(x, D, 230., 260., 81 + s.seed) * 11 + ground(x, D, 90., 110., 82 + s.seed) * 3.4 + ground(x, D, 36., 44., 83 + s.seed) * .8; h = g * k * s.relief; sd = s.sd(x, D)
-        return np.where(sd < 26, h * ss(-4, 26, sd) + cliff(sd + s.deep * .176, s.deep) - s.deep, h)
+        k = ss(s.flat[0], s.flat[1], D) * .88 + .12; g = ground(x, D, 230., 260., 81 + s.seed) * 11 + ground(x, D, 90., 110., 82 + s.seed) * 3.4 + ground(x, D, 36., 44., 83 + s.seed) * .8; h = g * k * s.relief; h = h * ss(0, 150, s.brow(x) - D + 20)
+        return h - (s.deep + h) * (1 - cliff(s.sd(x, D) + s.deep * .176, s.deep) / s.deep)
     def xt(s, D):
         """centre column of the track"""
         x0, sway, run = s.track; return x0 + run * np.log(D / 200.) + sway * np.sin(np.log(D / 70.) * 3.1) * (.6 + .4 * np.cos(D / 90.))
@@ -225,7 +243,7 @@ class Meadow:
         h0, n = normals(s.h, X, D, .8); sd = s.sd(X, D); steep = ss(.72, .62, n[1]) * (sd < 8); ok &= Y > -s.deep + .3
         c, sh = grass(X, D, r, n); fx = D < 420
         # drifts of small flowers
-        dr = ground(X, D, 34., 42., 91) + .4 * ground(X, D, 9., 13., 92); on = ss(.50, .62, dr); sp = fine(X, D, r, .75, 1.3, 93, 1.3); hue = ground(X, D, 120., 150., 94)[..., None]; fc = np.where(hue > .15, C('#f0e6a0'), np.where(hue > -.25, C('#f2f1e6'), C('#cfa9c6'))); c = mix(c, fc, (.16 * on)[..., None]); c = mix(c, fc, (on * ss(.34, .44, sp) * .8)[..., None])
+        dr = ground(X, D, 34., 42., 91) + .4 * ground(X, D, 9., 13., 92); on = ss(.50, .62, dr); sp = fine(X, D, r, .75, 1.3, 93, 1.3); hue = ground(X, D, 120., 150., 94)[..., None]; fc = np.where(hue > .15, C('#f0e6a0'), np.where(hue > -.25, C('#f2f1e6'), C('#cfa9c6'))); c = mix(c, fc, (on * (.10 + .22 * ss(230, 420, D)))[..., None])
         # worn earth and the farm track
         if s.track:
             off = ((X - s.xt(D) + W / 2) % W - W / 2) * D / F + .5 * fine(X, D, r, 3., 5., 95); w = 2.1; t = ss(w + .35, w, np.abs(off)); mid = ss(.55, .35, np.abs(off)) * .7; tc = np.where((off > .8)[..., None], C('#b69a6c'), C('#cbb283')); c = mix(c, tc, (t * (1 - mid) * (D < 900))[..., None]); c = mix(c, C('#557f3e'), (ss(w + 1.1, w + .4, off) * ss(w - .2, w + .3, off) * .6)[..., None])
@@ -268,10 +286,10 @@ def wall(p, m, xy, seed, high=1.5):
 def stone(p, m, x, D, w, R):
     """a boulder: five or six flat faces in two tones"""
     if not m.seen(x, D)[0]: return
-    y = float(m.row(x, D)); u = w * F / D; h = u * R.uniform(.45, .75); j = lambda a: a * R.uniform(.82, 1.15); f = 1 if R.random() < .5 else -1
+    y = float(m.row(x, D)); u = w * F / D; h = u * R.uniform(.34, .56); j = lambda a: a * R.uniform(.82, 1.15); f = 1 if R.random() < .5 else -1
     p.poly([(x - .42 * u, y + .02 * u), (x + .5 * u, y - .12 * h), (x + j(1.15) * u, y + .02 * h), (x + .7 * u, y + .16 * h), (x - .1 * u, y + .15 * h)], airy(C('#4c7440'), D), .8)
-    B = [(-.5 * u, .02 * h), (-j(.47) * u, -j(.42) * h), (-j(.22) * u, -j(.88) * h), (j(.12) * u, -j(1.) * h), (j(.38) * u, -j(.66) * h), (.5 * u, -j(.22) * h), (.46 * u, .06 * h), (0, .12 * h)]; B = [(x + a, y + b) for a, b in B]; k = B[3]; mid = (x + j(.05) * u, y - j(.5) * h)
-    p.poly(B, airy(C('#c9c3b5'), D)); p.poly([k, B[4], B[5], B[6], B[7], mid], airy(C('#837f8c'), D)); p.poly([B[2], k, mid, (x - .28 * u, y - .52 * h)], airy(C('#dcd7c9'), D))
+    B = [(-.5 * u, .02 * h), (-j(.49) * u, -j(.52) * h), (-j(.27) * u, -j(.94) * h), (j(.19) * u, -j(1.) * h), (j(.44) * u, -j(.72) * h), (.53 * u, -j(.25) * h), (.46 * u, .06 * h), (0, .12 * h)]; B = [(x + a, y + b) for a, b in B]; k = B[3]; mid = (x + j(.14) * u, y - j(.62) * h)
+    p.poly(B, airy(C('#c9c3b5'), D)); p.poly([k, B[4], B[5], B[6], B[7], mid], airy(C('#837f8c'), D)); p.poly([B[2], k, mid, (x - .30 * u, y - .66 * h)], airy(C('#dcd7c9'), D))
     if u > 12: p.line(B + [B[0]], max(.8, u * .018), airy(np.array(INK), D), .55)
 def cottage(p, m, x, D, R, w=11.):
     if not m.seen(x, D)[0]: return
@@ -291,8 +309,20 @@ def lighthouse(p, m, x, D, tall=34.):
     for v in (8, 17, 26): p.poly([q(-1.3, v), q(-.3, v), q(-.3, v + 1.7), q(-1.3, v + 1.7)], airy(C('#5d6b80'), D))
     p.line([q(-b, 0), q(-t, T)], max(.8, .16 * k), airy(np.array(INK), D), .5); p.line([q(b, 0), q(t, T)], max(.8, .16 * k), airy(np.array(INK), D), .5)
 
+def sward(p, m, seed, tufts=15000, flowers=26000):
+    """single tufts and flower heads, sown in drifts; each is about its true size"""
+    g = np.random.default_rng(seed); n = tufts; D = 1 / (1 / 330. + (1 / 72. - 1 / 330.) * g.random(n)); x = g.random(n) * W; k = ground(x.astype(f32), D.astype(f32), 26., 34., 191) + .5 * ground(x.astype(f32), D.astype(f32), 7., 9., 192); q = k > .05; x, D, k = x[q], D[q], k[q]; y = m.row(x, D); ok = m.seen(x, D) & (m.sd(x.astype(f32), D.astype(f32)) > 5)
+    if m.track: ok &= np.abs((x - m.xt(D) + W / 2) % W - W / 2) * D / F > 3
+    P = {}
+    for i in np.nonzero(ok)[0]:
+        u = F / D[i] * g.uniform(.35, .75); c = int(g.random() * 3); a = P.setdefault((c, int(D[i] / 60)), skia.Path())
+        for o, h in ((-.45, .7), (0, 1.), (.4, .62)): bx = x[i] + o * u; tx = bx + o * u * .7 + .18 * u; a.moveTo(bx - .10 * u, y[i]); a.lineTo(tx, y[i] - h * u); a.lineTo(bx + .10 * u, y[i]); a.close()
+    n = flowers; D2 = 1 / (1 / 420. + (1 / 72. - 1 / 420.) * g.random(n)); x2 = g.random(n) * W; X, E = x2.astype(f32), D2.astype(f32); dr = ground(X, E, 34., 42., 91) + .4 * ground(X, E, 9., 13., 92); q = dr > .50 + .25 * g.random(n) - .1; X, E = X[q], E[q]; hue = ground(X, E, 120., 150., 94); ok = m.seen(X, E); y2 = m.row(X, E)
+    for i in np.nonzero(ok)[0]: c = 5 if hue[i] > .15 else 6 if hue[i] > -.25 else 7; P.setdefault((c, int(E[i] / 60)), skia.Path()).addCircle(float(X[i]), float(y2[i]), float(max(.8, F / E[i] * g.uniform(.07, .13))))
+    pal = {0: '#527c42', 1: '#a9c377', 2: '#6a9450', 5: '#efe39a', 6: '#f4f3ea', 7: '#c79fc4'}
+    for (c, b), a in sorted(P.items(), key=lambda t: -t[0][1]): p.c.drawPath(a, skia.Paint(Color4f=skia.Color4f(*(float(v) / 255 for v in airy(C(pal[c]), b * 60 + 30)), .75 if c < 3 else .95), AntiAlias=True))
 def drawn(m, H, seed, walls=(), stones=60, houses=(), light=None):
-    p = Pen(H); R = random.Random(seed); J = []
+    p = Pen(H); R = random.Random(seed); J = []; sward(p, m, seed)
     for i, w in enumerate(walls): J.append((max(q[1] for q in w), lambda w=w, i=i: wall(p, m, w, seed * 31 + i)))
     for i in range(stones):                                  # loose families of stones, most of them small
         x = R.uniform(0, W); D = 85 * (6.5 ** R.random())
@@ -325,3 +355,73 @@ def store(name, H, hz):
     with open(j + '.tmp', 'w') as fh: json.dump(d, fh, indent=1)
     os.replace(j + '.tmp', j)
 
+
+def brow(base, amp, seed, n=9, lo=0): return lambda x: base * (1 + amp * ring(x, n, seed) + amp * .35 * ring(x, n * 3 + 1, seed + 1) + .003 * ring(x, 160, seed + 2))
+def wl(*q): return list(q)
+def view(name):
+    """horizon, headlands, meadow and the small things on it. Places are (plate column, metres away)"""
+    H, hz = 2400, 1253; front = None
+    # cliffs of three kinds: long down with a sheer face, a high block, low skerries
+    down = lambda x, D, w, high, seed, **k: Head(x, [(x - w * .55, D + 60), (x - w * .30, D - 60), (x + w * .10, D - 20), (x + w * .42, D + 90), (x + w * .60, D + 420), (x - w * .1, D + 700), (x - w * .6, D + 380)], high, seed, **k)
+    block = lambda x, D, w, high, seed, **k: Head(x, [(x - w * .5, D + 40), (x - w * .34, D - 50), (x - w * .08, D - 10), (x + .05 * w, D - 70), (x + w * .30, D - 20), (x + w * .5, D + 120), (x + w * .44, D + 330), (x - w * .4, D + 330)], high, seed, **k)
+    stack = lambda x, D, w, high, seed, **k: Head(x, [(x - w * .95, D + 6), (x - w * .45, D - 24), (x + w * .1, D - 16), (x + w * .5, D - 20), (x + w * 1.0, D + 14), (x + w * .6, D + 60), (x - w * .7, D + 55)], high * .72, seed, zig=(5, 16), lean=.22, res=.5, tilt=((-1, 1)[seed % 2] * .55, 0), **k)
+    if name == 'g_meadow':
+        heads = [down(900, 3400, 1000, 210, 1, tilt=(.05, 0)), block(2350, 5200, 700, 250, 2), down(4150, 2600, 1150, 230, 3, tilt=(-.035, 0)), stack(3420, 2500, 60, 120, 4), block(5500, 4300, 620, 230, 5)]
+        m = Meadow(hz, brow(760, .22, 11), track=(1500, 260, 520), seed=0)
+        walls = [wl((-200, 520), (260, 430), (700, 395), (1180, 400), (1700, 455), (2300, 560)), wl((700, 395), (620, 300), (480, 245)), wl((1700, 455), (1840, 330), (2080, 262), (2420, 228), (2900, 236), (3350, 285), (3650, 370), (3780, 520)), wl((3350, 285), (3900, 268), (4500, 300), (5000, 372), (5250, 480)), wl((4500, 300), (4640, 232), (4860, 196)), wl((2420, 228), (2380, 330), (2540, 470))]
+        small = dict(walls=walls, stones=46, houses=[(820, 455, 12), (985, 480, 9), (690, 500, 10), (4720, 520, 11), (4610, 545, 9)], light=(2790, 640, 34.))
+    elif name == 'g_coast':
+        heads = [down(650, 2000, 1150, 250, 21, tilt=(-.045, 0)), block(2050, 3600, 700, 260, 22), stack(1560, 1500, 70, 150, 23), down(3300, 1750, 1100, 240, 24, tilt=(.05, 0)), stack(2490, 1420, 90, 120, 25), stack(2380, 1500, 46, 70, 26), block(4750, 2300, 900, 280, 27), down(5500, 5200, 800, 300, 28), stack(4140, 1900, 60, 110, 29)]
+        m = Meadow(hz, brow(470, .26, 31, 7), track=(4300, 200, -420), seed=3)
+        walls = [wl((3500, 520), (3700, 360), (4100, 290), (4700, 262), (5300, 290), (5800, 350), (6200, 420)), wl((4700, 262), (4760, 340), (4900, 440)), wl((900, 400), (1300, 300), (1900, 255), (2500, 262), (2900, 320)), wl((1900, 255), (1820, 200), (1600, 168))]
+        small = dict(walls=walls, stones=56, houses=[(5060, 395, 11), (5190, 410, 8)], light=(1180, 400, 32.))
+    elif name == 'g_edge':
+        # turf from column 0 to about 2900; the edge runs from the brow down to the bottom of the picture; the far wall of the gulf is at 5000
+        P = lambda *q: [(x, 95200. / r) for x, r in q]
+        bite = Coast(3700, P((2380, 118), (2760, 190), (2860, 262), (3010, 330), (3060, 470), (3230, 640), (3300, 900), (3420, 1500), (4700, 1500), (4760, 900), (4900, 560), (4960, 400), (5120, 300), (5180, 210), (5300, 150)) , 1., (5, 17), 41, True, 60)
+        P2 = bite; m = Meadow(hz, brow(820, .10, 41), bites=(P2,), track=(1250, 220, 300), seed=5, relief=.9)
+        heads = [down(420, 2700, 1000, 230, 42), block(2700, 4600, 700, 300, 43), down(3700, 2300, 1000, 260, 44, tilt=(-.04, 0)), stack(4320, 1700, 80, 150, 45), stack(3080, 1900, 60, 100, 46), block(5250, 3600, 800, 280, 47)]
+        walls = [wl((-300, 420), (200, 330), (800, 285), (1400, 300), (1900, 370), (2150, 520)), wl((800, 285), (760, 215), (600, 172)), wl((5450, 330), (5700, 380), (6050, 460))]
+        small = dict(walls=walls, stones=50, houses=[(420, 430, 10)], light=(1720, 640, 34.))
+    elif name == 'g_low':
+        H, hz = 2400, 1920; heads = [down(1100, 2100, 1200, 290, 61, tilt=(.05, 0)), block(2900, 4200, 800, 300, 62), down(4500, 1900, 1200, 270, 63, tilt=(-.05, 0)), stack(3720, 1800, 70, 160, 64)]
+        m = Meadow(hz, brow(560, .22, 61), track=(2500, 200, 300), seed=7); walls = [wl((-100, 420), (500, 320), (1200, 280), (2000, 300), (2500, 400)), wl((3000, 400), (3500, 290), (4200, 262), (5000, 300), (5500, 400)), wl((1200, 280), (1150, 330), (1240, 450))]
+        small = dict(walls=walls, stones=46, houses=[(1700, 420, 11), (1850, 440, 8)], light=(5380, 520, 34.))
+    elif name == 'g_cove':
+        heads = [down(500, 1500, 1200, 250, 71, tilt=(-.05, 0)), Head(1900, [(1430, 1560), (1560, 1500), (1850, 1520), (2150, 1500), (2330, 1540), (2360, 1600), (1900, 1640), (1450, 1660)], 190, 72, zig=(8, 26), lean=.16, res=.6, arch=((2010, 250, 96, -26), (1660, 90, 52, -14))), stack(2560, 1430, 90, 150, 73), stack(2700, 1500, 60, 96, 74),
+                 block(3150, 3800, 800, 270, 75), down(3900, 1650, 900, 280, 76, tilt=(.05, 0)), stack(3310, 1350, 70, 110, 77), Head(5050, [(4650, 1700), (4800, 1640), (5100, 1660), (5400, 1690), (5420, 1760), (5000, 1800), (4660, 1790)], 170, 78, zig=(8, 26), lean=.16, res=.6, arch=((4920, 210, 84, 24),)), stack(4480, 1500, 60, 130, 79)]
+        m = Meadow(hz, lambda x: 430 * (1 + .18 * np.cos(x / W * 4 * math.pi + .6) + .10 * ring(x, 11, 71) + .03 * ring(x, 90, 72)), track=(3100, 160, -300), seed=9, cycles=2)
+        walls = [wl((2600, 400), (2900, 300), (3500, 262), (4100, 300), (4400, 380)), wl((5300, 420), (5700, 300), (6200, 260), (6700, 300), (7000, 380)), wl((3500, 262), (3440, 200), (3200, 160))]
+        small = dict(walls=walls, stones=60, houses=[(5960, 370, 11), (6090, 385, 8)], light=None)
+    elif name == 'g_track':
+        H, hz = 2160, 972; heads = [down(700, 2100, 1100, 240, 81, tilt=(.05, 0)), block(2400, 3900, 800, 270, 82), down(3900, 1900, 1200, 260, 83, tilt=(-.05, 0)), stack(3050, 1700, 70, 140, 84), block(5350, 3000, 700, 260, 85)]
+        m = Meadow(hz, brow(640, .16, 81), track=None, seed=11, relief=.8)
+        # long walls along the way read as speed lines when the picture slides
+        walls = [wl(*[(x, 330 + 60 * math.sin(x / W * 4 * math.pi) + 25 * math.sin(x / W * 14 * math.pi + 1)) for x in range(0, W + 1, 120)]), wl(*[(x, 205 + 16 * math.sin(x / W * 6 * math.pi + 2)) for x in range(0, W + 1, 120)])] + [wl((x, 205), (x + 60, 260), (x + 30, 320)) for x in (500, 1750, 2700, 4000, 5100)]
+        small = dict(walls=walls, stones=70, houses=[(1200, 420, 11), (1330, 440, 8), (3500, 450, 11), (4700, 430, 10)], light=(2200, 520, 34.))
+    return H, hz, heads, m, small, walls
+
+def sea_view(name, out, tick):
+    """the open sea, for a long fall. far: water to the bottom edge, only small distant land. near: a great cliff at the left with its surf, and nearer water"""
+    H, hz = 2400, 1253; down = lambda x, D, w, high, seed: Head(x, [(x - w * .55, D + 200), (x - w * .30, D - 60), (x + w * .10, D - 20), (x + w * .42, D + 200), (x + w * .60, D + 900), (x - w * .1, D + 1500), (x - w * .6, D + 900)], high, seed, res=2., zig=(30, 80))
+    parts = os.environ.get('PARTS', 'sky,far,near').split(',')
+    if 'sky' in parts: put(out('sky.jpg'), sky(name, H, hz)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 94]); tick('sky')
+    for part, heads, ramp in (('far', [down(900, 8200, 520, 330, 91), down(2700, 9500, 420, 380, 92), down(4300, 7600, 560, 300, 93), down(5350, 10500, 300, 330, 94)], None),
+                              ('near', [Head(500, [(-700, 1150), (-380, 640), (60, 500), (520, 470), (900, 520), (1240, 640), (1500, 900), (1620, 1400), (400, 1700), (-500, 1600)], 330, 95, zig=(18, 60), bed=11.), Head(1500, [(1390, 560), (1470, 540), (1590, 552), (1620, 590), (1500, 620), (1400, 600)], 120, 96, zig=(5, 14), lean=.12, res=.5), Head(1790, [(1740, 600), (1790, 590), (1850, 600), (1840, 625), (1760, 630)], 52, 97, zig=(4, 10), lean=.14, res=.5)], (300, 430))):
+        if part not in parts: continue
+        paint, top = farlayer(hz, heads, ramp, 1253 if ramp else 760); a = brush(panorama(paint, top, H), 5, .7); a[..., 3] *= 255; png(out(part + '.png'), full(a, top, H)); tick(part)
+    png(out('front.png'), np.zeros((H, W, 4), f32)); store(name, H, hz); tick('done')
+
+def run(name):
+    import time; t = time.time(); out = lambda s: os.path.join(TEX, f'h_{name}_{s}'); tick = lambda s: print(name, s, round(time.time() - t), 's', flush=True)
+    if name == 'g_sea': return sea_view(name, out, tick)
+    H, hz, heads, m, small, _ = view(name); parts = os.environ.get('PARTS', 'sky,far,near').split(',')
+    if 'sky' in parts: put(out('sky.jpg'), sky(name, H, hz)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 94]); tick('sky')
+    if 'far' in parts:
+        paint, top = farlayer(hz, heads); top = max(0, top); a = brush(panorama(paint, top, H), 5, .7); a[..., 3] *= 255; png(out('far.png'), full(a, top, H)); tick('far')
+    if 'near' in parts:
+        top = hz - 60; a = panorama(m.paint, top, H); b = drawn(m, H, 100 + len(name), **small)[top:]; b[..., 3] /= 255; a = brush(over(a, b), 6); a[..., 3] *= 255; png(out('near.png'), full(a, top, H)); tick('near')
+    f = out('front.png'); png(f, np.zeros((H, W, 4), f32)); store(name, H, hz); tick('done')
+
+if __name__ == '__main__':
+    for n in sys.argv[1:] or ('g_meadow', 'g_coast', 'g_edge', 'g_low', 'g_cove', 'g_sea', 'g_track'): run(n)

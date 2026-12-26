@@ -128,7 +128,7 @@ def frame(S,sh,m,f,cache):
         V=[]
         for i,(mv,n) in enumerate(zip(m,'AB')):
             if mv is None or getattr(sh,'only',n)!=n: S.hide(n);continue
-            a=mv.pose(t);a.dmg,a.power,a.eyes,a.rattle,a.glow,a.hidden=0,1.,1.,0.,{},set()
+            a=mv.pose(t);a.dmg,a.power,a.eyes,a.rattle,a.glow,a.hidden,a.shown=0,1.,1.,0.,{},set(),set()
             for k,v in (sh.state(t).get(n,{}) if sh.state else {}).items(): setattr(a,k,v)
             a.put(S);V.append(a)
         if sh.shadow: S.put('ground',GV,[(0,1,2,3)],np.tile([0,1.,0],(4,1)),GV,np.tile([0,99.,0],(4,1)))

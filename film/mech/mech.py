@@ -115,10 +115,11 @@ class Mech(Actor):
     def verts(s,Q,root,lag=None,warp=None): s.MB=np.array([Q[j]@s.h.A[j] for j in range(len(s.h.names))]);return super().verts(Q,root,lag,warp)
     def visible(s):
         o=np.ones(len(s.K.info),bool);op='open' if getattr(s,'g_',1.)<.5 else 'fist'
+        OFF=set(getattr(s.mod,'OFF',()));hid=set(s.hidden) if set(s.hidden)&OFF else set(s.hidden)|(OFF-set(getattr(s,'shown',())))  # OFF parts stay away until a shot asks for them
         for i,q in enumerate(s.K.info):
             if q['dmg'] and not q['dmg'][0]<=s.dmg<=q['dmg'][1]: o[i]=False
             if q['hand'] and q['hand']!=op: o[i]=False
-            if q['tag'] and q['tag'] in s.hidden: o[i]=False
+            if q['tag'] and q['tag'] in hid: o[i]=False
         return o
     def put(s,S):
         h=s.h;G=s.h_joints();V=np.einsum('nij,nj->ni',s.MB[s.mb],s.mV-h.J[s.mb])*h.scale+G[s.mb];N=np.einsum('nij,nj->ni',s.MB[s.mb],s.mN)
