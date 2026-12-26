@@ -91,13 +91,13 @@ def cliff(sd, h, lean=.32, x=None):
 
 ROCK = dict(lit=C('#dccfb0'), warm=C('#cbb78f'), dark=C('#81798c'), deep=C('#5f5a73'))
 AIR = C('#c4dfea')
-def rock(x, Y, n, bed=9., tone=0.):
+def rock(x, Y, n, bed=9., wave=1.):
     """limestone: a lit and a shaded side with nothing between, thin beds, upright cracks"""
     lam = n[0] * SUN[0] + n[1] * SUN[1] + n[2] * SUN[2]; lit = ss(.30, .36, lam)[..., None]
-    wob = 1.5 * ring(x, 97, 3) + .25 * ring(x, 420, 4); q = (Y + wob * bed * .28 + x * .004) / bed; i = np.floor(q); fr = q - i; h = lat((x / W) % 1, i * 1.37 + .5, 64, 9)
+    wob = 1.5 * ring(x, 97, 3) + .25 * ring(x, 420, 4); q = (Y + wave * wob * bed * .28 + x * .004) / bed; i = np.floor(q); fr = q - i; h = lat((x / W) % 1, i * 1.37 + .5, 64, 9)
     col = mix(ROCK['lit'], ROCK['warm'], (ss(.1, .2, h) * .6)[..., None]); dk = mix(ROCK['dark'], ROCK['deep'], (ss(.0, .06, h) * .55)[..., None])
     c = mix(dk, col, lit); thin = np.where(h > -.45, 1, 0) * (fr < .12 + .10 * (h > .3)); c = c * (1 - .17 * thin)[..., None]
-    q2 = (Y + wob * 2) / (bed * .31); thin2 = ((q2 - np.floor(q2)) < .16) * ss(.05, .15, lat((x / W) % 1, np.floor(q2) * .77 + .5, 150, 12)); c = c * (1 - .07 * thin2)[..., None]
+    q2 = (Y + wave * wob * 2) / (bed * .31); thin2 = ((q2 - np.floor(q2)) < .16) * ss(.05, .15, lat((x / W) % 1, np.floor(q2) * .77 + .5, 150, 12)); c = c * (1 - .07 * thin2)[..., None]
     ck = lat((x / W) % 1, Y / (bed * 5) + 7.7, 1300, 14); c = c * (1 - .16 * ss(.70, .76, ck))[..., None]
     return c, lit[..., 0]
 
@@ -195,10 +195,11 @@ def farlayer(hz, heads, ramp=None, up=760):
         x, y = np.meshgrid(xs, ys); r = y - hz; D = np.where(r > .5, F * (EYE + SEA) / np.maximum(r, .5), 1e6).astype(f32); sea = r > 0; xw = x % W; c = np.zeros(x.shape + (3,), f32)
         # water: flat tones, small broken marks, white crests
         q = np.minimum(D, 30000.); a = ground(xw, q, 900., 1500., 41) + .5 * ground(xw, q, 210., 420., 42) + .25 * fine(xw, q, r, 60., 110., 43); c[:] = C('#3f83ab')
-        c = mix(c, C('#34749f'), ss(.10, .16, a)[..., None]); c = mix(c, C('#5596b9'), ss(.36, .42, -a)[..., None])
-        w = fine(xw, q, r, 26., 34., 44, 1.4); w2 = fine(xw, q, r, 9., 13., 45, 1.4); c = c * (1 - .10 * ss(.42, .48, w) - .08 * ss(.45, .52, w2))[..., None]; c = mix(c, C('#86b9d2'), (.65 * ss(.60, .66, -w - .25 * w2))[..., None])
+        c = mix(c, C('#34749f'), ss(.10, .16, a)[..., None]); c = mix(c, C('#5596b9'), (ss(.36, .42, -a) * (.35 + .65 * ss(400, 1200, q)))[..., None])
+        w = fine(xw, q, r, 26., 34., 44, 1.4); w2 = fine(xw, q, r, 9., 13., 45, 1.4); c = c * (1 - .10 * ss(.42, .48, w) - .08 * ss(.45, .52, w2))[..., None]; c = mix(c, C('#86b9d2'), (.65 * ss(.60, .66, -w - .25 * w2) * ss(450, 1100, q))[..., None])
         w3 = fine(xw, q, r, 3.6, 5., 47, 1.6); c = c * (1 - .07 * ss(.4, .5, w3) + .06 * ss(.4, .5, -w3))[..., None]
-        gust = ground(xw, q, 420., 700., 48); wc = fine(xw, q, r, 13., 20., 46, 1.1) + .30 * fine(xw, q, r, 4., 7., 49, 1.2); c = mix(c, C('#f1f8f8'), (ss(.80, .86, wc + .16 * gust))[..., None])
+        gust = ground(xw, q, 420., 700., 48); wc = fine(xw, q, r, 13., 20., 46, 1.1) + .30 * fine(xw, q, r, 4., 7., 49, 1.2); near = ss(1300, 700, q); w4 = fine(xw, q, r, 1.5, 2.2, 50, 1.6); c = c * (1 - .05 * near * ss(.2, .5, w4) + .07 * near * ss(.45, .6, -w4 - .4 * w3))[..., None]
+        crest = fine(xw, q, r, 5., 3.2, 53, 1.3) + .45 * w4 + .30 * w2; c = mix(c, C('#f1f8f8'), (np.maximum(ss(.80, .86, wc + .16 * gust) * (1 - near), ss(.92, .98, crest + .22 * gust) * near))[..., None])
         cover = sea.astype(f32) if ramp is None else ss(ramp[0], ramp[1], r).astype(f32); hazy = 1 - np.exp(-q / 9000.); c = mix(c, C('#a9cfe0'), (hazy * .75)[..., None])
         for h in heads:                                     # shallows, wash and foam at the foot of the rock
             dx = np.abs((xs - h.xc + W / 2) % W - W / 2); k = dx < h.reach * F / h.D[0] + 4; k2 = (ys > hz + F * (EYE + SEA) / h.D[1] - 2) & (ys < hz + F * (EYE + SEA) / max(h.D[0], 30) + 2)
@@ -240,7 +241,7 @@ class Meadow:
         x0, sway, run = s.track; return x0 + run * np.log(D / 200.) + sway * np.sin(np.log(D / 70.) * 3.1) * (.6 + .4 * np.cos(D / 90.))
     def paint(s, xs, ys):
         hz = s.hz; d = np.geomspace(38, 1500, 2400 if SS == 2 else 1300).astype(f32); E = march(s.h, xs % W, d, ys, hz); X, Yp = np.meshgrid(xs % W, ys); ok = np.isfinite(E); D = np.where(ok, E, 1000.).astype(f32); r = Yp - hz; Y = EYE - r * D / F
-        h0, n = normals(s.h, X, D, .8); sd = s.sd(X, D); steep = ss(.72, .62, n[1]) * (sd < 8); ok &= Y > -s.deep + .3
+        h0, n = normals(s.h, X, D, .8); sd = s.sd(X, D); steep = np.maximum(ss(.72, .62, n[1]) * (sd < 8), ss(.6, -.4, sd)); ok &= Y > -s.deep + .3
         c, sh = grass(X, D, r, n); fx = D < 420
         # drifts of small flowers
         dr = ground(X, D, 34., 42., 91) + .4 * ground(X, D, 9., 13., 92); on = ss(.50, .62, dr); sp = fine(X, D, r, .75, 1.3, 93, 1.3); hue = ground(X, D, 120., 150., 94)[..., None]; fc = np.where(hue > .15, C('#f0e6a0'), np.where(hue > -.25, C('#f2f1e6'), C('#cfa9c6'))); c = mix(c, fc, (on * (.10 + .22 * ss(230, 420, D)))[..., None])
@@ -250,7 +251,7 @@ class Meadow:
         # shadows of clouds lie over it all
         cs = ground(X, D, 260., 330., 96 + s.seed) + .35 * ground(X, D, 70., 90., 97) + .06 * fine(X, D, r, 6., 9., 98); c = c * mix(np.ones(3, f32), np.array([.74, .82, .90], f32), ss(s.clouds, s.clouds + .035, cs)[..., None])
         # the turf breaks off into rock
-        rc, lit = rock(X, Y + s.deep, n, 7.); c = mix(c, rc, steep[..., None]); lip = (sd > 0) * (sd < 3.2 + 1.2 * ring(X, 900, 65)) * (1 - steep); c = mix(c, C('#c2c07c'), (lip * .5)[..., None])
+        rc, lit = rock(X, Y + s.deep, n, 7., .45); c = mix(c, rc, steep[..., None]); lip = (sd > 0) * (sd < 3.2 + 1.2 * ring(X, 900, 65)) * (1 - steep); c = mix(c, C('#c2c07c'), (lip * .5)[..., None])
         ln = edges(np.where(ok, E, np.inf)); c = mix(c, C('#36463f'), (ln * .5)[..., None]); c = mix(c, AIR, (1 - np.exp(-np.maximum(D - 120, 0) / 3600.))[..., None])
         s.last = None; return c, ok.astype(f32)
     def row(s, x, D): x = np.asarray(x, f32) % W; D = np.asarray(D, f32); return s.hz + F * (EYE - s.h(x, D)) / D
@@ -378,7 +379,7 @@ def view(name):
     elif name == 'g_edge':
         # turf from column 0 to about 2900; the edge runs from the brow down to the bottom of the picture; the far wall of the gulf is at 5000
         P = lambda *q: [(x, 95200. / r) for x, r in q]
-        bite = Coast(3700, P((2380, 118), (2760, 190), (2860, 262), (3010, 330), (3060, 470), (3230, 640), (3300, 900), (3420, 1500), (4700, 1500), (4760, 900), (4900, 560), (4960, 400), (5120, 300), (5180, 210), (5300, 150)) , 1., (5, 17), 41, True, 60)
+        bite = Coast(3700, P((2470, 62), (2640, 118), (2770, 190), (2860, 262), (3010, 330), (3060, 470), (3230, 640), (3300, 900), (3420, 1500), (4700, 1500), (4760, 900), (4900, 560), (4960, 400), (5120, 300), (5180, 210), (5260, 130), (5360, 62)) , 1., (5, 17), 41, True, 60)
         P2 = bite; m = Meadow(hz, brow(820, .10, 41), bites=(P2,), track=(1250, 220, 300), seed=5, relief=.9)
         heads = [down(420, 2700, 1000, 230, 42), block(2700, 4600, 700, 300, 43), down(3700, 2300, 1000, 260, 44, tilt=(-.04, 0)), stack(4320, 1700, 80, 150, 45), stack(3080, 1900, 60, 100, 46), block(5250, 3600, 800, 280, 47)]
         walls = [wl((-300, 420), (200, 330), (800, 285), (1400, 300), (1900, 370), (2150, 520)), wl((800, 285), (760, 215), (600, 172)), wl((5450, 330), (5700, 380), (6050, 460))]

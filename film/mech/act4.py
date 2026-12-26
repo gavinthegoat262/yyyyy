@@ -14,7 +14,7 @@ class Put(Mover):
         if s.yaw: R=R@axis(Y3,s.yaw(f))
         M=np.einsum('ij,njk->nik',R,M);s.pc[k]=(M,np.asarray(s.path(f),float)/s.scale if s.path else r,{});return s.pc[k]
 un_=lambda pr,P:float(np.linalg.norm((pr(P+np.array([0,1.,0]))-pr(P))[:2]))
-at_=lambda pr,P:(lambda P:(*pr(P)[:2],un_(pr,P)))(np.asarray(P,float))
+at_=lambda pr,P:(lambda P:tuple(float(v) for v in(*pr(P)[:2],un_(pr,P))))(np.asarray(P,float))
 def ang_(pr,P,d): P=np.asarray(P,float);q=pr(P+np.asarray(d,float))-pr(P);return math.degrees(math.atan2(q[1],q[0]))
 SHOWN={'bladeR_broken'}
 def st(ap=lambda f:1.,ae=lambda f:1.,bp=lambda f:.8,be=lambda f:1.,ra=(),rb=()):
@@ -72,8 +72,8 @@ def big():
     a.key(0,hip=(-6.8,9.4,0))
     a.key(3.,hip=(-7.6,8.9,0),fn=(-13.,1.2,3.4,10),pel=(10,40,0),ch=(18,44,0),hn=('s',(.6,-3.2,3.)))
     a.key(4.6,ease='drop',hip=(-8.6,8.,0),fn=(-14.4,0,3.6,0),pel=(8,54,0),ch=(14,62,4),hn=('s',(-1.8,-3.,3.8)))
-    a.key(11.,ease='settle',hip=(-9.6,7.3,0),pel=(2,64,0),ch=(-6,88,6),hd=(12,20,0),hn=('s',(-4.8,-1.6,3.2)),hf=('s',(6.,-.4,-.4)))
-    a.key(16.,hip=(-9.9,7.,0),pel=(0,68,0),ch=(-12,96,8),hd=(14,16,0),hn=('s',(-5.4,-.8,2.6)),hf=('s',(6.2,0.,-.4)))
+    a.key(11.,ease='settle',hip=(-9.6,7.3,0),pel=(2,64,0),ch=(-6,88,6),hd=(12,20,0),hn=('s',(-4.8,-1.6,3.2)),hf=('s',(6.2,-3.,-.4)))
+    a.key(16.,hip=(-9.9,7.,0),pel=(0,68,0),ch=(-12,96,8),hd=(14,16,0),hn=('s',(-5.4,-.8,2.6)),hf=('s',(6.4,-2.6,-.4)))
     a.key(18.2,ease='snap',hip=(-4.6,8.6,0),pel=(14,30,0),ch=(6,56,2),hd=(16,6,0),hn=('s',(-4.6,-1.4,2.8)),hf=('s',(1.6,-1.4,-1.6)),fn=(-12.6,.3,3.4,30))
     a.key(CP,ease='lin',x=1.,hip=(-1.6,9.4,0),pel=(22,-14,0),ch=(26,-34,-6),hd=(20,6,0),hn=('w',lambda f:pn(f)),hf=('s',(-2.8,-1.6,-2.)),pn=(-.5,-.5,.9),fn=(-10.4,.4,3.2,40),ff=(2.6,0,-2.8,0))
     a.key(22.4,ease='fast',x=.8,hip=(2.8,8.9,0),pel=(28,-30,0),ch=(38,-56,-8),hd=(24,0,0),fn=(-7.4,.5,3.,40))
@@ -83,8 +83,8 @@ def big():
     b.key(12,hip=(12.4,8.2,0),ch=(22,28,0),hd=(20,30,0)).key(17,hip=(12.6,8.5,0),pel=(10,28,0),ch=(8,24,0),hd=(-4,26,0),hn=('s',(2.6,-3.4,2.2)))
     b.key(CP,ease='lin',x=1.,hip=(12.8,8.8,0),pel=(6,28,0),ch=(2,22,0),hd=(-6,24,0),hn=('s',(-1.6,-3.4,3.4)),hf=('s',(3.,-2.,-1.6)))
     b.key(21.2,ease='fast',x=.5,hip=(15.,9.6,0),pel=(28,26,0),ch=(40,22,0),hd=(40,20,0),hn=('s',(2.6,-1.6,3.6)),hf=('s',(5.2,-.4,-1.)),ff=(12.,1.2,-2.2,30),fn=(14.6,1.6,2.2,40),kn=(1,-.1,.35),kf=(1,-.1,-.25))
-    b.key(24,ease='lin',x=0.,hip=(27.,13.4,-1),pel=(34,26,0),ch=(62,20,0),hd=(76,20,0),hn=('s',(5.6,.6,1.)),hf=('s',(5.4,1.4,-1.)),ff=(20.,6.,-2.2,80),fn=(21.,7.6,2.2,90))
-    b.key(32,ease='lin',hip=(78.,24.,-6),ff=(70.,19.,-8.2,96),fn=(71.,21.4,-3.8,100))
+    b.key(24,ease='lin',x=0.,hip=(26.,15.,-2),pel=(34,26,0),ch=(62,20,0),hd=(76,20,0),hn=('s',(5.6,.6,1.)),hf=('s',(5.4,1.4,-1.)),ff=(20.,6.,-2.2,80),fn=(21.,7.6,2.2,90))
+    b.key(32,ease='lin',hip=(70.,33.,-14),ff=(62.,28.,-16.2,96),fn=(63.,30.4,-11.8,100))
     pn=lambda f:b.joint(CP,'Spine1')+np.array([-3.5,-.2,.7])+np.array([sm_i(f,((CP,0),(22,3.8),(24,4.4))),0,0])
     b.grips=[(0,.3),(CP,.2),(21,.05)];HITS.append((CP,b.joint(CP,'Spine1')+[-1.8,0,.6],2.2));return a,b
 # ------- the thrown body: a handful of limp shapes, turned over and over
@@ -187,7 +187,7 @@ def hit(p,pr,P,age,seed,d,size=1.,plates=0,oil=0,own=STL,gy=None):
     if age<0: return
     x,y,un=at_(pr,P);a=ang_(pr,P,d);fl=at_(pr,np.array([P[0],0,P[2]]))[1]
     if plates: fxm.plates(p,x,y,un,age,seed,a-22,own,plates,fl,.62*size)
-    if oil: fxm.oil(p,x,y,un*1.1,age,seed+3,a-30);fxm.oil(p,x,y,un*.9,age-1.2,seed+5,a-62)
+    if oil: fxm.oil(p,x,y,un*.8,age,seed+3,a-30)
     fxm.clash(p,x,y,un,age,seed,a,fl,size*.62)
 def trail(p,pr,f,pos,b0,dt=1.,r=1.9,run=None,life=24,seed=0):
     """black smoke that stays behind where the body has been. pos(b): world point at time b; run: the scenery slides this many pixels"""
@@ -199,7 +199,7 @@ def trail(p,pr,f,pos,b0,dt=1.,r=1.9,run=None,life=24,seed=0):
         if x<-400 or x>2300: continue
         q=un*r*(.5+1.5*u**.6)*R.uniform(.8,1.2);y-=un*2.2*u
         G.append([(x+math.cos(a)*q*.6,y+math.sin(a)*q*.5,q*R.uniform(.5,.7),R.uniform(0,6)+t*.05) for a in[R.uniform(0,6.3) for _ in range(4)]]+[(x,y,q*.7,i)])
-        if u>.4: H+=[(x+R.uniform(-1,1)*q,y+R.uniform(-.7,.9)*q,q*1.3*((u-.4)/.6)**1.1,i+j) for j in range(3)]
+        H.append([(x+R.uniform(-1,1)*q,y+R.uniform(-.7,.9)*q,q*1.3*((u-.4)/.6)**1.1,i+j) for j in range(3)] if u>.4 else [])
     fxm.mass(p,G,fxm.SMOKE,H)
 def boom(p,pr,P,age,seed,size=1.,lean=0.):
     if age>=0: x,y,un=at_(pr,np.asarray(P,float)*[1,0,1]);fxm.groundburst(p,x,y,un,age,seed,lean,size)
@@ -228,17 +228,17 @@ def bodycam(m,f):
 SH['4_body']=Shot(n=20,t0=10,mk=beat,stop=[(C1,1),(C2,2)],hits=(C1,C2),eye=lambda m,f:bodycam(m,f)[0],look=lambda m,f:bodycam(m,f)[1],fov=50,roll=lambda f:-7+15*sm(lin(f,12,25)),os=1.6,bg='g_coast',g=.7,x0=1900,skip=('front',),
     cam2=lambda f:(*sh_(f,(C1-10,.022,7),(C2-10,.034,9)),1.),state=st(ap=lambda f:1.1,ae=lambda f:1.2,be=lambda f:.8,rb=((C1,.6),(C2,.9))),fx=fx_body,post=post_body)
 # ---------------------------------------------------------------- (c) the wind-up
-FIST=lambda m,f:m[0].joint(f,'RightHand')*2-m[0].joint(f,'RightHand')*1.+(m[0].joint(f,'RightHand')-m[0].joint(f,'RightForeArm'))*.28
+FIST=lambda m,f:m[0].joint(f,'RightHand')+(m[0].joint(f,'RightHand')-m[0].joint(f,'RightForeArm'))*.28
 def flow(img,f,pr,m):
     """the light leaves the core, runs down the arm and gathers in the fist"""
     J=[m[0].joint(f,'Spine1')+[1.1,.5,1.2],m[0].joint(f,'RightArm'),m[0].joint(f,'RightForeArm'),FIST(m,f)];L=np.r_[0,np.cumsum([np.linalg.norm(b-a) for a,b in zip(J,J[1:])])];h=sm(lin(f,5.5,13.5))*L[-1];un=un_(pr,J[-1])
-    c=pr.spot['A'].get('core') if 'A' in pr.spot else None;x,y=pr(c if c is not None else J[0])[:2];img=fxm.glowcore(img,x,y,un*(1.6+1.1*sm(lin(f,1,6))),.55*sm(lin(f,0,5)))
+    c=pr.spot['A'].get('core') if 'A' in pr.spot else None;x,y,_=at_(pr,c if c is not None else J[0]);img=fxm.glowcore(img,x,y,un*(1.6+1.1*sm(lin(f,1,6))),.55*sm(lin(f,0,5)))
     for i in range(5):
         d=h-i*.9
         if h<=0 or d<=0: continue
-        P=np.array([np.interp(d,L,[q[k] for q in J]) for k in range(3)]);x,y=pr(P)[:2];img=fxm.glowcore(img,x,y,un*(1.25-.12*i),(.75-.12*i)*(1 if h<L[-1]-.3 else .35))
+        P=np.array([np.interp(d,L,[q[k] for q in J]) for k in range(3)]);x,y,_=at_(pr,P);img=fxm.glowcore(img,x,y,un*(1.25-.12*i),(.75-.12*i)*(1 if h<L[-1]-.3 else .35))
     k=sm(lin(f,11,16))
-    if k>0: x,y=pr(FIST(m,f))[:2];img=fxm.glowcore(img,x,y,un*(1.7+1.3*k+.25*(int(f)%2)),.95*k)
+    if k>0: x,y,_=at_(pr,FIST(m,f));img=fxm.glowcore(img,x,y,un*(1.7+1.3*k+.25*(int(f)%2)),.95*k)
     return img
 def un_wind(p,f,pr,m):
     if f>=4.4: boom(p,pr,m[0].joint(6,'RightToeBase')+[-.6,0,-.6],f-4.4,7,.62,-.5)
@@ -246,12 +246,12 @@ def fx_wind(p,f,pr,m):
     if f>=4.4: x,y,un=at_(pr,m[0].joint(6,'RightToeBase')*[1,0,1]+[0,0,1.4]);fxm.dustwall(p,x,y,un,f-4.4,9,-1,.32);fxm.dustwall(p,x,y,un,f-4.4,10,1,.3)
     x,y,un=at_(pr,FIST(m,f));f>8 and fxm.embers(p,x,y,un,(f-8)*2.2,5,30,1.5)
     if f>9: fxm.sparks(p,x,y,un,(f-9)%8,int(f//8)+3,-120,60,12)
-SH['4_wind']=Shot(n=18,t0=0,mk=big,only='A',eye=lambda m,f:np.array([1.5-1.2*lin(f,0,17),1.,15.5-1.6*lin(f,0,16)]),look=lambda m,f:np.array([-8.6-.6*sm(lin(f,3,12)),9.6-.6*sm(lin(f,3,10)),0]),fov=64,roll=lambda f:-4-6*sm(lin(f,2,15)),os=1.4,bg='g_low',g=.8,x0=1900,skip=('front',),
+SH['4_wind']=Shot(n=18,t0=0,mk=big,only='A',eye=lambda m,f:np.array([-3.-5.*sm(lin(f,2,16)),.9,15.5-1.3*lin(f,0,16)]),look=lambda m,f:np.array([-8.-1.*sm(lin(f,3,12)),9.6-.4*sm(lin(f,3,10)),0]),fov=68,roll=lambda f:-4-6*sm(lin(f,2,15)),os=1.4,bg='g_low',g=.8,x0=1900,skip=('front',),
     cam2=lambda f:(*sh_(f,(5,.016,8)),1.+.0*f),state=st(ap=lambda f:1.+.5*sm(lin(f,2,12)),ae=lambda f:1.+.5*sm(lin(f,8,14))),under=un_wind,fx=fx_wind,post=flow)
 # ---------------------------------------------------------------- (d) the punch
 PC=lambda m:m[0].joint(CP,'RightHand')+np.array([1.6,0,.8])
 def post_punch(img,f,pr,m):
-    if f>CP+.02: x,y=pr(PC(m))[:2];return fxm.impactframe(img,x,y,0 if f<CP+.3 else 2,5)
+    if f>CP+.02: x,y,_=at_(pr,PC(m));return fxm.impactframe(img,x,y,0 if f<CP+.3 else 2,5)
     x,y,un=at_(pr,FIST(m,f));return fxm.glowcore(img,x,y,un*2.6,.9)
 def lines(p,f,pr,m): fxm.speedlines(p,ang_(pr,PC(m),(1,.1,0)),f,.7)
 SH['4_punch']=Shot(n=6,t0=18,mk=big,stop=[(CP,4)],neg=(CP,),hits=(19,),eye=lambda m,f:np.array([5.,3.,17.5]),look=lambda m,f:np.array([5.4,10.6,0]),fov=60,roll=-9,os=1.3,bg='g_low',g=.8,x0=2300,skip=('front',),state=st(ap=lambda f:1.5,ae=lambda f:1.5,rb=((CP,1.),)),under=lines,post=post_punch)
@@ -278,7 +278,7 @@ def un_fly(p,f,pr,m):
         x0,y,un=at_(pr,np.array([0,0,1.5]));b=min(f,SK+3.2);R=random.Random(4);n=14;xa,xb=x0-r(SK-.4)-un*2,x0-r(b)+un*3;X=np.linspace(xa,xb,n);w=[un*(1.1+.9*math.sin(math.pi*i/(n-1)))*math.sin(math.pi*min(1,(i+.4)/3,(n-i)/2.5)/2)*R.uniform(.75,1.25) for i in range(n)]
         p.poly([(a,y-c*.62) for a,c in zip(X,w)]+[(a,y+c*.7) for a,c in zip(X,w)][::-1],fxm.SOIL[2]);p.poly([(a,y-c*.42) for a,c in zip(X,w)]+[(a,y+c*.42) for a,c in zip(X,w)][::-1],fxm.SOIL[1]);p.poly([(a,y-c*.40) for a,c in zip(X,w)]+[(a,y-c*.02) for a,c in zip(X,w)][::-1],fxm.SOIL[0])
     if f>ED-12: ex=exf(pr,f);rim(p,pr,ex,cam)
-    trail(p,pr,f,lambda b:m[1].joint(b,'Spine1'),0,1.,1.7,run_)
+    trail(p,pr,f,lambda b:m[1].joint(b,'Spine1'),0,.45,1.25,run_)
 def fx_fly(p,f,pr,m):
     r=lambda b:run_(f)-run_(b);x0,y,un=at_(pr,np.array([0,0,2.5]))
     for i,(b,s,l) in enumerate(((SK-.2,.95,.55),(SK+1.3,.8,.7),(SK+2.6,.55,.8))):
@@ -316,7 +316,7 @@ def vent(p,f,pr,P,seed,t,ang,k=1.):
         if f>=b: fxm.steam(p,x,y,un,f-b,seed+int(b),ang,k)
 def un_edge(p,f,pr,m):
     rim(p,pr,6.2,edgecam(m,f)[0],far=-60,near=9,k=.8);x,y=pr(np.array([330.,-30,-150]))[:2]
-    R=random.Random(1);w=95;t=f*.5;G=[[(x+R.uniform(-1,1)*w*(1.2-i/9),y-i*20+t*2,w*(.42-.02*i)*R.uniform(.8,1.2),i+j) for j in range(5)] for i in range(9)];fxm.mass(p,G,fxm.STEAM,[(x+R.uniform(-1,1)*w,y-R.uniform(0,200),14+t*1.8,i) for i in range(14)])
+    R=random.Random(1);w=95;t=f*.5;G=[[(x+R.uniform(-1,1)*w*(1.2-i/9),y-i*20+t*2,w*(.42-.02*i)*R.uniform(.8,1.2),i+j) for j in range(5)] for i in range(9)];fxm.mass(p,G,fxm.STEAM,[[(x+R.uniform(-1,1)*w,y-i*20+R.uniform(-30,30),10+t*1.6,i+j) for j in range(3)] for i in range(9)])
     a=m[0].joint(f,'Spine1');X,Y,un=at_(pr,a+[-1.6,1.2,-1.2]);fxm.smoke(p,X,Y,un,f+58,3,1.1,2.6,.62)
 def fx_edge(p,f,pr,m):
     s=m[0].joint(f,'RightArm');X,Y,un=at_(pr,s+[-.4,.6,0]);fxm.smoke(p,X,Y,un,f+40,6,1.2,3.2,.30);vent(p,f,pr,m[0].joint(f,'Spine1')+[-1.8,.2,1.2],4,(-7,16),-150,.42);vent(p,f,pr,m[0].joint(f,'LeftArm')+[-.5,.4,.6],5,(-2,21),-120,.34)
