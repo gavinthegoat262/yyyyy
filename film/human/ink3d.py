@@ -29,6 +29,8 @@ def both(kind,q,**k): return [Mark(kind,q,**k),Mark(kind,mir(q),**k)]
 circ=lambda x,y,r,n=10:[(x+math.cos(a)*r,y+math.sin(a)*r*1.1) for a in np.linspace(0,2*np.pi,n,False)]
 BODY=[Mark('line',[(0,5.3),(.02,4.8),(0,4.35)],w=2.8),Mark('line',[(0,3.9),(.01,3.1),(0,2.2)],w=2.6)]+both('line',[(.10,4.22),(.65,4.02),(1.22,4.18),(1.52,4.62)],w=3.6)+both('line',[(1.62,5.75),(1.50,5.2),(1.56,4.7)],w=3.2)+both('line',[(.14,3.55),(.50,3.52)],w=2.6)+both('line',[(.14,2.98),(.48,2.96)],w=2.6)+both('line',[(.98,3.55),(.80,2.7),(.86,1.9)],w=2.8)+both('line',[(1.28,3.62),(1.02,3.44)],w=2.6)+both('line',[(1.26,3.30),(1.02,3.14)],w=2.6)+both('line',[(1.02,1.1),(.62,.62),(.36,.25)],w=2.8)+both('line',[(.30,5.98),(.62,6.0)],w=2.8)+both('line',[(1.25,-2.85),(1.5,-3.1),(1.75,-2.9)],w=2.6)+both('line',[(1.02,5.25),(1.14,5.08)],w=2.2)+both('line',[(1.14,5.30),(1.26,5.13)],w=2.2)+both('line',[(1.5,-.5),(1.42,-1.6)],w=2.4)
 BODY+=[Mark('line',[(0,5.4),(.02,4.0),(0,2.2)],side=-1,w=3)]+both('line',[(.42,5.5),(.70,4.6),(1.45,4.35)],side=-1,w=3)+both('line',[(1.2,3.6),(.72,2.7),(.66,2.0)],side=-1,w=2.6)+both('line',[(.35,.05),(.75,-.12),(1.25,.05)],side=-1,w=2.8)+both('line',[(1.25,-3.05),(1.7,-3.05)],side=-1,w=2.4)
+BODY+=both('line',[(1.02,6.02),(1.36,5.86),(1.60,5.58)],w=2.8)+both('line',[(.78,5.72),(1.06,5.66),(1.30,5.48)],w=2.3)+both('line',[(1.0,5.98),(1.34,5.80),(1.58,5.5)],side=-1,w=2.6)
+HURT={n:[Mark('fill',[(k*x,y,1) for x,y in q]) for q in([(.26,7.98),(.40,7.95),(.55,7.99),(.52,7.88),(.44,7.84),(.40,7.78),(.32,7.84)],)]+[Mark('fill',[(k*x,y,1) for x,y in q]) for q in([(.20,8.44),(.26,8.42),(.24,8.28),(.27,8.16),(.21,8.27)],)] for n,k in(('A',-1),('B',1))}
 MSHADE=both('fill',[(.10,4.22,1),(.65,4.02),(1.22,4.18),(1.52,4.62,1),(1.26,3.98),(.66,3.78),(.16,3.98,1)])+both('fill',[(.98,3.55,1),(.80,2.7),(.86,1.9,1),(1.02,2.6)])+both('fill',[(.14,3.55,1),(.50,3.52,1),(.40,3.40),(.18,3.42,1)])+both('fill',[(.42,5.5,1),(.70,4.6),(1.45,4.35,1),(.85,4.30),(.45,4.7)],side=-1)
 SE=lambda P:[(.285+(p[0]-.29)*.74,8.215+(p[1]-8.21)*.76,*p[2:]) for p in P]
 EYE=SE([(.105,8.165,1),(.17,8.25),(.31,8.285),(.475,8.235,1),(.38,8.13),(.21,8.115)])
@@ -122,7 +124,7 @@ def ink(S,d,A,sun,lw=1.,flat=None):
                 if mo=='set': line(FACE['shut_m'][0]);fill(FACE['lip'][0],sk)
                 elif mo=='grit': fill(FACE['teeth'][0],(240,235,224));[line(m) for m in FACE['tmid']];line(FACE['tup'][0]);line(FACE['tlow'][0]);[line(m,tuple(int(v*.45) for v in sk),.8) for m in FACE['fold']]
                 else: p=fill(FACE['open'][0],(70,24,28));p is not None and (fill(FACE['oteeth'][0],(240,235,224),p),fill(FACE['tongue'][0],(176,84,88),p));line(FACE['tup'][0])
-                if getattr(a,'hurt',0): [line(m) for m in FACE['bruise']]
+                if getattr(a,'hurt',0): fill(HURT[a.n][0],tuple(int(v) for v in np.array(sk)*.45+np.array([172,78,76])*.55));fill(HURT[a.n][1],(138,28,38))
             px=sf.toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32);k=(px[...,3:]/255)*(mask&~edge)[...,None];rgb=rgb*(1-k)+(px[...,:3] if grp=='face' else rgb*.28)*k
     return np.dstack([rgb*alpha[...,None],alpha*255])
 def down(p,W=1920,H=1080): return cv2.resize(p,(W,H),interpolation=cv2.INTER_AREA)
