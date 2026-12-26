@@ -205,9 +205,25 @@ def fxk(p,f,pr,m):
         b=79+i*.55;t=f-b
         if t<0: continue
         if i%3==0: R=random.Random(i);x,y=pr(m[0].joint(b,'Hips')*[1,0,0]+[-.5,0,R.uniform(-.5,2)]);impact.dust(p,x+t*9,y+10,80*R.uniform(.8,1.2),int(t),i)
-SH['7kick']=Shot(n=11,under=flash,mk=trade,t0=60,rise=.2,**by(lambda m:m[0].joint(64,'Head'),[-6,-.5,9.6],[2.6,-1.2,0],lambda m,f:np.array([.5*(hp(m,0,f)-hp(m,0,64)),0,0])),fov=52,roll=-8,bg='coast',g=.75,x0=3300,cam2=lambda f:(jolt(f+60)[0]+shake(f,14,.016,12)[0],jolt(f+60)[1]+shake(f,14,.016,12)[1],1.02),fx=fxk,face=fc)
+SH['7kick']=Shot(n=11,mk=trade,t0=60,only='A',rise=.2,**by(lambda m:m[0].joint(64,'Head'),[9.4,-1.7,8.2],[.3,-1.7,0],lambda m,f:np.array([.35*(hp(m,0,f)-hp(m,0,64)),0,0])),fov=52,roll=8,bg='coast',g=.75,x0=3300,cam2=lambda f:(shake(f,-2,.012,12)[0],shake(f,-2,.012,12)[1],1.+.004*f),face=fc)
 SH['7boot']=Shot(rise=.2,n=8,under=flash,mk=trade,t0=71,stop=[(74, 2)],**by(lambda m:m[1].joint(74,'LeftFoot'),[-1.4,-3.3,10.4],[.1,1.4,0]),fov=50,roll=8,bg='coast',g=0.75,x0=3500,cam2=lambda f:(*jolt(f+71),1.+.004*f),fx=auto,face=fc)
-SH['7skid']=Shot(n=8,under=flash,mk=trade,t0=77,**orb(36,3.4,22,8.9,push=-.12,t0=60),fov=48,roll=7,bg='coast',g=.66,x0=2900,cam2=lambda f:(jolt(f+77)[0]+shake(f,1,.016,12)[0],jolt(f+77)[1]+shake(f,1,.016,12)[1],1.02),fx=fxk,face=fc)
+DIG=78.6
+def furrow(p,f,pr,m):
+    """both heels plough the meadow open: two dark trails with a torn, lighter lip, dust rolling off behind"""
+    for i in range(5):
+        b=DIG+i*1.3
+        if f>=b: x,y=pr(m[0].joint(b,('Left','Right')[i%2]+'Foot')*[1,0,1]+[-1.2,0,-1]);impact.dust(p,x-30,y+8,170-14*i,int(f-b),i*2,-.7)
+    if f<=DIG: return
+    for sd,k in(('Left',0),('Right',1)):
+        n=14;T=np.linspace(DIG,f,n);C=[m[0].joint(t,sd+'Foot')*[1,0,1]+[.9,.02,0] for t in T];R=random.Random(k);w=[.62*min(1,(i+1)/3)*R.uniform(.8,1.2) for i in range(n)]
+        side=lambda g,h:[pr(c+[0,0,g*x+h]) for c,x in zip(C,w)]
+        lip=lambda g:[(x,y+random.Random(i*5+k).uniform(-5,3)) for i,(x,y) in enumerate(side(g*1.55,0))]
+        p.poly([tuple(q) for q in lip(-1)]+[tuple(q) for q in lip(1)[::-1]],(150,122,92));p.poly([tuple(q) for q in side(-1,0)]+[tuple(q) for q in side(1,0)[::-1]],(88,66,52))
+def fxs(p,f,pr,m):
+    auto(p,f,pr,m)
+    for k,sd in enumerate(('Left','Right')):
+        if f>=DIG: x,y=pr(m[0].joint(DIG,sd+'Foot')*[1,0,1]);impact.debris(p,x,y,190,int(f-DIG),21+k,-55)
+SH['7skid']=Shot(n=10,mk=trade,t0=77,only='A',under=furrow,rise=.2,eye=lambda m,f:np.array([.8*hp(m,0,f)+.2*hp(m,0,81),0,m[0].joint(81,'Hips')[2]])+[16.5,5.4,12.5],look=lambda m,f:np.array([.8*hp(m,0,f)+.2*hp(m,0,81),0,m[0].joint(81,'Hips')[2]])+[1.2,8.1,0],fov=54,roll=-7,bg='cove',g=.8,skip=('front',),x0=2900,cam2=lambda f:(*shake(f,2,.02,8),1.+.006*f),fx=fxs,face=fc)
 fx_=lambda m,f:float(np.mean([m[0].joint(min(q,20),'Hips')[0]*.5+m[1].joint(q,'Hips')[0]*.5 for q in np.arange(f-3,f+3.1)]))+9.*sm(lin(f,20,26))
 def fxf(p,f,pr,m):
     if 13<=f<21: R=random.Random(5);x,y=pr(m[0].joint(13,'LeftFoot')*[1,0,1]);impact.dust(p,x-20,y+10,120,int(f)-13,5)
@@ -252,7 +268,7 @@ SH['9flight']=Shot(hits=(LAND,SL),n=36,mk=flight,dash=lambda f:.85 if f<LAND els
 def fxe(p,f,pr,m):
     for i in range(5): R=random.Random(i+40);impact.dust(p,R.uniform(0,1900)-f*R.uniform(3,7),1105,R.uniform(110,170),min(13,int(3+f*.45)),i)
 SH['Aend']=Shot(skip=('front',),n=14,mk=after,turn=lambda f:(-20,-34) if f<4 else (0,44) if f<6 else (4,66) if f<10 else (10,22),eye=lambda m,f:m[0].joint(12,'Head')+[11,-2.6,13.5],look=lambda m,f:m[0].joint(12,'Head')+[.2,-1.9,0],fov=31,bg='low',g=.66,x0=2600,cam2=lambda f:(0,-14*f/30,1+.08*sm(f/30)),face=lambda f:dict(A=('set','open+' if f<4 else 'open+-' if f<8 else 'grit+-' if f<10 else 'grit+')),drawn=lambda f:float(np.interp(f,[0,8,16,26],[-5,4,5,-3])),only='A',shadow=0)
-SH['Zend']=Shot(n=18,t0=14,mk=after,turn=lambda f:(lambda P:next(v for t,v in reversed(P) if t<=f))([(0,(20,40)),(4,(-10,-34)),(6,(-20,-34)),(8,(6,34)),(9,(10,46)),(10,(34,20))]),hold=[0,2,4,6,8,9,10,12,14],eye=lambda m,f:m[0].joint(24,'Head')+[15,-1.2,6],look=lambda m,f:m[0].joint(24,'Head')*.6+m[0].joint(f,'Head')*.4+[0,-.55,0],fov=12.5,bg='low',g=.9,x0=3300,cam2=lambda f:(0,0,1.),gaze=lambda f:(0,0) if f<12 else (15,9),face=lambda f:dict(A=('set','grit+' if f<17 else 'open+-' if f<21 else 'set+-' if f<24 else 'set+')),drawn=lambda f:float(np.interp(f,[0,4,8,9,10,18],[-8,-8,4,9,7,7])),only='A',shadow=0)
+SH['Zend']=Shot(n=18,t0=14,mk=after,turn=lambda f:(lambda P:next(v for t,v in reversed(P) if t<=f))([(0,(20,40)),(4,(-10,-34)),(6,(-20,-34)),(8,(6,34)),(9,(10,46)),(10,(34,20)),(13,(52,-14))]),hold=[0,2,4,6,8,9,10,12,13,15],eye=lambda m,f:m[0].joint(24,'Head')+[15,-1.2,6],look=lambda m,f:m[0].joint(24,'Head')*.6+m[0].joint(f,'Head')*.4+[0,-.55,0],fov=12.5,bg='low',g=.9,x0=3300,cam2=lambda f:(0,0,1.),gaze=lambda f:(0,0) if f<12 else (15,9),face=lambda f:dict(A=('set','grit+' if f<17 else 'open+-' if f<21 else 'set+-' if f<24 else 'set+')),drawn=lambda f:float(np.interp(f,[0,4,8,9,10,18],[-8,-8,4,9,7,7])),only='A',shadow=0)
 ORDER=list(SH);GV=np.array([[-400,0,-400],[-400,0,400],[400,0,400],[400,0,-400.]])
 def frame(S,sh,m,f,cache):
     W,H=1920,1080;k=sh.key(f);t=sh.tm(k)+sh.t0;tc=sh.tm(f)+sh.t0;eye,look=np.array(sh.eye(m,t),float),np.array(sh.look(m,t),float);lens=math.degrees(2*math.atan(math.tan(math.radians(sh.fov/2))*sh.os));neg=t in sh.neg and sh.tm(k)==k
