@@ -25,7 +25,7 @@ def axis(ax,d):
     ax=np.asarray(ax,float);ax=ax/np.linalg.norm(ax);d=np.radians(d);K=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]);return np.eye(3)+np.sin(d)*K+(1-np.cos(d))*K@K
 class Bvh:
     def __init__(s,name):
-        p=glob.glob(f'{CMU}/*/{name}.bvh')[0];T=open(p).read().split('MOTION');s.names=[];s.par=[];s.off=[];s.ch=[];st=[]
+        p=(glob.glob(f'{CMU}/*/{name}.bvh')+[q for d in os.environ.get('MOCAP','').split(':') if d for q in glob.glob(f'{d}/{name}.bvh')])[0];T=open(p).read().split('MOTION');s.names=[];s.par=[];s.off=[];s.ch=[];st=[]
         for l in T[0].split('\n'):
             t=l.split()
             if not t: continue

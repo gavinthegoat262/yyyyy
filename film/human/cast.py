@@ -8,7 +8,7 @@ def cubes(V):
     for f,g in zip(F0,G0):
         if g and g.startswith('joint'): c.setdefault(g,set()).update(f)
     return {k:V[list(v)].mean(0) for k,v in c.items()}
-def fists(V):
+def fists(V,curl=1.):
     """curl the fingers of the rest body into closed fists"""
     V=V.copy();C=cubes(V);J=lambda n,e='head':C[RD[n][e]['cube_name']]
     for s,sg in(('L',1),('R',-1)):
@@ -16,10 +16,11 @@ def fists(V):
         if p[0]*sg>0: p=-p
         fin={}
         for f in(2,3,4,5,1):
+            if f==1 and curl<1: continue
             R=np.eye(3);pj=None;off=None;ch=[]
             for i in(1,2,3):
                 n=f'finger{f}-{i}.{s}';j=J(n);dd=J(n,'tail')-j;dd/=np.linalg.norm(dd);g=j if pj is None else off+R@(j-pj)
-                if f>1: ax=np.cross(dd,p);R=axis(ax,(74,100,60)[i-1]) if i==1 else axis(R@ax,(74,100,60)[i-1])@R
+                if f>1: ax=np.cross(dd,p);an=(74,100,60)[i-1]*curl*(1 if curl==1 else .8+.12*f);R=axis(ax,an) if i==1 else axis(R@ax,an)@R
                 else:
                     m2=(fin[2][1]+fin[2][2])/2+p*.20;m3=(fin[3][1]+fin[3][2])/2+p*.24;m4=(fin[4][1]+fin[4][2])/2+p*.2;R=rotv(dd,[(m2-p*.05-j)*.75+d*.12,m3-g,m4-g][i-1])
                 pj,off=j,g;ch.append((n,j,g,R))
@@ -86,7 +87,7 @@ class Actor:
         s.sink=np.clip((q[:,1]-6.25)/.8,0,1)*(h.W[:NB,[h.names.index('Neck'),h.names.index('Head')]].sum(1)>.35)
         j=lambda k:h.J[h.names.index(k)];s.head=h.names.index('Head')
         for sd in('Left','Right'):
-            w=h.W[:NB,[h.names.index(sd+k) for k in('Hand','FingerBase','HandFinger1')]+[h.names.index(sd[0]+'Thumb')]].sum(1);s.R[:NB]+=(s.R[:NB]-j(sd+'Hand'))*(.17*w)[:,None]
+            w=h.W[:NB,[h.names.index(sd+k) for k in('Hand','FingerBase','HandFinger1')]+[h.names.index(sd[0]+'Thumb')]].sum(1);s.R[:NB]+=(s.R[:NB]-j(sd+'Hand'))*(.17*w)[:,None];s.hw=getattr(s,'hw',0)+w;s.Ro=getattr(s,'Ro',None) if sd=='Right' else fists(h.V,.34);s.Ro[:NB]+=(s.Ro[:NB]-j(sd+'Hand'))*(.10*w)[:,None]
         # drawn lines are placed on one body and carried to the other by shared topology
         r=Actor.ref[:NB];t=np.zeros(NB)  # arm coordinate: 0 shoulder, 1 elbow, 2 wrist, 3 hand
         for sd in('Left','Right'):
@@ -125,6 +126,10 @@ class Actor:
         for ax in range(3): m,q=np.polyfit(O[top,ax],s.R[:NB][H][top,ax],1);VV[:,ax]=VV[:,ax]*m+q
         s.HV=VV;s.HF=FF;s.tip=np.array(tip);s.HF4=np.array(FF);s.HE=np.concatenate([s.HF4[:,[i,(i+1)%4]] for i in range(4)]);s.hpid=np.stack([np.full(len(VV),9.),np.full(len(VV),s.who),np.array(idd)],1)
     def face(s,**ex): s.ex=ex
+    def grip(s,g):
+        """1 closed fist, 0 loose open hand"""
+        if not hasattr(s,'Rf'): s.Rf=s.R.copy()
+        if getattr(s,'g_',None)!=g: s.g_=g;w=np.clip(s.hw,0,1)[:,None]*(1-g);s.R=s.Rf.copy();s.R[:NB]=s.Rf[:NB]*(1-w)+s.Ro[:NB]*w
     def verts(s,Q,root,lag=None,warp=None):
         """posed skin and hair; lag is a head-space pull on the hair tips, warp stretches points for smears"""
         V=s.R.copy()
