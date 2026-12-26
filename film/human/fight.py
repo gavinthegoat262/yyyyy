@@ -58,6 +58,12 @@ def backdrop(n,g,hy,x,turnx,streak=0,skip=(),lift=0.,front=None,W=1920,H=1080):
         if c.shape[2]==4 and out is not None: a=c[...,3:]/255;out=out*(1-a)+c[...,:3]*a
         else: out=c[...,:3]
     return out
+def edge(L,M,sh,f,W,H):
+    """say so if the camera has slid past the side of a held drawing: a figure cut off in a straight line inside the frame"""
+    h,w=L.shape[:2]
+    for n,P in(('left',[(1,y) for y in range(0,h,8)]),('right',[(w-2,y) for y in range(0,h,8)]),('top',[(x,1) for x in range(0,w,8)]),('bottom',[(x,h-2) for x in range(0,w,8)])):
+        q=[(x,y) for x,y in(M[:2]@np.array([x,y,1.]) for x,y in P if L[y,x,3]>40) if 3<x<W-3 and 3<y<H-3]
+        if len(q)>1: print('CUT',next(k for k,v in SH.items() if v is sh),f,n,len(q),flush=True)
 class Shot:
     def __init__(s,**k): s.__dict__.update(dict(t0=0,step=1,cam2=lambda f:(0,0,1),bg='meadow',g=.62,x0=0,run=None,streak=0,skip=(),front=None,rise=.34,fx=lambda *a:None,face=lambda f:{},neg=(),drawn=None,shadow=1,lw=.70,roll=0,dash=None,under=None,os=1.2,sun=SUN,stop=None,hits=()),**k)
     def tm(s,f):
@@ -189,7 +195,7 @@ def fxf(p,f,pr,m):
     if 13<=f<21: R=random.Random(5);x,y=pr(m[0].joint(13,'LeftFoot')*[1,0,1]);impact.dust(p,x-20,y+10,120,int(f)-13,5)
     if 15<=f<20: x,y=pr(m[1].joint(19,'Head')+[0,.6,0]);rays(p,x,y,26,620,f,al=.55,w=.007)
     auto(p,f,pr,m)
-SH['7eyes']=Shot(n=10,mk=stare,t0=3,eye=lambda m,f:m[0].joint(7,'Head')+[15,.1,5.5],look=lambda m,f:m[0].joint(f,'Head')+[0,-.18,-.05],fov=7.6,bg='close',g=1.,x0=700,hold=[0,3,4,6],turn=lambda f:(lambda P:next(v for t,v in reversed(P) if t<=f))([(0,(-40,44)),(3,(10,6)),(4,(38,-16)),(6,(26,-6))]),cam2=lambda f:(-12+2*f,0,1.),face=lambda f:dict(A=('set','grit+')),drawn=lambda f:float(np.interp(f,[0,2.9,3,3.9,4,5.9,6,10],[19,19,6,6,-7,-7,-3,-3])),shadow=0,only='A')
+SH['7eyes']=Shot(os=1.6,n=10,mk=stare,t0=3,eye=lambda m,f:m[0].joint(7,'Head')+[15,.1,5.5],look=lambda m,f:m[0].joint(f,'Head')+[0,-.18,-.05],fov=7.6,bg='close',g=1.,x0=700,hold=[0,3,4,6],turn=lambda f:(lambda P:next(v for t,v in reversed(P) if t<=f))([(0,(-40,44)),(3,(10,6)),(4,(38,-16)),(6,(26,-6))]),cam2=lambda f:(-12+2*f,0,1.),face=lambda f:dict(A=('set','grit+')),drawn=lambda f:float(np.interp(f,[0,2.9,3,3.9,4,5.9,6,10],[19,19,6,6,-7,-7,-3,-3])),shadow=0,only='A')
 SH['8charge']=Shot(rise=.12,n=9,mk=lambda:finish(0.),t0=9,hits=(14,),eye=lambda m,f:hx(m,1,f)+[8.-4.2*sm(lin(f,10,17)),.5,5.4],look=lambda m,f:hx(m,0,f,'Spine')*.5+hx(m,1,f)*.5+[0,.4,0],fov=44,roll=8,os=1.25,bg='bluff',g=.72,x0=600,skip=('front',),cam2=lambda f:(0,0,1.+.004*f),under=fxf,face=lambda f:dict(A=('set','grit' if f<16 else 'open'),B=('set','grit')))
 SH['8eyes']=Shot(n=6,mk=glare,t0=2,eye=lambda m,f:m[1].joint(6,'Head')+[-15,-.4,6.5],look=lambda m,f:m[1].joint(f,'Head')+[0,-.12,-.18],fov=7.6,bg='close',g=1.,x0=3000,hold=[0,2,3],turn=lambda f:(lambda P:next(v for t,v in reversed(P) if t<=f))([(0,(36,34)),(2,(-12,4)),(3,(-36,-22))]),cam2=lambda f:(8-2*f,0,1.),face=lambda f:dict(B=('set','grit+' if f<4 else 'open+')),drawn=lambda f:float(np.interp(f,[0,1.9,2,2.9,3,6],[9,9,-2,-2,-8,-8])),shadow=0,only='B')
 SH['8finish']=Shot(rise=.12,n=4,under=flash,mk=finish,stop=[(20,3)],t0=17,**orb(-44,2.8,17,9.6,to=(20.6,26,1),az2=-12,sw=(18,22.5),y2=5.),fov=52,roll=-9,os=1.25,bg='bluff',g=.72,x0=600,front=2560,neg=(20,),cam2=lambda f:(*shake(f+17,21,.017,10),1.+.05*sm(lin(f+17,20,22))),fx=fxf,face=lambda f:dict(A=('set','grit' if f<16 else 'open'),B=('hit','open') if f>=20 else ('set','grit')))
@@ -268,7 +274,7 @@ def frame(S,sh,m,f,cache):
             if q>0: y=min(lo,.25)+.06;g_=[pr(np.array([c0[0]+math.cos(a)*(mx[0]-mn[0]+1.5)*.5*q,y,c0[2]+math.sin(a)*(mx[2]-mn[2]+1.3)*.5*q])) for a in np.linspace(0,2*np.pi,28,False)];p.poly([(x_[0],x_[1]) for x_ in g_],(70,96,72),.95)
         img=p.over(img)
     if sh.under and not neg: p=Pen(img);sh.under(p,tc,pr,m);img=p.over(img)
-    L=lay(cache['L']);img=img*(1-L[...,3:]/255)+L[...,2::-1]
+    edge(cache['L'],M2/2,sh,f,W,H);L=lay(cache['L']);img=img*(1-L[...,3:]/255)+L[...,2::-1]
     if sh.drawn:
         for n,G_,mo in cache['head']: u=pr(G_);dv=sh.drawn(sh.key(max(0,f-2)))-sh.drawn(k);drawn.TURN[:]=sh.turn(k) if getattr(sh,'turn',None) else (0,0);drawn.SWAY[:]=[dv*5.,abs(dv)*2.];px=S.foc*s/np.linalg.norm(G_-S.eye);os.environ.get('KEYS') and print('KEY',n,f,u,px,flush=True);drawn.GAZE[:]=sh.gaze(f) if getattr(sh,'gaze',None) else (0,0);img=drawn.draw(img,n,mo,f//2*2,drawn.place(n,u,px,sh.drawn(k)),min(1.6,.6+.12*f))
     if not neg: p=Pen(img);sh.fx(p,tc,pr,m);img=p.over(img)

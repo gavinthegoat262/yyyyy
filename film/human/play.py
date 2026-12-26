@@ -42,7 +42,7 @@ def trade():
     a=Take(A,1,g('14_01'),[(-8,2262),(0,2288),(4,2302),(7,2314),(9,2320),(14,2360),(18,2387),(20,2393),(27,2424)],face_at=(2314,'RightHand'),go=lambda t:-8*(1-sm(lin(t,-10,6))));a.lay+=[('LowerBack',Z3,curve((-4,-26),(0,-20),(5,-6),(8,-10),(13,0))),('Spine',Y3,curve((-4,-20),(2,-34),(6,0),(8,14),(12,0)))]
     o=(-1.45,-1.5,.7);P=land(a,'n',7,b,'Head',o)
     b1=Take(Bb,-1,g('76_11'),[(7,88),(12,118),(18,150),(34,205)],mirror=True,face_at=130,turn=-45);b=Over(shove(join(b,b1,6.5,9,plant='f',arms=.4),7,3.6),struck(7,1,'face',.85,-8)+[('LowerBack',Z3,curve((7,0),(8.4,-26),(12,-18),(18,0))),('LeftArm',Z3,curve((8,0),(9.5,34),(13,20),(18,0)))]);fist=drive(7,b,'Head',o,.3,1.2);b=Low(b,curve((-4,.3),(1.5,1.6),(5,1.),(9,0)),0);P=fist(7);hit(7,P+[.7,.5,.4],1.);a=through(reach(Low(a,curve((-4,3.4),(-1,2.4),(5,.2),(7,.5),(12,0)),.2),'n',7,P,3,rise=4.5,to=fist),7,2.2)
-    o=(-1.2,-.7,-.2);b=Over(shove(b,18,2.),struck(18,1,'face',.75,30));fist=drive(18,b,'Head',o);P=fist(18);hit(18,P+[.7,.5,.4],1.);a=reach(a,'f',18,P,10,to=fist)
+    o=HO;b=Over(shove(b,18,2.),struck(18,1,'face',.75,30));fist0=drive(18,b,'Head',o,.3,1.2);fist=lambda f,q=fist0:q(f)+np.array(HK)*min(max(f-18,0),3);P=fist(18);hit(18,P+[.7,.5,.4],1.);a=reach(a,'f',18,P,10,to=fist)
     a2=Take(A,1,g('15_13'),[(22,1160),(28,1204),(31,1226),(33,1241),(35,1249),(42,1275)],face_at=(1241,'RightHand'));a2.lay+=[('LowerBack',Y3,curve((25,0),(29,-28),(33,30),(36,34),(42,0)))]
     o=(-1.9,.3,1.);P=land(a2,'n',33,b,'LowerBack',o);b=Over(shove(b,33,2.2),struck(32.4,1,'body',1.15));fist=drive(33,b,'LowerBack',o,.9);P=fist(33);hit(33,P+[.7,.3,.4],1.2);a=reach(Blend(a,a2,21,27,plant='f',place=False),'n',33,P,29,to=fist)
     # he sees the next one coming, drops under it and comes up through the chin
@@ -82,7 +82,7 @@ def finish(up=1.):
     o=(-1.25,-.8,.4);P=land(a,'n',20,b,'Head',o);a=Low(a,curve((4,.6),(8,1.),(12.5,2.8),(15,.4),(17,0)),.1);a=Over(a,[('all',Z3,curve((9,0),(14,-24),(17.5,-20),(20,-10),(30,-4))),('Spine',Z3,curve((0,-6),(10,-22),(15,-8),(17.5,8),(20,-14),(30,-8))),('Spine',Y3,curve((9,0),(16,-30),(20,14),(26,20)))],off=lambda t:(0,1.5*math.sin(math.pi*lin(t,13.5,20.5)),0));
     b1=Take(Bb,-1,g('90_13'),[(20,500),(26,522),(31,543),(40,585)],face_at=480,plant=False);b=Over(shove(join(b,b1,20,24),20.5,26,12,3.2,14),struck(19.6,1,'chin',1.2)+[('LowerBack',Z3,curve((22,0),(26,34),(32,46))),('LeftUpLeg',Z3,curve((21,0),(25,34),(31,62))),('RightUpLeg',Z3,curve((22,0),(27,10),(32,40))),('LeftLeg',Z3,curve((22,0),(27,-50),(32,-30))),('RightLeg',Z3,curve((23,0),(28,-24),(32,-52))),('LeftArm',Z3,curve((22,0),(28,-46),(32,-70))),('RightArm',Z3,curve((23,0),(28,40),(32,64)))]);fist=drive(20,b,'Head',o,.3,1.2);a.aim('n',20,fist,3,2.4,6);a=through(a,20,3.2,4,12);HITS.append((20,fist(20)+[.7,.5,.4],2.2))
     return Steps(a,0,18),b
-NK=-65;LAND=12;ROLL=float(__import__('os').environ.get('ROLL','-70'))
+NK=-65;HO,HK=(-1.1,-.9,1.4),(.5,.6,1.);LAND=12;ROLL=float(__import__('os').environ.get('ROLL','-70'))
 def rest(t):
     """what a beaten man does on the ground: the leg drops, the arm flops, he drags one breath, tries to lift his head and gives up"""
     return [('RightUpLeg',Z3,curve((t+1,0),(t+6,-25),(t+8,-19),(t+11,-23))),('LeftUpLeg',Z3,curve((t+2,0),(t+8,4))),('RightArm',Z3,curve((t+3,0),(t+8,-40),(t+10,-33),(t+14,-37),(t+18,-24),(t+24,-34))),('Spine1',Z3,curve((t+7,0),(t+12,-7),(t+18,3),(t+26,-6))),('Neck',Z3,curve((t+9,0),(t+16,-20),(t+19,-17),(t+23,6),(t+26,3)))]
