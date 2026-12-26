@@ -30,7 +30,7 @@ class Mover:
         for c in gap:  # a fist sent past the arm's length pulls the arm out after it, thinner on the way
             d,S0,E=gap[c];d=d*s.scale;L=np.linalg.norm(d)
             if L<.05: continue
-            d=d*min(1,5.5/L);S0=S0*s.scale;E=E*s.scale;sg=1 if s.side[c]=='Left' else -1;part=(a.pid[:,0]>.02)&(a.pid[:,0]<5)&(q[:,0]*sg>0);u=np.clip(a.pid[:,0]/2.,0,1)**1.25;P_=a.P+(part*u)[:,None]*d;ax=unit(E+d-S0);c_=S0+((P_-S0)@ax)[:,None]*ax;a.P=P_+((c_-P_)*min(.22,L*.05))*(part*np.sin(u*np.pi))[:,None]
+            d=d*min(1,.9/L);S0=S0*s.scale;E=E*s.scale;sg=1 if s.side[c]=='Left' else -1;part=(a.pid[:,0]>.02)&(a.pid[:,0]<5)&(q[:,0]*sg>0);u=np.clip(a.pid[:,0]/2.,0,1)**1.25;P_=a.P+(part*u)[:,None]*d;ax=unit(E+d-S0);c_=S0+((P_-S0)@ax)[:,None]*ax;a.P=P_+((c_-P_)*min(.22,L*.05))*(part*np.sin(u*np.pi))[:,None]
         return a
 from scipy.interpolate import PchipInterpolator
 MIR=np.diag([-1.,1,1])

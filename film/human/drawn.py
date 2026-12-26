@@ -13,12 +13,13 @@ class Sheet:
     def edge(s,p,w=4.2,col=INK): s.c.drawPath(p,skia.Paint(Color=skia.Color(*col),AntiAlias=True,Style=skia.Paint.kStroke_Style,StrokeWidth=w*s.k,StrokeJoin=skia.Paint.kRound_Join,StrokeCap=skia.Paint.kRound_Cap))
     def line(s,pts,w=6.,col=INK,a=.12,b=.08): taper(s.c,np.array([p[:2] for p in pts],float),w*s.k,col if not isinstance(col,str) else hx(col),a,b)
     def out(s): return s.sf.toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32)
+SWAY=[0.,0.]
 def spikes(tips,t,amp,lag=.9):
     """hair contour: (root, tip, root ...) - tips sway, roots hold, each side of a spike is a bowed stroke"""
     P=[]
     for i,p in enumerate(tips):
         x,y=p[:2]
-        if len(p)>2: k=p[2];x+=amp*k*math.sin(t*.8+i*lag);y+=amp*.45*k*math.sin(t*.8+i*lag+1.1)
+        if len(p)>2: k=p[2];x+=amp*k*math.sin(t*.8+i*lag)+SWAY[0]*k;y+=SWAY[1]*k;y+=amp*.45*k*math.sin(t*.8+i*lag+1.1)
         P.append((x,y,len(p)>2))
     Q=[]
     for i,(x,y,tip) in enumerate(P):
@@ -27,6 +28,7 @@ def spikes(tips,t,amp,lag=.9):
     return Q
 # ------------------------------------------------------------------ the young fighter, three quarters, facing right
 def hero(sh,mouth,t,mad=1.):
+    hurt=mouth.endswith('+');mouth=mouth.rstrip('+')
     skin,dark,deep='#f0bf95','#cf9474','#a86a52';hair,hdk,hlt='#2b2d38','#1b1c26','#454b63';F=sh.fill;op=mouth=='open';jd=46 if op else 0;br=10*mad*(1 if mouth!='set' else .3)
     # neck: two strong cords and the hollow between them
     neck=[(686,740,1),(682,800),(684,850,1),(760,930),(850,990,1),(960,1010),(1060,960,1),(1120,880,1),(1120,800,1)]
@@ -61,6 +63,10 @@ def hero(sh,mouth,t,mad=1.):
         sh.c.restore();sh.edge(m,5.5);sh.line([(1036,826),(970,850),(930,900),(934,930)],6);sh.line([(1000,942),(1050,944),(1090,930)],5,deep);F([(1000,944,1),(1050,940),(1098,924,1),(1080,948),(1040,956)],dark,f)
     else:
         m=F([(946,876,1),(1000,856),(1070,856),(1136,846,1),(1146,890),(1122,950),(1060,972),(990,958),(956,920)],'#4a1420');sh.c.save();sh.c.clipPath(m,True);F([(940,840,1),(1150,830,1),(1150,872,1),(1060,884),(950,898,1)],'#f4efe6');F([(976,962),(1030,922),(1090,926),(1130,960),(1060,1000)],'#b4545c');F([(980,980,1),(1000,950),(1060,958),(1110,944),(1130,980,1)],'#f4efe6');sh.c.restore();sh.edge(m,6);sh.line([(1036,826),(966,846),(922,900),(930,960)],6);F([(1010,992,1),(1060,988),(1100,976,1),(1080,1000),(1040,1004)],dark,f)
+    if hurt:  # a swelling on the cheekbone, scrapes, a split brow and lip
+        F([(770,748,1),(822,722),(882,740,1),(890,780),(846,806,1),(792,794)],'#cd8069',f);F([(800,754,1),(842,744),(868,764,1),(842,786),(808,780)],'#b46258',f)
+        for q in([(764,806),(812,822),(850,846)],[(782,792),(824,806)],[(1098,640),(1116,666),(1120,690)]): sh.line(q,5,'#7e2f35')
+        F([(936,618,1),(962,612),(958,640,1),(972,668),(958,672,1),(946,646)],'#8e1f28',f);F([(1096,886,1),(1112,884,1),(1116,914),(1108,944,1),(1100,918)],'#8e1f28',f)
     sh.line([(1100,936+jd),(1080,944+jd),(1066,938+jd)],4,deep);sh.line([(758,742),(800,772),(846,790)],4.5,deep)
     # contour, heavier where the form turns under
     sh.edge(f,4.4);sh.line([(712,760),(728,806+jd*.15),(800,880+jd*.45),(884,942+jd*.8),(960,968+jd),(1060,972+jd),(1112,956+jd)],10,a=.2,b=.1)
@@ -74,6 +80,7 @@ def hero(sh,mouth,t,mad=1.):
     sh.edge(h,4.6)
 # ------------------------------------------------------------------ the old fighter, three quarters, facing left
 def rival(sh,mouth,t,mad=1.):
+    hurt=mouth.endswith('+');mouth=mouth.rstrip('+')
     skin,dark,deep='#d39a72','#ac7558','#7e4d3c';hair,hsh,hdp='#ebe9e4','#bfb9c9','#8f8aa0';F=sh.fill;br=10*mad*(1 if mouth!='set' else .3);op=mouth=='open';jd=30 if op else 0
     neck=[(1120,700,1),(1150,780),(1150,850,1),(1060,950),(940,1010,1),(800,1010),(720,950,1),(720,820,1)];n=F(neck,dark);sh.line([(1112,850),(1060,940),(960,1030)],6)
     ear=[(1090,548,1),(1134,520),(1170,548),(1172,612),(1148,680),(1116,712,1),(1090,690,1)];e=F(ear,skin);F([(1106,570),(1138,562),(1150,596),(1134,652),(1112,672),(1104,620)],dark,e);sh.edge(e,4.);sh.line([(1108,564),(1142,562),(1150,600),(1134,636)],4.5)
@@ -86,6 +93,9 @@ def rival(sh,mouth,t,mad=1.):
         w=F(wh,'#f3eee6');F([(p[0],p[1]-9,*p[2:]) for p in wh[:4]]+[(wh[3][0],wh[3][1]-30,1),(wh[0][0],wh[0][1]-30,1)],'#c8bcbf',w);sh.c.save();sh.c.clipPath(w,True)
         for q,cl in((1.,'#1d2f3c'),(.80,'#4d7d94'),(.42,'#0e0c12')): sh.c.drawOval(skia.Rect.MakeXYWH(ir[0]-r*.86*q,ir[1]-r*q,r*1.72*q,r*2*q),skia.Paint(Color=skia.Color(*hx(cl)),AntiAlias=True))
         sh.c.drawCircle(ir[0]-r*.36,ir[1]-r*.42,r*.2,skia.Paint(Color=skia.Color(255,255,255),AntiAlias=True));sh.c.restore();sh.line(lid,12,a=.3,b=.25);sh.line(low,4.5,deep)
+    if hurt:
+        F([(880,752,1),(936,728),(988,748,1),(984,792),(936,808,1),(892,792)],'#b46a55',f);F([(904,764,1),(944,750),(966,770,1),(938,790),(908,784)],'#9a5048',f)
+        for q in([(960,800),(1000,790),(1030,770)],[(690,560),(676,592),(684,622)]): sh.line(q,5,'#6d2a30')
     # age: brow furrows, crow's feet, bags, hollow cheek
     for q in([(690,486),(780,466),(900,478)],[(706,530),(790,512),(880,520)],[(940,664),(976,650)],[(944,686),(984,690)],[(938,706),(970,726)],[(886,744),(832,756),(782,740)],[(960,742),(940,790),(948,836)]): sh.line(q,5,deep)
     sh.line([(726,616),(718,644),(726,668)],5.5);sh.line([(700,612),(708,638),(702,658)],5)
