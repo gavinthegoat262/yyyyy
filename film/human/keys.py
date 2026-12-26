@@ -230,11 +230,11 @@ class Loose(Mover):
         a=super().pose(f);hw=s.h.W[:,[s.ix('Neck'),s.ix('Head')]].sum(1)[a.src][:,None]  # how much each point belongs to the head
         for t,P,j,w,k in s.dents:
             if not t-.05<=f<t+8: continue
-            u=f-t;m=float(np.interp(u,[-.05,0,1,2.4,3.6,5,6.4,8],[0,.8,1.,.95,.1,-.42,.12,0]))*(1.05 if j=='Head' else 1.7)*k**.5;c=P+s.joint(f,j)-s.joint(t,j);r=1.25 if j=='Head' else 2.3;w=w/np.linalg.norm(w);h=j=='Head';C=s.joint(f,j)+(np.array([0,.5,0]) if h else 0);q=m/(1.05 if h else 1.7)
+            u=f-t;m=float(np.interp(u,[-.05,0,1,3.4,4.8,6,7.2,8],[0,.8,1.,.95,.35,-.42,.12,0]))*(1.05 if j=='Head' else 1.7)*k**.5;c=P+s.joint(f,j)-s.joint(t,j);r=1.25 if j=='Head' else 2.3;w=w/np.linalg.norm(w);h=j=='Head';C=s.joint(f,j)+(np.array([0,.5,0]) if h else 0);q=m/(1.05 if h else 1.7)
             def give(X):
                 D=X-c;X=X+np.exp(-(D**2).sum(1)/(2*r*r))[:,None]*w*m
                 # and the whole head or trunk flattens along the blow and bulges across it
-                D=X-C;g=1-np.clip((np.linalg.norm(D,axis=1)-(1.5 if h else 2.2))/(1.3 if h else 2.6),0,1);g=(g*g*(3-2*g))[:,None];z=(D@w)[:,None]*w;return X+g*q*(-.30*z+.15*(D-z))
+                D=X-C;g=1-np.clip((np.linalg.norm(D,axis=1)-(1.5 if h else 2.2))/(1.3 if h else 2.6),0,1);g=(g*g*(3-2*g))[:,None];z=(D@w)[:,None]*w;return X+g*q*(-.46*z+.24*(D-z))
             # a head blow takes the hair with it; after a body blow the head rides along in one piece
             if h: a.P,a.H=give(a.P),give(a.H)
             else: n=s.joint(f,'Neck')[None];n=give(n)-n;hw_=np.clip(hw,0,1);a.P=a.P+(give(a.P)-a.P)*(1-hw_)+n*hw_;a.H=a.H+n

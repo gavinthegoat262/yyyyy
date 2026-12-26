@@ -209,7 +209,7 @@ SH['5ribs']=Shot(rise=.2,n=8,under=flash,mk=trade,t0=32,stop=[(33,2)],**by(lambd
 SH['6miss']=Shot(rise=.2,n=9,mk=trade,t0=36,**ride(0,'Spine',41,[6,-3,10.8],[2.7,1.1,0],.7),fov=55,roll=8,os=1.35,bg='cove',g=.7,x0=2300,cam2=lambda f:(*jolt(f+36),1.+.004*f),face=fc)
 SH['6duck']=Shot(rise=.2,n=6,under=flash,mk=trade,t0=45,stop=[(46,2)],**by(lambda m:m[1].joint(46,'Head'),[3,-1.,9.4],[-1.3,2.1,0]),fov=50,roll=-8,bg='cove',g=.8,x0=2600,cam2=lambda f:(-6*f,0,1.+.006*f),fx=auto,face=fc)
 SH['6upper']=Shot(rise=.2,n=4,hits=(52,),under=flash,mk=trade,t0=49,**orb(38,2.8,17.2,10.9,push=.05,t0=48,az2=-6,sw=(49,54.5),y2=6.),fov=51,roll=9,bg='cove',g=.7,x0=2750,cam2=lambda f:(*jolt(f+49),1.+.03*sm(lin(f,4,7))),fx=fxup,face=fc)
-SH['6snap']=Shot(rise=.2,n=10,under=flash,mk=trade,t0=53,stop=[(53, 3)],**by(lambda m:m[1].joint(53,'LeftHand'),[3.4,-4.4,9.4],[-1.4,-.7,0],lambda m,f:np.array([-.8*max(0,f-53.6),.7*max(0,f-54),0])),fov=50,roll=-10,bg='cove',g=0.75,x0=3300,cam2=lambda f:(*jolt(f+53),1.+.004*f),fx=auto,face=fc)
+SH['6snap']=Shot(rise=.2,n=10,under=flash,mk=trade,t0=53,stop=[(53, 3)],**by(lambda m:m[0].joint(53,'Head'),[1.6,.9,9.6],[-.1,-.9,0],lambda m,f:np.array([-.8*max(0,f-53.6),.4*max(0,f-54),0])),fov=50,roll=-10,bg='cove',g=0.75,x0=3300,cam2=lambda f:(*jolt(f+53),1.+.004*f),fx=auto,face=fc)
 def fxk(p,f,pr,m):
     auto(p,f,pr,m)
     for i in range(14):
