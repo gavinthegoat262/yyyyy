@@ -1,0 +1,13 @@
+# Two mechs, one meadow, one cliff. 30-34 s, 24 fps, 1920x1080, silent.
+Look: the flat, clean, thick-and-thin inked look of a modern adult superhero cartoon with anime energy (two tones + hard shadow, painted backgrounds). Original designs only: no logos, names or shapes from any existing franchise. NO TREES anywhere. No people visible in danger, no gore: damage is torn plate, exposed frame, sparks, dark oil, smoke.
+Place: sunny green headland meadow above a blue sea. The mechs are GIANTS (about 60 m): everything around them is tiny (dry-stone walls, a white lighthouse on the point, gulls, boulders like gravel, low clouds near chest height).
+CINDER (code 'A', faces +x, screen left): the bigger one, wins. Charcoal-black armour like cooled lava, molten orange core in the chest and orange glow in the seams and eyes. Very wide shoulders, huge fists, short heavy legs, small low head. Mean glare.
+ARGENT (code 'B', faces -x, screen right): 15% smaller, bare bright steel, red eyes. Sleek, tall, plated, narrow waist, blade-like forearm plates. Cruel, confident.
+Units: body about 17.5 tall, y up, z towards the usual camera. A's near arm is Right ('n'); B's near arm is Left ('n').
+## Acts (each act is one file, one owner)
+1 (~7.5 s, act1.py) Quiet wind over the meadow. ARGENT lands/walks in; CINDER kneels like a rock in the grass, core dark. Core ignites, eyes light, he rises, dirt pouring off. Close-ups of both. They run at each other; ground shakes.
+2 (~8 s, act2.py) The clash. Fists meet, shockwave flattens the grass. Fast exchange: CINDER punch-punch-body in one moving shot; ARGENT slips, uppercut in slow motion (dirt and plate fragments hanging), spinning kick; CINDER tumbles toward and past the camera in one take, skids, hand raking the earth.
+3 (~8 s, act3.py) ARGENT presses: forearm blades slide out, thruster dash, slashes; a shoulder plate is cut off, CINDER's chest armour cracks; CINDER is driven back to the cliff edge, on one knee, eyes flicker out. Hold. Core flares, eyes slam back on. He catches the blade in his fist and snaps it.
+4 (~9 s, act4.py) Payback: headbutt, two body blows, wind-up (core blazing down the arm), one enormous punch (held impact frame), ARGENT is launched, skips once on the turf, over the cliff edge, long fall, huge white splash. CINDER stands at the edge, battered, smoking, steam venting; eyes to camera; cut.
+Damage level a.dmg: act1 0, act2 0 then 1 (after the first exchange), act3 1 then 2 (after the plate comes off), act4 2.
+Shot lengths must be uneven the way the real show is: a few 4-8 frame shots, most 10-30, two or three of 40-60.
