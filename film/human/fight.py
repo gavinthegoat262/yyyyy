@@ -99,8 +99,8 @@ def smear(p,f,pr,m):
     """for a drawing or two the fist is a streak of its own colour, from where it was to where it is"""
     T=[q[0] for q in HITS]+([46] if len(HITS)>2 else [])
     for t in T:
-        if not -2.2<=f-t<(.3 if t!=46 else 1.2): continue
-        i,j=FAST[int(t)];n=9;q=np.linspace(f-1.5,f,n);W=[m[i].joint(x,j) for x in q];C=np.array([pr(x) for x in W],float);L=np.hypot(*np.diff(C,axis=0).T).sum();u=np.linalg.norm(pr(W[-1]+[0,.62,0])-C[-1])
+        if not -1.2<=f-t<(.3 if t!=46 else .9): continue
+        i,j=FAST[int(t)];n=9;q=np.linspace(f-.75,f,n);W=[m[i].joint(x,j) for x in q];C=np.array([pr(x) for x in W],float);L=np.hypot(*np.diff(C,axis=0).T).sum();u=np.linalg.norm(pr(W[-1]+[0,.62,0])-C[-1])
         if L<u*2.2: continue
         g=np.gradient(C,axis=0);g/=np.linalg.norm(g,axis=1)[:,None]+1e-6;N_=np.stack([-g[:,1],g[:,0]],1);w=(np.linspace(0,1,n)**.7*u)[:,None];c=((255,152,54),(255,206,140)) if i==0 else ((74,70,86),(150,144,170))
         p.poly([tuple(x) for x in C+N_*w]+[tuple(x) for x in (C-N_*w)[::-1]],c[0],.92)
@@ -136,7 +136,7 @@ def smooth(fn,f,r=3): return np.mean([fn(f+i) for i in range(-r,r+1)],0)
 SH={};SL=LAND+9
 near=lambda t,T,a,b:any(a<=t-q<b for q in T)
 f0=lambda f:dict(A=('set','set'),B=('set','set'))
-SH['1wide']=Shot(n=25,t0=26,mk=walkin,eye=lambda m,f:m[0].joint(35,'Head')+[-14+.08*(f-26),-5.4,13.],look=lambda m,f:hx(m,0,f,'Spine')*.62+hx(m,1,f,'Spine')*.38+[0,.8,0],fov=38,roll=-5,bg='coast',g=.66,x0=560,skip=('front',),face=f0)
+SH['1wide']=Shot(n=25,t0=26,mk=walkin,eye=lambda m,f:m[0].joint(35,'Head')+[-14+.08*(f-26),-5.4,13.],look=lambda m,f:(lambda k:hx(m,0,f,'Spine')*k+hx(m,1,f,'Spine')*(1-k))(.8-.18*sm(lin(f,26,42)))+[0,.8,0],fov=41,roll=-5,bg='coast',g=.66,x0=560,skip=('front',),face=f0)
 SH['2eyesA']=Shot(n=14,mk=stare,eye=lambda m,f:m[0].joint(7,'Head')+[15,.1,5.5],look=lambda m,f:m[0].joint(7,'Head')*.35+m[0].joint(f,'Head')*.65+[0,-.45,0],fov=16.5,bg='close',g=.8,x0=1500,hold=[0,5,6,(8,11),(11,13)],turn=lambda f:(lambda P:next(v for t,v in reversed(P) if t<=f))([(0,(-46,-30)),(5,(10,30)),(6,(34,46)),(8,(22,26)),(12,(26,30))]),cam2=lambda f:(-12+1.5*f,0,1.),face=lambda f:dict(A=('set','set' if f<7 else 'grit')),drawn=lambda f:float(np.interp(f,[0,4.9,5,5.9,6,7.9,8,14],[-9,-9,3,3,11,11,7,7])),shadow=0,only='A')
 SH['3eyesB']=Shot(n=12,mk=glare,eye=lambda m,f:m[1].joint(6,'Head')+[-15,-.4,6.5],look=lambda m,f:m[1].joint(6,'Head')+[-.2,.22,.1],fov=12.5,bg='close',g=.8,x0=3600,hold=[0,4,5,7,10],turn=lambda f:(lambda P:next(v for t,v in reversed(P) if t<=f))([(0,(44,-28)),(4,(-8,26)),(5,(-34,44)),(7,(-20,24)),(10,(-24,28))]),cam2=lambda f:(12-1.5*f,0,1.),face=lambda f:dict(B=('set','set') if f<5 else ('set','grit')),drawn=lambda f:float(np.interp(f,[0,3.9,4,4.9,5,6.9,7,12],[9,9,-3,-3,-11,-11,-7,-7])),shadow=0,only='B')
 def fxd(p,f,pr,m):
@@ -176,11 +176,12 @@ def by(P,o,l,drift=lambda m,f:0.):
 SH['5combo']=Shot(rise=.1,n=11,t0=-4,under=flash,mk=trade,**orb(-40,3.2,16.5,9.6,push=.06,az2=-14,sw=(4,9),y2=5.5),fov=50,roll=-9,bg='coast',g=.7,x0=900,run=lambda f:12*f,cam2=lambda f:(*jolt(f-4),1.),fx=auto,face=fc)
 SH['5cross']=Shot(rise=.2,n=7,under=flash,mk=trade,t0=7,stop=[(7, 2)],**by(lambda m:m[0].joint(7,'RightHand'),[-5.6, -2.6, 8.2],[1.4, -0.7, 0],lambda m,f:np.array([.55*(hp(m,1,f)-hp(m,1,7)),0,0])),fov=46,roll=-10,bg='coast',g=0.75,x0=1900,cam2=lambda f:(*jolt(f+7),1.+.004*f),fx=auto,face=fc)
 SH['5reverse']=Shot(rise=.2,n=5,under=flash,mk=trade,t0=12,**orb(34,3.4,18.5,10.3,push=.06,t0=12),fov=49,roll=7,bg='coast',g=.8,x0=1500,run=lambda f:-8*f,cam2=lambda f:(*jolt(f+12),1.+.003*f),fx=auto,face=fc)
-SH['5left']=Shot(rise=.2,n=9,under=flash,mk=trade,t0=17,stop=[(18, 2)],**by(lambda m:m[0].joint(18,'LeftHand'),[-3.2,-2.8,9.8],[2.3,-.7,0],lambda m,f:np.array([.55*(hp(m,1,f)-hp(m,1,18)),0,0])),fov=46,roll=8,bg='coast',g=0.8,x0=2500,cam2=lambda f:(*jolt(f+17),1.+.004*f),fx=auto,face=fc)
-SH['5body']=Shot(rise=.2,stop=[(33,2)],n=12,under=flash,mk=trade,t0=26,**orb(-22,3.4,18.5,10.4,push=.08,t0=26),fov=50,roll=-9,bg='coast',g=.85,x0=2300,cam2=lambda f:(*jolt(f+26),1.+.006*f),fx=auto,face=fc)
+SH['5left']=Shot(rise=.2,n=9,under=flash,mk=trade,t0=17,stop=[(18, 2)],**by(lambda m:m[0].joint(18,'LeftHand'),[-1.6,-2.4,10.2],[1.6,-.5,0],lambda m,f:np.array([.55*(hp(m,1,f)-hp(m,1,18)),0,0])),fov=46,roll=8,bg='coast',g=0.8,x0=2500,cam2=lambda f:(*jolt(f+17),1.+.004*f),fx=auto,face=fc)
+SH['5body']=Shot(rise=.2,n=6,under=flash,mk=trade,t0=26,**orb(-22,3.4,18.5,10.4,push=.08,t0=26),fov=50,roll=-9,bg='coast',g=.85,x0=2300,cam2=lambda f:(*jolt(f+26),1.+.006*f),fx=auto,face=fc)
+SH['5ribs']=Shot(rise=.2,n=8,under=flash,mk=trade,t0=32,stop=[(33,2)],**by(lambda m:m[0].joint(33,'RightHand'),[4.3,-2.6,9.6],[-.2,1.9,0],lambda m,f:np.array([.5*(hp(m,1,f)-hp(m,1,33)),0,0])),fov=50,roll=-8,bg='coast',g=.8,x0=2700,cam2=lambda f:(*jolt(f+32),1.+.004*f),fx=auto,face=fc)
 SH['6miss']=Shot(rise=.2,n=12,mk=trade,hits=(46,),t0=36,**orb(42,3.,17.5,8.7),fov=50,roll=8,bg='cove',g=.7,x0=2300,cam2=lambda f:(*jolt(f+36),1.+.004*f),fx=auto,face=fc)
 SH['6upper']=Shot(rise=.2,n=6,under=flash,mk=trade,t0=48,**orb(38,2.8,17.2,10.9,push=.05,t0=48,az2=-6,sw=(49,54.5),y2=6.),fov=51,roll=9,bg='cove',g=.7,x0=2750,neg=(53,),cam2=lambda f:(*jolt(f+48),1.+.03*sm(lin(f,4,7))),fx=fxup,face=fc)
-SH['6snap']=Shot(rise=.2,n=10,under=flash,mk=trade,t0=53,stop=[(53, 3)],**by(lambda m:m[1].joint(53,'LeftHand'),[3.4,-4.4,9.4],[-1.4,-.7,0],lambda m,f:np.array([-.8*max(0,f-53.6),0,0])),fov=50,roll=-10,bg='cove',g=0.75,x0=3300,cam2=lambda f:(*jolt(f+53),1.+.004*f),fx=auto,face=fc)
+SH['6snap']=Shot(rise=.2,n=10,under=flash,mk=trade,t0=53,stop=[(53, 3)],**by(lambda m:m[1].joint(53,'LeftHand'),[3.4,-4.4,9.4],[-1.4,-.7,0],lambda m,f:np.array([-.8*max(0,f-53.6),.7*max(0,f-54),0])),fov=50,roll=-10,bg='cove',g=0.75,x0=3300,cam2=lambda f:(*jolt(f+53),1.+.004*f),fx=auto,face=fc)
 def fxk(p,f,pr,m):
     auto(p,f,pr,m)
     for i in range(14):
@@ -188,7 +189,7 @@ def fxk(p,f,pr,m):
         if t<0: continue
         if i%3==0: R=random.Random(i);x,y=pr(m[0].joint(b,'Hips')*[1,0,0]+[-.5,0,R.uniform(-.5,2)]);impact.dust(p,x+t*9,y+10,80*R.uniform(.8,1.2),int(t),i)
 SH['7kick']=Shot(n=11,under=flash,mk=trade,t0=60,**orb(36,3.4,22,8.9,push=-.12,t0=60),fov=48,roll=7,bg='coast',g=.66,x0=2900,cam2=lambda f:(jolt(f+60)[0]+shake(f,14,.016,12)[0],jolt(f+60)[1]+shake(f,14,.016,12)[1],1.02),fx=fxk,face=fc)
-SH['7boot']=Shot(rise=.2,n=8,under=flash,mk=trade,t0=71,stop=[(74, 2)],**by(lambda m:m[1].joint(74,'LeftFoot'),[-2.4, -3, 10],[0.6, 1.2, 0]),fov=50,roll=8,bg='coast',g=0.75,x0=3500,cam2=lambda f:(*jolt(f+71),1.+.004*f),fx=auto,face=fc)
+SH['7boot']=Shot(rise=.2,n=8,under=flash,mk=trade,t0=71,stop=[(74, 2)],**by(lambda m:m[1].joint(74,'LeftFoot'),[-1.4,-3.3,10.4],[.1,1.4,0]),fov=50,roll=8,bg='coast',g=0.75,x0=3500,cam2=lambda f:(*jolt(f+71),1.+.004*f),fx=auto,face=fc)
 SH['7skid']=Shot(n=8,under=flash,mk=trade,t0=77,**orb(36,3.4,22,8.9,push=-.12,t0=60),fov=48,roll=7,bg='coast',g=.66,x0=2900,cam2=lambda f:(jolt(f+77)[0]+shake(f,1,.016,12)[0],jolt(f+77)[1]+shake(f,1,.016,12)[1],1.02),fx=fxk,face=fc)
 fx_=lambda m,f:float(np.mean([m[0].joint(min(q,20),'Hips')[0]*.5+m[1].joint(q,'Hips')[0]*.5 for q in np.arange(f-3,f+3.1)]))+9.*sm(lin(f,20,26))
 def fxf(p,f,pr,m):
@@ -230,7 +231,7 @@ def fxl(p,f,pr,m):
         t=f-SL
         if t>=0: x,y=pr(np.array([px,0,3.2]));impact.dust(p,x+ln*t*26-t*14,y+16,sz,int(t),i+80,ln)
 def cam7(f): a=shake(f,LAND,.034,10);b=shake(f,SL,.024,8);return a[0]+b[0]-120*(1-sm(lin(f,0,7))),a[1]+b[1],1+.05*sm(f/30)
-SH['9flight']=Shot(hits=(LAND,SL),n=36,mk=flight,dash=lambda f:.85 if f<LAND else .5*(1-lin(f,LAND,LAND+9)),eye=lambda m,f:np.array([hb(m,f)-2-3*(1-sm(lin(f,0,LAND))),4.6,64-36*lin(f,0,LAND)**1.25+10*sm(lin(f,LAND+5,LAND+22))]),look=lambda m,f:np.array([hb(m,f),7.+5.*(1-sm(lin(f,1,LAND-1))),0]),fov=24,bg='track',g=.7,x0=0,run=lambda f:(f*120 if f<LAND else LAND*120+(f-LAND)*92-max(0,f-LAND)**2*2.2),streak=0,skip=('front',),cam2=cam7,fx=fxl,under=fxu,face=lambda f:dict(B=('hit','open' if f<LAND+4 else 'grit')),only='B')
+SH['9flight']=Shot(hits=(LAND,SL),n=36,mk=flight,dash=lambda f:.85 if f<LAND else .5*(1-lin(f,LAND,LAND+9)),eye=lambda m,f:np.array([hb(m,f)-2-3*(1-sm(lin(f,0,LAND))),4.6,92*(28/92)**lin(f,0,LAND)+10*sm(lin(f,LAND+5,LAND+22))]),look=lambda m,f:np.array([hb(m,f),7.+5.*(1-sm(lin(f,1,LAND-1))),0]),fov=24,bg='track',g=.7,x0=0,run=lambda f:(f*120 if f<LAND else LAND*120+(f-LAND)*92-max(0,f-LAND)**2*2.2),streak=0,skip=('front',),cam2=cam7,fx=fxl,under=fxu,face=lambda f:dict(B=('hit','open' if f<LAND+4 else 'grit')),only='B')
 def fxe(p,f,pr,m):
     for i in range(5): R=random.Random(i+40);impact.dust(p,R.uniform(0,1900)-f*R.uniform(3,7),1105,R.uniform(110,170),min(13,int(3+f*.45)),i)
 SH['Aend']=Shot(n=14,mk=after,turn=lambda f:(-20,-30) if f<4 else (6,10) if f<10 else (24,34),eye=lambda m,f:m[0].joint(12,'Head')+[17,-4.2,7],look=lambda m,f:m[0].joint(12,'Head')+[0,-1.1,0],fov=22,bg='low',g=.66,x0=2600,cam2=lambda f:(0,-14*f/30,1+.08*sm(f/30)),face=lambda f:dict(A=('set','open+' if f<13 else 'grit+' if f<20 else 'set+')),drawn=lambda f:float(np.interp(f,[0,8,16,26],[-5,4,5,-3])),only='A',shadow=0)

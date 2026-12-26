@@ -311,5 +311,5 @@ def sketch(ms,f,pr,W=480,H=270,label=''):
     for z,p,q,w,c in sorted(L,key=lambda t:-t[0]):
         P,Q_=tuple((p[:2]*2).astype(int)),tuple((q[:2]*2).astype(int));t=max(2,int(abs(w)*p[2]*2*1.15))
         if w<0: cv2.circle(im,P,int(t*1.05)+2,(20,20,20),-1);cv2.circle(im,P,int(t*1.05),c,-1);cv2.line(im,P,Q_,(120,170,230),max(2,t//3))
-        else: cv2.line(im,P,Q_,(20,20,20),t+4);cv2.line(im,P,Q_,c,t)
+        else: t=min(t,240);cv2.line(im,P,Q_,(20,20,20),t+4);cv2.line(im,P,Q_,c,t)
     im=cv2.resize(im,(W,H),interpolation=cv2.INTER_AREA);cv2.putText(im,label,(5,16),0,.5,(0,0,200),1,cv2.LINE_AA);return im
