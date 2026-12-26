@@ -32,7 +32,7 @@ def spikes(tips,t,amp,lag=.9):
     return Q
 # ------------------------------------------------------------------ the young fighter, three quarters, facing right
 def hero(sh,mouth,t,mad=1.):
-    hurt=mouth.endswith('+');mouth=mouth.rstrip('+')
+    closed=mouth.endswith('-');mouth=mouth.rstrip('-');hurt=mouth.endswith('+');mouth=mouth.rstrip('+')
     skin,dark,deep='#f0bf95','#cf9474','#a86a52';hair,hdk,hlt='#2b2d38','#1b1c26','#454b63';F=sh.fill;op=mouth=='open';jd=46 if op else 0;br=10*mad*(1 if mouth!='set' else .3)
     # neck: two strong cords and the hollow between them
     neck=[(686,740,1),(682,800),(684,850,1),(760,930),(850,990,1),(960,1010),(1060,960,1),(1120,880,1),(1120,800,1)]
@@ -50,6 +50,7 @@ def hero(sh,mouth,t,mad=1.):
     F([(700,440,1),(1190,440,1),(1176,520,1),(1112,566,1),(1092,512,1),(1006,618,1),(962,520,1),(888,576,1),(850,532,1),(790,570,1),(748,690,1),(700,690,1)],dark,f)
     # eyes
     for wh,ir,r,lid,low in(([(878,700,1),(912,686),(962,686),(1012,706),(1026,718,1),(980,724),(918,720)],(964,701),24,[(866,700),(908,682),(962,682),(1010,698),(1036,722)],[(902,724),(960,731),(1008,725)]),([(1094,712,1),(1116,696),(1144,684),(1168,678,1),(1160,700),(1130,713)],(1130,697),17,[(1086,718),(1112,694),(1144,680),(1172,674)],[(1106,719),(1138,714),(1158,702)])):
+        if closed: F([wh[0],(wh[1][0],wh[1][1]-6),(wh[2][0],wh[2][1]-6),*wh[3:]],dark,f);sh.line([(x,y+k) for (x,y),k in zip([lid[0],lid[len(lid)//2],lid[-1]],(8,38,6))],12,a=.2,b=.2);sh.line([(x,y-4) for x,y in lid],4.5,deep);continue
         ir=(ir[0]+GAZE[0],ir[1]+GAZE[1])
         w=F(wh,'#f6f1e8');F([(p[0],p[1]-9,*p[2:]) for p in wh[:4]]+[(wh[3][0],wh[3][1]-30,1),(wh[0][0],wh[0][1]-30,1)],'#cfc4c4',w);sh.c.save();sh.c.clipPath(w,True)
         ir=sh.bend(*ir)
