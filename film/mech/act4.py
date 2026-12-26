@@ -141,7 +141,7 @@ def picture(p,img,clip=None,x=0,y=0,s=1.):
     q=np.clip(img,0,255).astype(np.uint8);q=cv2.cvtColor(q,cv2.COLOR_BGR2RGBA if q.shape[2]==3 else cv2.COLOR_BGRA2RGBA);i=skia.Image.fromarray(np.ascontiguousarray(q),colorType=skia.kRGBA_8888_ColorType,alphaType=skia.kUnpremul_AlphaType) if hasattr(skia,'kUnpremul_AlphaType') else skia.Image.fromarray(np.ascontiguousarray(q));p.c.save()
     if clip is not None: t=skia.Path();t.addPoly([skia.Point(float(u),float(v)) for u,v in clip],True);p.c.clipPath(t,True)
     p.c.translate(float(x),float(y));p.c.scale(float(s),float(s));p.c.drawImage(i,0,0,skia.SamplingOptions(skia.FilterMode.kLinear,skia.MipmapMode.kLinear));p.c.restore()
-def sea(): a,k=LAST['a'];return _back(*a[:7],*((('near','front'),)+tuple(a[8:])),**k)
+def sea(): a,k=LAST['a'];return _back(*a[:6],('near','front'),*a[7:],**k)
 ROCK=((206,186,156),(178,156,130),(112,102,116),(82,76,92));GRASS=((150,184,92),(112,150,72),(74,112,60))
 def rockface(w,h,seed,turf=True,foot=True):
     """a tall painted cliff, light planes and shadow planes, cracks and ledges; its right side is the broken outline"""

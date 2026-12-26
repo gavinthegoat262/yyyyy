@@ -163,7 +163,7 @@ def fx_core(p,f,pr,m): shed(p,f,pr,m)
 def po_core(img,f,pr,m):
     x,y,un=at(pr,m[0].joint(f,'Spine1'));s=list(pr.spot.values())[0]['core'];x,y=pr(s)[:2];return fxm.glowcore(img,x,y,un*2.6,.5*POW(f)['power'],(255,140,50))
 SH['1_core']=Shot(n=13,t0=40,mk=wake,only='A',state=st(A=POW),eye=lambda m,f:V(AX+12.4-.06*(f-40),1.3,5.6),look=lambda m,f:V(AX+3.6,5.0+.05*(f-40),-1.),fov=42,bg='g_low',g=.95,x0=600,shadow=0,fx=fx_core,post=po_core,skip=('front',))
-SH['1_eyes']=Shot(n=10,t0=53,mk=wake,only='A',hits=(56,),state=st(A=POW),eye=lambda m,f:m[0].joint(58,'Head')+V(9.6,-1.4,4.4),look=lambda m,f:m[0].joint(58,'Head')*.75+m[0].joint(f,'Head')*.25+V(.4,.55,0),fov=21,bg='g_low',g=1.05,x0=800,shadow=0,cam2=lambda f:(*kick(f+53,56,.006,5),1+.006*f),fx=fx_core,skip=('front',))
+SH['1_eyes']=Shot(n=10,t0=53,mk=wake,only='A',hits=(56,),state=st(A=POW),eye=lambda m,f:m[0].joint(58,'Head')+V(9.6,-1.4,4.4),look=lambda m,f:m[0].joint(58,'Head')*.35+m[0].joint(f,'Head')*.65+V(.4,.75,0),fov=23,bg='g_low',g=1.05,x0=800,shadow=0,cam2=lambda f:(*kick(f+53,56,.006,5),1+.006*f),fx=fx_core,skip=('front',))
 # ---------------------------------------------------------------- (d) he gets up
 def fx_rise(p,f,pr,m):
     if f>97:
@@ -181,7 +181,7 @@ SH['1_faceB']=Shot(n=9,t0=2,mk=mugB,only='B',state=st(B=lambda f:dict(eyes=ramp(
 SH['1_faceA']=Shot(n=11,t0=2,mk=mugA,only='A',state=st(A=lambda f:dict(eyes=ramp(f,(0,.9),(5,.9),(7,1.5)),power=1.1)),eye=lambda m,f:m[0].joint(8,'Head')+V(12,-1.8,7),look=lambda m,f:m[0].joint(8,'Head')*.6+hx(m,0,f)*.4+V(.1,.2,0),fov=24,bg='g_coast',g=.95,x0=900,shadow=0,os=1.4,roll=4,cam2=lambda f:(-10+2*f,0,1.),skip=('front',))
 def fistc():
     m=mugA()[0];q=Over(m.p);h=lambda f:m.p.p.joint(f,'Hips')+V(6.6,4.4+.7*sm(lin(f,2,6))-.35*pulse(f,6,1,1,4),4.2);q.aim('n',0,h,9,40);q.grip=lambda f:float(np.interp(f,[0,5,6],[0,0,1.]));return q,None
-SH['1_fist']=Shot(n=8,t0=2,mk=fistc,only='A',hits=(6,),state=st(A=dict(power=1.2)),eye=lambda m,f:m[0].joint(6,'RightHand')+V(4.5,-2.8,8.5),look=lambda m,f:m[0].joint(6,'RightHand')+V(.5,.1,0),fov=34,bg='g_low',g=.95,x0=400,shadow=0,cam2=lambda f:(*kick(f+2,6,.010,5),1.+.03*lin(f,4,6)),skip=('front',))
+SH['1_fist']=Shot(n=8,t0=2,mk=fistc,only='A',hits=(6,),state=st(A=dict(power=1.2)),eye=lambda m,f:m[0].joint(6,'RightHand')+V(4.5,-2.8,8.5),look=lambda m,f:m[0].joint(6,'RightHand')+V(1.5,.1,0),fov=27,bg='g_low',g=.95,x0=400,shadow=0,cam2=lambda f:(*kick(f+2,6,.010,5),1.+.03*lin(f,4,6)),skip=('front',))
 # ---------------------------------------------------------------- (f) they run
 def steps(m,T0,T1):
     """frames on which a foot comes down, and where"""
