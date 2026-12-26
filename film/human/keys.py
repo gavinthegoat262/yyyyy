@@ -227,7 +227,7 @@ def struck(t,d,kind='face',p=1.,twist=0):
     if kind=='face': L=[Z('Neck',-d*46,0,1,10),Yy('Neck',twist*.7,0,1,9),Yy('Spine1',twist*.5,.6,1,11),Z('Spine1',-d*22,.6,1,11),Z('LowerBack',-d*13,1.2,2,12),Z('LeftArm',-d*30,1.4,2,12),Z('RightArm',-d*24,1.8,2,13),Z('LeftForeArm',d*30,2.4,2,11),Z('RightForeArm',d*26,2.8,2,11)]
     elif kind=='body': L=[Z('LowerBack',d*24,0,1,16),Z('Spine1',d*30,.4,1,15),Z('Neck',d*34,1.2,2,13),Z('LeftArm',d*20,1.,2,12),Z('RightArm',d*26,1.4,2,12)]
     elif kind=='chin': L=[Z('Neck',-d*62,0,1,12),Z('Spine1',-d*30,.6,1,13),Z('LowerBack',-d*22,1.2,2,13),Z('LeftArm',-d*52,1.6,2,13),Z('RightArm',-d*44,2.,3,14),Z('LeftForeArm',-d*24,2.4,3,12),Z('RightForeArm',-d*20,2.8,3,12)]
-    else: L=[Z('LowerBack',d*20,0,1,12),Z('Spine1',d*26,.2,1,11),Z('Neck',d*44,1.,1,11),Z('LeftArm',d*70,.8,2,13),Z('RightArm',d*62,1.2,2,13),Z('LeftForeArm',d*20,2,2,10),Z('RightForeArm',d*20,2.4,2,10)]
+    else: L=[Z('LowerBack',d*26,0,1,12),Z('Spine1',d*16,.2,1,11),Z('Neck',d*14,1.,1,11),Z('LeftArm',d*70,.8,2,13),Z('RightArm',d*62,1.2,2,13),Z('LeftForeArm',d*20,2,2,10),Z('RightForeArm',d*20,2.4,2,10)]
     return L
 # springs: (stiffness per frame, damping); a spring trails its target by about 2*damping/stiffness frames, which `ahead` gives back
 SPR=dict(pel=(1.5,.75),ch=(1.05,.55),hd=(.80,.45),hn=(.95,.50),hf=(.85,.48))

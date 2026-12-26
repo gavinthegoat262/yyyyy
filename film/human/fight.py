@@ -83,7 +83,7 @@ def auto(p,f,pr,m):
     for t,P,k in HITS:
         u=f-t;x,y=pr(P);un=np.linalg.norm(pr(P+[0,1.,0])-pr(P))
         if u<0 or u>=2: pass
-        elif u<1: star(p,x,y,un*1.25*k**.6,int(t)+3,n=8,inner=.34)
+        elif u<1: star(p,x,y,un*(1.2 if u<.05 else .8-.5*u)*k**.6,int(t)+3,n=8,inner=.34)
         else: star(p,x,y,un*.8*k**.6,int(t)+9,n=6,inner=.22)
         if 1<=u<11: spit(p,x,y,u*.9,11+t,1 if P[0]>m[0].joint(t,'Head')[0]-.5 and t not in(53,74) else -1,int(8*k))
 def jolt(f):
@@ -118,7 +118,7 @@ hy_=lambda m,f:float(smooth(lambda q:m[0].joint(q,'Hips'),f,3)[1])-8.2
 hx=lambda m,i,f,n='Head':smooth(lambda q:m[i].joint(q,n),f,2)
 SH['5combo']=Shot(rise=.1,stop=[(7,2)],n=18,t0=-4,mk=trade,eye=lambda m,f:np.array([hx(m,1,f)[0]-9.5,6.2,25-.3*f]),look=lambda m,f:np.array([hx(m,1,f)[0]-3.8,11.3,0]),fov=38,roll=-8,bg='coast',g=.7,x0=900,run=lambda f:12*f,cam2=lambda f:(*jolt(f-4),1.),fx=auto,face=fc)
 SH['5reverse']=Shot(rise=.2,stop=[(18,1),(33,2)],n=27,mk=trade,t0=12,eye=lambda m,f:np.array([mx(m,f)+5.5,9.4,24-.12*(f-12)]),look=lambda m,f:np.array([mx(m,f)+.3,11.5-.05*(f-12),.2]),fov=40,roll=6,bg='coast',g=.8,x0=1500,run=lambda f:-8*f,cam2=lambda f:(*jolt(f+12),1.+.003*f),fx=auto,face=fc)
-SH['6upper']=Shot(rise=.2,stop=[(53,3)],n=27,mk=trade,t0=36,eye=lambda m,f:np.array([mx(m,f)+6,5.4+.08*(f-36),26]),look=lambda m,f:np.array([mx(m,f)+.2,11.4+.9*sm(lin(f,47,54)),0]),fov=40,roll=-7,bg='cove',g=.7,x0=2750,neg=(53,),cam2=lambda f:(*jolt(f+36),1.+.03*sm(lin(f,14,18))),fx=fxup,face=fc)
+SH['6upper']=Shot(rise=.2,stop=[(53,3)],n=27,mk=trade,t0=36,eye=lambda m,f:np.array([mx(m,f)+6-7.5*sm(lin(f,41,51)),5.4+.08*(f-36),26]),look=lambda m,f:np.array([mx(m,f)+.2,11.6+1.9*sm(lin(f,48,54)),0]),fov=43,roll=-7,bg='cove',g=.7,x0=2750,neg=(53,),cam2=lambda f:(*jolt(f+36),1.+.03*sm(lin(f,14,18))),fx=fxup,face=fc)
 def fxk(p,f,pr,m):
     auto(p,f,pr,m)
     for i in range(14):
