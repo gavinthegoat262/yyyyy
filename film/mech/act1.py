@@ -10,7 +10,7 @@ AX,BX=-19.,3.5;TD=4.  # where they stand; the frame ARGENT's feet hit
 # ---------------------------------------------------------------- performances
 def _perf_wake(who):
     a=Take(who,1,rec('140_01'),[(0,398),(50,401),(62,407),(70,424),(80,452),(90,488),(100,540),(108,600),(116,618)],at=(AX,0),face_at=620,ex=.0)
-    a=Over(a,[('Neck',Z3,curve((0,-34),(43,-34),(52,-56),(55,-50),(57,16),(60,10),(66,22),(76,2),(90,2),(98,20),(104,2),(116,-2))),
+    a=Over(a,[('Neck',Z3,curve((0,-34),(43,-34),(52,-56),(55,-50),(57,16),(60,10),(66,22),(76,2),(90,2),(96,8),(101,-12),(106,-48),(116,-48))),
         ('LowerBack',Z3,curve((0,-14),(43,-14),(44.5,2),(46.5,-7),(52,17),(60,13),(69,-18),(80,-8),(92,4),(101,24),(106,19),(116,20))),('Spine1',Z3,curve((0,-10),(43,-10),(45,2),(47,-5),(53,14),(60,10),(69,-14),(82,-6),(95,8),(102,22),(108,14),(116,16))),
         ('Spine1',Y3,curve((60,0),(74,18),(88,-12),(100,-26),(116,-24))),('LeftShoulder',X3,curve((84,0),(95,18),(103,-12),(110,-6))),('RightShoulder',X3,curve((84,0),(97,-18),(105,12),(112,6))),
         ('LeftArm',X3,curve((70,0),(98,14),(106,8))),('RightArm',X3,curve((70,0),(98,-14),(106,-8)))])
@@ -125,9 +125,9 @@ def skirt(p,f,pr,seed,x0,x1,z,hgt,wob=1.):
     """long grass standing round his knees and knuckles: he has been here a long time"""
     q=R_('skirt',seed);C=sorted([(z+q.uniform(-1.2,1.6),x0+(x1-x0)*q.random()) for _ in range(44)])
     for i,(zz,X) in enumerate(C):
-        b=q.random()<.5
+        b=q.random()<.5;c=rise_eye(f)-V(X,0,zz);near=f>=62 and (math.hypot(c[0],c[2])<5 or (V(AX,0,0)-rise_eye(f))@-c<0)
         for j in range(q.randint(4,7)):
-            o=q.uniform(-.55,.55);l=hgt*q.uniform(.45,1.)*(1-abs(o)*.7);w=q.uniform(.07,.12);g=o*.7+(.18+.14*math.sin(f*.17-X*.35+j*.3))*wob;P=[V(X+o-w,-.1,zz),V(X+o-w*.8+g*.35,l*.55,zz),V(X+o+g,l,zz),V(X+o+w*.9+g*.35,l*.55,zz),V(X+o+w,-.1,zz)];fxm._fill(p,[pr(k)[:2] for k in P],((92,128,82),(116,152,92))[b] if j%3 else (74,106,72))
+            o=q.uniform(-.55,.55);l=hgt*q.uniform(.45,1.)*(1-abs(o)*.7);w=q.uniform(.07,.12);g=o*.7+(.18+.14*math.sin(f*.17-X*.35+j*.3))*wob;P=[V(X+o-w,-.1,zz),V(X+o-w*.8+g*.35,l*.55,zz),V(X+o+g,l,zz),V(X+o+w*.9+g*.35,l*.55,zz),V(X+o+w,-.1,zz)];near or fxm._fill(p,[pr(k)[:2] for k in P],((92,128,82),(116,152,92))[b] if j%3 else (74,106,72))
 # ---------------------------------------------------------------- gulls, streak in the sky
 def gull(p,x,y,s,ph,al=1.):
     w=math.sin(ph)*.55

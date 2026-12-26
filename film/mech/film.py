@@ -122,9 +122,10 @@ def clods(p,f,n=16,seed=4,t0=0.):
         P=[(x+math.cos(a+6.283*j/k)*s_*q[j],y+math.sin(a+6.283*j/k)*s_*q[j]*.8) for j in range(k)];O=[(x+(X-x)*(1+2.6/s_),y+(Y-y)*(1+2.6/s_)) for X,Y in P];p.poly(O,(38,28,26));p.poly(P,(134,106,80));p.poly([(x+(X-x)*.8-s_*.1,y+(Y-y)*.62-s_*.22) for X,Y in P],(172,142,108))
 SH={}
 GV=np.array([[-400,0,-400],[-400,0,400],[400,0,400],[400,0,-400.]])
+SOFT=[False]  # True while the plate on screen already has the muting painted in (plates.MUTED)
 def air(img,un):
     """the painted place steps back behind the fighters: greyer, paler, and softer the closer the camera is to them (un = pixels per world unit)"""
-    g=img.mean(2,keepdims=True);x=g+(img-g)*.80;x=x*.91+np.array([222,216,204.])*.09;k=min(3.4,max(0.,(un-24)/26))
+    g=img.mean(2,keepdims=True);x=img if SOFT[0] else (g+(img-g)*.80)*.91+np.array([222,216,204.])*.09;k=min(3.4,max(0.,(un-24)/26))
     return cv2.GaussianBlur(x.astype(np.float32),(0,0),k) if k>.35 else x
 def seat(L,img,gy,un):
     """sit the figures in the same light and air as the place: sky wraps round their edges, the ground's haze and bounce climb their legs"""
@@ -163,7 +164,7 @@ def frame(S,sh,m,f,cache):
         img=backdrop(sh.bg,sh.g*z*1.02,hy,sh.x0*1.25+eye[0]*px*.5-dx+(sh.run(f)*1.25 if sh.run else 0),-yaw*F_*.35,sh.streak,sh.skip,lift,(sh.front,xr) if sh.front is not None else None)
         if sh.roll: c=cv2.getRotationMatrix2D((W/2,H/2),ro(tc),1.0+abs(ro(tc))*.021);img=cv2.warpAffine(img,c,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
         if sh.dash and sh.dash(f)>0: img=np.asarray(impact.dash(img.astype(np.float32),sh.dash(f),0,f),np.float32)
-        img=air(img,px)
+        SOFT[0]=sh.bg in('g_cove','g_track');img=air(img,px)
         if cache['sh'] is not None: q=cv2.GaussianBlur(lay(cache['sh']),(0,0),1.2)[...,None];img=img*(1-q*np.array([.46,.50,.58]))
     if sh.shadow and not neg:  # a dark patch right under every sole that touches the grass
         p=Pen(img)
