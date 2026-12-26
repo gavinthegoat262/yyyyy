@@ -26,7 +26,7 @@ class Mover:
     def joint(s,f,n): M,r,_=s.solve(f);return s.fk(M,r)[s.ix(n)]*s.scale
     def grip(s,f): return float(np.interp(f,[q[0] for q in s.grips],[q[1] for q in s.grips])) if s.grips else 1.
     def pose(s,f):
-        a=s.a;h=s.h;M,r,gap=s.solve(f);a.grip(round(s.grip(f),2));h0,h1,h2=(s.joint(f-d,'Head') for d in(0,1.5,4));v=(h0-h1)/1.5*.6+(h1-h2)/2.5*.7;MH=M[a.head];wind=np.array([-.10+.05*math.sin(f*.55),.03*math.sin(f*.8),0]);h.A=list(np.tile(np.eye(3),(len(h.names),1,1)));a.verts(M,r,MH.T@(np.clip(-v*[1,.7,1]*.85,-.66,.66)+wind));q=h.V[a.src]
+        a=s.a;h=s.h;M,r,gap=s.solve(f);a.grip(round(s.grip(f),2));h0,h1,h2=(s.joint(f-d,'Head') for d in(0,1.5,4));v=(h0-h1)/1.5*.6+(h1-h2)/2.5*.7;MH=M[a.head];wind=np.array([-.10+.05*math.sin(f*.55),.03*math.sin(f*.8),0]);h.A=list(np.tile(np.eye(3),(len(h.names),1,1)));a.verts(M,r,MH.T@(np.clip(-v*[1,.7,1]*.85,[-.66,-.4,-.66],[.66,.26,.66])+wind));q=h.V[a.src]
         for c in gap:  # a fist sent past the arm's length pulls the arm out after it, thinner on the way
             d,S0,E=gap[c];d=d*s.scale;L=np.linalg.norm(d)
             if L<.05: continue
@@ -227,10 +227,17 @@ class Loose(Mover):
     def grip(s,f): return s.p.grip(f)
     def pose(s,f):
         """flesh gives: a blow pushes in where it lands, springs back past flat and settles"""
-        a=super().pose(f)
+        a=super().pose(f);hw=s.h.W[:,[s.ix('Neck'),s.ix('Head')]].sum(1)[a.src][:,None]  # how much each point belongs to the head
         for t,P,j,w,k in s.dents:
             if not t-.05<=f<t+8: continue
-            u=f-t;m=float(np.interp(u,[-.05,0,1,2.4,3.6,5,6.4,8],[0,.8,1.,.95,.1,-.42,.12,0]))*(1.05 if j=='Head' else 1.7)*k**.5;c=P+s.joint(f,j)-s.joint(t,j);r=1.25 if j=='Head' else 2.3;D=a.P-c;g=np.exp(-(D**2).sum(1)/(2*r*r))[:,None];a.P=a.P+g*w/np.linalg.norm(w)*m
+            u=f-t;m=float(np.interp(u,[-.05,0,1,2.4,3.6,5,6.4,8],[0,.8,1.,.95,.1,-.42,.12,0]))*(1.05 if j=='Head' else 1.7)*k**.5;c=P+s.joint(f,j)-s.joint(t,j);r=1.25 if j=='Head' else 2.3;w=w/np.linalg.norm(w);h=j=='Head';C=s.joint(f,j)+(np.array([0,.5,0]) if h else 0);q=m/(1.05 if h else 1.7)
+            def give(X):
+                D=X-c;X=X+np.exp(-(D**2).sum(1)/(2*r*r))[:,None]*w*m
+                # and the whole head or trunk flattens along the blow and bulges across it
+                D=X-C;g=1-np.clip((np.linalg.norm(D,axis=1)-(1.5 if h else 2.2))/(1.3 if h else 2.6),0,1);g=(g*g*(3-2*g))[:,None];z=(D@w)[:,None]*w;return X+g*q*(-.30*z+.15*(D-z))
+            # a head blow takes the hair with it; after a body blow the head rides along in one piece
+            if h: a.P,a.H=give(a.P),give(a.H)
+            else: n=s.joint(f,'Neck')[None];n=give(n)-n;hw_=np.clip(hw,0,1);a.P=a.P+(give(a.P)-a.P)*(1-hw_)+n*hw_;a.H=a.H+n
         return a
     def free(s,f): return float(min([1.]+[1-sm(lin(f,t-2.6,t-.4)) if f<t else sm(lin(f,t+.9,t+3.2)) for t in s.hits]))
     def solve(s,f):
