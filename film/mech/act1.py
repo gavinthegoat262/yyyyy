@@ -6,7 +6,7 @@ R_=lambda *a:random.Random(repr(a))
 def at(pr,P):
     """screen point and pixels per world unit there; None behind the lens"""
     P=np.asarray(P,float);a=pr(P);b=pr(P+[0,1.,0]);return float(a[0]),float(a[1]),float(np.linalg.norm(b[:2]-a[:2]))
-AX,BX=-19.,17.;TD=4.  # where they stand; the frame ARGENT's feet hit
+AX,BX=-19.,3.5;TD=4.  # where they stand; the frame ARGENT's feet hit
 # ---------------------------------------------------------------- performances
 def _perf_wake(who):
     a=Take(who,1,rec('140_01'),[(0,398),(50,401),(62,407),(70,424),(80,452),(90,488),(100,540),(108,600),(116,618)],at=(AX,0),face_at=620,ex=.0)
@@ -32,7 +32,7 @@ def charge():
     sh=lambda g,x,y,z:(lambda f:g.p.joint(f,'Spine1')+V(x,y,z));a.lay+=[('Spine',Y3,curve((16,0),(22,-26),(27,-30)))];b.lay+=[('Spine',Y3,curve((17,0),(23,-24),(27,-28)))];a.aim('n',24,sh(a,-3.6,1.6,3.4),7,6);b.aim('f',25,sh(b,3.3,1.5,-2.6),7,6)
     return a,b
 # ---------------------------------------------------------------- what grows on him and falls off him
-G0=.046
+G0=.075
 import atlas_a as _AA
 from mech import Mech,Kit
 from scipy.spatial.transform import Rotation as _Rot
@@ -66,7 +66,7 @@ class _Mod:
                         X=c+(A_+(B_-A_)*t-c)*r;j,k=int((X[0]-x0)/q),int((X[2]-z0)/q)
                         if X[1]>H[j,k]: H[j,k]=X[1];B[j,k]=a.mb[f[0]]
         H0=H.copy();H=cv2.morphologyEx(H.astype(np.float32),cv2.MORPH_CLOSE,np.ones((3,3)));H_=lambda x,z:float(H[int(np.clip((x-x0)/q,0,nx-1)),int(np.clip((z-z0)/q,0,nz-1))]);rest=lambda P,b:(P-G[b])@a.MB[b]/sc+h.J[b];R=random.Random(5);C=[];tries=0;hd=h.names.index('Head');HE=G[hd]
-        cand=[(H[j,k],j,k) for j in range(nx) for k in range(nz) if H[j,k]>5.2 and H0[j,k]>0 and math.hypot(x0+j*q-HE[0],z0+k*q-HE[2])>2.7]
+        cand=[(H[j,k],j,k) for j in range(nx) for k in range(nz) if H[j,k]>5.2 and H0[j,k]>0 and math.hypot(x0+j*q-HE[0],z0+k*q-HE[2])>(4.6 if x0+j*q>HE[0]-2.5 else 2.7)]
         while tries<900 and len(C)<34:
             tries+=1;_,j,k=R.choice(cand);x,z=x0+j*q,z0+k*q
             if any((x-c[0])**2+(z-c[1])**2<(.62*(c[2]+1.))**2 for c in C): continue
@@ -79,7 +79,7 @@ class _Mod:
             P=top+rings[0]+rings[1]+lip;F=[(0,1+(g+1)%n,1+g) for g in range(n)]+[(1+e*n+g,1+e*n+(g+1)%n,1+(e+1)*n+(g+1)%n,1+(e+1)*n+g) for e in range(2) for g in range(n)]
             for _ in range(6):  # blades standing out of it
                 t,u=R.uniform(0,math.tau),R.uniform(.2,.95)**.5;g=int(t/math.tau*n)%n;X,Z=x+math.cos(t)*out[g]*u,z+math.sin(t)*out[g]*u;y=hh(X,Z)+.22;s_=R.uniform(.10,.17);l=R.uniform(.25,.55);k=len(P);e=R.uniform(-.1,.25);P+=[(X-s_,y,Z),(X+s_*.6,y,Z+s_),(X+s_*.6,y,Z-s_),(X+e,y+l,Z+R.uniform(-.1,.1))];F+=[(k,k+1,k+3),(k+1,k+2,k+3),(k+2,k,k+3)]
-            t0=(68+25*R.random()) if b!=hd else 88.+i%4;tag=f'sod{i}';pid=[]
+            t0=(68+20*R.random()) if b!=hd else 88.+i%4;tag=f'sod{i}';pid=[]
             for zone,P_,F_ in((90,P,F),(91,rings[1]+low+[(x,y0-.1,z)],[(g,(g+1)%n,n+(g+1)%n,n+g) for g in range(n)]+[(2*n,n+g,n+(g+1)%n) for g in range(n)])):
                 pid.append(len(K.info));K._put(h.names[b],zone,rest(np.array(P_,float),b),F_,zone==90 and False,dict(tag=tag,dmg=None,hand=None,crease=False))
             K.sods.append((pid,t0,(x,y0,z)))
@@ -104,7 +104,13 @@ def wake():
                 a.sods.append((p,t0,v,w,W0,N0))
         HILL.append((a,m))
     return HILL[0][1],None
-for _m in(A,Bb): _m.put=(lambda q:lambda S:(S.hide('Ahill'),q(S)))(_m.put)
+KEEP=[0]  # set by a shot that shows the sleeping hill and ARGENT together
+def _bare(q):
+    def put(S):
+        if not KEEP[0]: S.hide('Ahill')
+        KEEP[0]=0;q(S)
+    return put
+for _m in(A,Bb): _m.put=_bare(_m.put)
 def shed(p,f,pr,m,who=0):
     """loose earth pouring after the sods"""
     a=HILL[0][0];L=a.sods
@@ -136,10 +142,10 @@ OFF=dict(power=0.,eyes=0.,fall=0.)
 # ---------------------------------------------------------------- (a) the hill
 def fx_wide(p,f,pr,m):
     skirt(p,f,pr,3,AX-8,AX+11,3.6,1.7)
-    gulls(p,f,[(1180,300,30,1.7),(1262,342,24,1.6),(1105,362,20,1.5),(420,250,17,1.1)],26)
+    gulls(p,f,[(1330,250,46,2.6),(1475,320,34,2.3),(1240,350,26,2.0),(260,190,30,1.6)],26)
     if f>21:  # something is coming down
         u=f-21;P=np.array([1420.,-40]);Q=np.array([1590.,560.]);k=min(1,u/9.);e=P+(Q-P)*k**1.4;b=P+(Q-P)*max(0,k**1.4-.62);fxm._fill(p,fxm._trail([tuple(b+(e-b)*i/7) for i in range(8)],17),(255,255,255),.9);fxm._fill(p,fxm._trail([tuple(b+(e-b)*(.5+.5*i/7)) for i in range(8)],9),(255,176,96));p.circ(e[0],e[1],7,(255,246,226))
-SH['1_wide']=Shot(n=30,mk=wake,only='A',state=st(A=OFF),eye=lambda m,f:V(AX+10.-.10*f,7.4-.02*f,58-.13*f),look=lambda m,f:V(AX+7.5-.05*f,8.2,0),fov=26,bg='g_meadow',g=.66,x0=900,rise=.3,lw=.8,fx=fx_wide,skip=('front',),os=1.2)
+SH['1_wide']=Shot(n=30,mk=wake,only='A',state=st(A=OFF),eye=lambda m,f:V(AX+17.-.10*f,1.7+.01*f,23.-.16*f),look=lambda m,f:V(AX+4.6,6.4,0),fov=47,roll=lambda f:2.5-.05*f,bg='g_meadow',g=.8,x0=900,rise=.2,lw=.8,fx=fx_wide,skip=('front',),os=1.3)
 # ---------------------------------------------------------------- (b) ARGENT comes down
 def kick(f,t,a=.02,n=10): return shake(f,t,a,n)
 def fx_feet(p,f,pr,m):
@@ -151,25 +157,38 @@ def fx_feet(p,f,pr,m):
 def po_feet(img,f,pr,m):
     if f>=TD: x,y,un=at(pr,V(BX,0,0));return fxm.ringwave(img,x,y,un,f-TD,None,.2,24)
     return img
-SH['1_feet']=Shot(n=9,t0=1,mk=land,only='B',hits=(TD,),eye=lambda m,f:V(BX-8.5,1.5,17),look=lambda m,f:V(BX-.6,4.4,0),fov=46,roll=-6,bg='g_low',g=.8,x0=1500,rise=.12,cam2=lambda f:(*kick(f+1,TD,.03,9),1.),fx=fx_feet,post=po_feet,skip=('front',))
+SH['1_feet']=Shot(n=10,t0=1,mk=land,only='B',hits=range(0,12),eye=lambda m,f:V(BX-8.2,.8,8.6),look=lambda m,f:V(BX-.6,4.4-.5*lin(f,4,8),.3),fov=60,roll=-10,bg='g_low',g=.95,x0=1500,rise=.12,os=1.45,cam2=lambda f:(*kick(f+1,TD,.035,9),1.),fx=lambda p,f,pr,m:(fx_feet(p,f,pr,m),f>=TD and clods(p,f,12,4,TD)),post=po_feet,skip=('front',))
+def landB():
+    a=wake()[0];return a,land()[1]
+def st_hero(f): KEEP[0]=1;return dict(A=OFF,B=dict(eyes=ramp(f,(0,.6),(24,.6),(26,1.5),(34,1.15)),power=1.))
 def fx_hero(p,f,pr,m):
-    x,y,un=at(pr,V(BX,0,2.5));fxm.dustwall(p,x-un*2,y,un,f-TD,7,-1,.8);fxm.dustwall(p,x+un*2,y,un,f-TD,8,1,.8)
+    x,y,un=at(pr,V(BX,0,3.5));fxm.dustwall(p,x-un*1,y,un,f-TD,7,-1,.7);fxm.dustwall(p,x+un*1,y,un,f-TD,8,1,.7)
     for i in range(16):
         r=R_('hang',i);u=f-TD;P=V(BX+r.uniform(-9,9),r.uniform(.45,.9)*u-.5*G0*u*u,r.uniform(-3,6))
         if P[1]>0: x,y,un=at(pr,P);fxm._clod(p,x,y,un*r.uniform(.12,.4),r.uniform(0,6)+u*.12,i,r.random()<.4)
-SH['1_hero']=Shot(n=21,t0=10,mk=land,only='B',state=st(B=lambda f:dict(eyes=ramp(f,(0,.6),(24,.6),(26,1.5),(34,1.15)),power=1.)),eye=lambda m,f:V(BX-10.5+.05*(f-10),1.3,17.5-.10*(f-10)),look=lambda m,f:V(BX,5.6+4.4*sm(lin(f,17,29)),0),fov=48,roll=lambda f:4-.1*(f-10),bg='g_low',g=.78,x0=2100,rise=.12,os=1.5,cam2=lambda f:(*kick(f,-3,.012,8),1.),fx=fx_hero,skip=('front',))
+SH['1_hero']=Shot(n=22,t0=10,mk=landB,state=st_hero,eye=lambda m,f:V(AX-3.+.07*(f-10),3.6-.03*(f-10),11.5-.08*(f-10)),look=lambda m,f:V(BX-5.,6.4+3.*sm(lin(f,17,29)),-1.5),fov=40,roll=lambda f:7-.12*(f-10),bg='g_low',g=.85,x0=2100,rise=.12,os=1.4,cam2=lambda f:(*kick(f,-3,.012,8),1.),under=fx_hero,skip=('front',))
 # ---------------------------------------------------------------- (c) the core
 def fx_core(p,f,pr,m): shed(p,f,pr,m)
 def po_core(img,f,pr,m):
     x,y,un=at(pr,m[0].joint(f,'Spine1'));s=list(pr.spot.values())[0]['core'];x,y=pr(s)[:2];return fxm.glowcore(img,x,y,un*2.6,.5*POW(f)['power'],(255,140,50))
-SH['1_core']=Shot(n=13,t0=40,mk=wake,only='A',state=st(A=POW),eye=lambda m,f:V(AX+12.4-.06*(f-40),1.3,5.6),look=lambda m,f:V(AX+3.6,5.0+.05*(f-40),-1.),fov=42,bg='g_low',g=.95,x0=600,shadow=0,fx=fx_core,post=po_core,skip=('front',))
-SH['1_eyes']=Shot(n=10,t0=53,mk=wake,only='A',hits=(56,),state=st(A=POW),eye=lambda m,f:m[0].joint(58,'Head')+V(9.6,-1.4,4.4),look=lambda m,f:m[0].joint(58,'Head')*.35+m[0].joint(f,'Head')*.65+V(.4,.75,0),fov=23,bg='g_low',g=1.05,x0=800,shadow=0,cam2=lambda f:(*kick(f+53,56,.006,5),1+.006*f),fx=fx_core,skip=('front',))
+def coreA():
+    """the chest alone: bowed over, dead; it heaves with every beat as the core catches"""
+    a=Take(A,1,rec('56_05'),[(40,4590),(54,4610)],face_at=4660);a=Over(a,[('LowerBack',Z3,curve((40,-26),(43,-26),(44.3,-15),(46.3,-22),(48,-10),(53,-6))),('Spine1',Z3,curve((40,-12),(43,-12),(44.6,-3),(46.6,-9),(49,4),(53,5))),('Neck',Z3,curve((40,-34),(48,-36),(53,-30)))]);hip=lambda x,y,z:(lambda f:a.p.joint(f,'Hips')+V(x,y,z));a.aim('n',40,hip(1.,-1.6,6.2),9,40);a.aim('f',40,hip(1.,-1.6,-6.2),9,40);return Loose(a,(),.6),None
+def fx_core(p,f,pr,m):
+    c=m[0].joint(44,'Spine1')
+    for i in range(46):
+        r=R_('cc',i);u=f-(r.choice((43.6,46.4,48.5))+r.uniform(0,3.5))
+        if u>0: x,y,un=at(pr,c+V(r.uniform(1.6,3.4),r.uniform(1.2,3.2)-.06*u*u-.05*u,r.uniform(-4,4)));fxm._clod(p,x,y,un*r.uniform(.05,.2),r.uniform(0,6)+u*.15,i,r.random()<.3)
+def po_core(img,f,pr,m):
+    x,y=pr(list(pr.spot.values())[0]['core'])[:2];return fxm.glowcore(img,x,y,at(pr,m[0].joint(f,'Spine1'))[2]*3.2,.5*POW(f)['power'],(255,140,50))
+SH['1_core']=Shot(n=13,t0=40,mk=coreA,only='A',hits=(44,48),state=st(A=lambda f:dict(power=POW(f)['power'],eyes=0.)),eye=lambda m,f:m[0].joint(44,'Spine1')+V(9.4-.16*(f-40),-3.4,3.6),look=lambda m,f:m[0].joint(44,'Spine1')*.6+m[0].joint(f,'Spine1')*.4+V(1.,.1,-.2),fov=46,roll=-8,bg='g_low',g=.95,x0=600,shadow=0,os=1.4,cam2=lambda f:(*(np.array(kick(f+40,44,.007,4))+kick(f+40,48,.012,5)),1.),fx=fx_core,post=po_core,skip=('front',))
+SH['1_eyes']=Shot(n=10,t0=53,mk=wake,only='A',hits=(56,),state=st(A=POW),eye=lambda m,f:m[0].joint(58,'Head')+V(9.6,-1.4,4.4),look=lambda m,f:m[0].joint(58,'Head')*.35+m[0].joint(f,'Head')*.65+V(.4,.35+1.25*sm(lin(f,56,61)),0),fov=30,roll=-7,bg='g_low',g=1.05,x0=800,shadow=0,cam2=lambda f:(*kick(f+53,56,.006,5),1+.006*f),fx=lambda p,f,pr,m:shed(p,f,pr,m),skip=('front',))
 # ---------------------------------------------------------------- (d) he gets up
 def fx_rise(p,f,pr,m):
     if f>97:
         for i,(v_,a_) in enumerate((('ventL',-62),('ventR',-118))): x,y=pr(pr.spot['Ahill'][v_])[:2];fxm.steam(p,x,y,at(pr,m[0].joint(f,'Spine1'))[2],f-97-i*1.5,21+i,a_,.8)
     shed(p,f,pr,m);x,y,un=at(pr,V(AX+1,0,3));fxm.dustwall(p,x,y,un*.6,f-86,11,-1,.7);fxm.dustwall(p,x+un*3,y,un*.6,f-88,12,1,.7);skirt(p,f,pr,3,AX-8,AX+11,3.6,1.7*(1-.5*sm(lin(f,62,80))),1+2*pulse(f,86,1,2,10))
-SH['1_rise']=Shot(n=46,t0=62,mk=wake,only='A',state=st(A=POW),eye=lambda m,f:V(AX+15.0-6.*sm(lin(f,62,106)),2.0-1.*sm(lin(f,62,100)),17.-4.6*sm(lin(f,66,108))),look=lambda m,f:V(AX+.8,5.0+1.6*(1-sm(lin(f,62,70)))+8.3*sm(lin(f,72,101)),0),fov=50,roll=lambda f:-3+4*sm(lin(f,64,104)),bg='g_low',g=.8,x0=1200,rise=.12,os=1.5,cam2=lambda f:(*(np.array(kick(f+62,86,.010,9))+kick(f+62,100,.012,9)),1.),fx=fx_rise,skip=('front',))
+SH['1_rise']=Shot(n=46,t0=62,mk=wake,only='A',state=st(A=POW),eye=lambda m,f:V(AX+14.5-4.*sm(lin(f,70,108)),1.0,9.8-2.2*sm(lin(f,64,108))),look=lambda m,f:V(AX+2.2-2.*sm(lin(f,74,100)),4.8+1.4*(1-sm(lin(f,62,70)))+7.*sm(lin(f,74,102)),0),fov=60,roll=lambda f:-8+13*sm(lin(f,64,106)),bg='g_low',g=.95,x0=1200,rise=.12,os=1.45,cam2=lambda f:(*(np.array(kick(f+62,72,.008,7))+kick(f+62,86,.014,9)+kick(f+62,100,.012,9)),1.),fx=fx_rise,skip=('front',))
 # ---------------------------------------------------------------- (e) two faces, a fist
 def mugB():
     """chin up, looks down his nose, then drops the brow"""
@@ -177,11 +196,11 @@ def mugB():
 def mugA():
     """head low between the shoulders; the answer is a slow lift of the eyes and one hard set of the neck"""
     a=Take(A,1,rec('56_05'),[(0,4590),(24,4620)],face_at=4660);a=Over(a,[('Neck',Z3,curve((0,-24),(4,-26),(6.5,2),(8.5,-7),(14,-5))),('Neck',Y3,curve((0,-26),(4,-26),(6.5,-10),(14,-14))),('Spine1',Z3,curve((0,4),(5,5),(8,-7),(14,-5))),('LeftShoulder',X3,curve((3,0),(6,-14),(9,-8))),('RightShoulder',X3,curve((4,0),(7,14),(10,8)))]);hip=lambda x,y,z:(lambda f:a.p.joint(f,'Hips')+V(x,y,z));a.aim('n',0,hip(.8,-.6,5.2),9,40);a.aim('f',0,hip(.8,-.6,-5.2),9,40);return Loose(a,(),.6),None
-SH['1_faceB']=Shot(n=9,t0=2,mk=mugB,only='B',state=st(B=lambda f:dict(eyes=ramp(f,(0,.9),(4,.9),(6,1.5),(12,1.2)))),eye=lambda m,f:m[1].joint(8,'Head')+V(-12,-1.6,7.5),look=lambda m,f:m[1].joint(8,'Head')*.6+hx(m,1,f)*.4+V(-.1,.25,0),fov=20,bg='g_coast',g=.95,x0=2600,shadow=0,os=1.4,roll=-4,cam2=lambda f:(10-2*f,0,1.),skip=('front',))
-SH['1_faceA']=Shot(n=11,t0=2,mk=mugA,only='A',state=st(A=lambda f:dict(eyes=ramp(f,(0,.9),(5,.9),(7,1.5)),power=1.1)),eye=lambda m,f:m[0].joint(8,'Head')+V(12,-1.8,7),look=lambda m,f:m[0].joint(8,'Head')*.6+hx(m,0,f)*.4+V(.1,.2,0),fov=24,bg='g_coast',g=.95,x0=900,shadow=0,os=1.4,roll=4,cam2=lambda f:(-10+2*f,0,1.),skip=('front',))
+SH['1_faceB']=Shot(n=9,t0=2,mk=mugB,only='B',state=st(B=lambda f:dict(eyes=ramp(f,(0,.9),(4,.9),(6,1.5),(12,1.2)))),eye=lambda m,f:m[1].joint(8,'Head')+V(-12,-1.6,7.5),look=lambda m,f:m[1].joint(8,'Head')*.6+hx(m,1,f)*.4+V(-.1,.25,0),fov=20,bg='g_coast',g=.95,x0=2600,shadow=0,os=1.4,roll=-9,cam2=lambda f:(10-2*f,0,1.+.006*f),skip=('front',))
+SH['1_faceA']=Shot(n=11,t0=2,mk=mugA,only='A',state=st(A=lambda f:dict(eyes=ramp(f,(0,.9),(5,.9),(7,1.5)),power=1.1)),eye=lambda m,f:m[0].joint(8,'Head')+V(12,-1.8,7),look=lambda m,f:m[0].joint(8,'Head')*.6+hx(m,0,f)*.4+V(.1,.2,0),fov=24,bg='g_coast',g=.95,x0=900,shadow=0,os=1.4,roll=8,cam2=lambda f:(-10+2*f,0,1.+.006*f),skip=('front',))
 def fistc():
     m=mugA()[0];q=Over(m.p);h=lambda f:m.p.p.joint(f,'Hips')+V(6.6,4.4+.7*sm(lin(f,2,6))-.35*pulse(f,6,1,1,4),4.2);q.aim('n',0,h,9,40);q.grip=lambda f:float(np.interp(f,[0,5,6],[0,0,1.]));return q,None
-SH['1_fist']=Shot(n=8,t0=2,mk=fistc,only='A',hits=(6,),state=st(A=dict(power=1.2)),eye=lambda m,f:m[0].joint(6,'RightHand')+V(4.5,-2.8,8.5),look=lambda m,f:m[0].joint(6,'RightHand')+V(1.5,.1,0),fov=27,bg='g_low',g=.95,x0=400,shadow=0,cam2=lambda f:(*kick(f+2,6,.010,5),1.+.03*lin(f,4,6)),skip=('front',))
+SH['1_fist']=Shot(n=7,t0=2,mk=fistc,only='A',hits=(6,),state=st(A=dict(power=1.2)),eye=lambda m,f:m[0].joint(6,'RightHand')+V(6.2,-1.9,3.2),look=lambda m,f:m[0].joint(6,'RightHand')+V(-.6,.8,-.6),fov=50,roll=-10,bg='g_low',g=.95,x0=400,shadow=0,os=1.4,cam2=lambda f:(*kick(f+2,6,.012,5),1.+.03*lin(f,4,6)),skip=('front',))
 # ---------------------------------------------------------------- (f) they run
 def steps(m,T0,T1):
     """frames on which a foot comes down, and where"""
@@ -199,7 +218,9 @@ def pound(p,f,pr,m,k,T0,T1,s=.5,only=(0,1)):
     for i in only:
         d=1 if i==0 else -1
         for n,(t,P) in enumerate(treads(m[i],(k,i),T0,T1)):
-            if f>=t: x,y,un=at(pr,P+V(0,0,.6));fxm.groundburst(p,x,y,un,f-t,n*7+i,-.5*d,s)
+            if f<t: continue
+            x,y,un=at(pr,P+V(0,0,.6))
+            if un<125 and -500<x<2400 and 350<y<1500: fxm.groundburst(p,x,y,un,f-t,n*7+i,-.5*d,s)
 def jar(m,k,T0,T1,a=.014,only=(0,1)):
     def c(f):
         o=np.zeros(2)
@@ -207,9 +228,15 @@ def jar(m,k,T0,T1,a=.014,only=(0,1)):
             for t,_ in MEMO.get((k,i),()): o+=kick(f,math.ceil(t),a,6)
         return o
     return c
-SH['1_footA']=Shot(n=7,t0=3,mk=launch,only='A',state=st(A=dict(power=1.2)),eye=lambda m,f:V(m[0].joint(7,'Hips')[0]+7.5,1.2,12.5),look=lambda m,f:V(m[0].joint(f,'Hips')[0]*.8+m[0].joint(7,'Hips')[0]*.2+1.8,3.6,0),fov=50,roll=6,bg='g_track',g=.85,x0=600,rise=.12,os=1.4,cam2=lambda f:(*jar(None,'lA',0,20,.02,(0,))(f+3),1.),under=lambda p,f,pr,m:pound(p,f,pr,m,'lA',0,20,.6,(0,)),skip=('front',))
-SH['1_footB']=Shot(n=6,t0=7,mk=launch,only='B',eye=lambda m,f:V(m[1].joint(9,'Hips')[0]-7.5,1.2,12.5),look=lambda m,f:V(m[1].joint(f,'Hips')[0]*.8+m[1].joint(9,'Hips')[0]*.2-1.8,3.4,0),fov=50,roll=-6,bg='g_track',g=.85,x0=2600,rise=.12,os=1.4,cam2=lambda f:(*jar(None,'lB',0,20,.02,(1,))(f+6),1.),under=lambda p,f,pr,m:pound(p,f,pr,m,'lB',0,20,.6,(1,)),skip=('front',))
-fxr=lambda i,k,s_:(lambda p,f,pr,m:pound(p,f,pr,m,k,0,28,s_,i))
-SH['1_runA']=Shot(n=9,t0=1,mk=charge,only='A',state=st(A=dict(power=1.2)),eye=lambda m,f:V(m[0].joint(f,'Hips')[0]+18.-.35*f,2.2,14.5),look=lambda m,f:V(m[0].joint(f,'Hips')[0]+1.8,8.6,0),fov=46,roll=4,bg='g_track',g=.8,x0=900,rise=.16,os=1.4,streak=13,cam2=lambda f:(*jar(None,'ch',0,28,.013,(0,))(f+1),1.),under=fxr((0,),'ch',.6),skip=('front',))
-SH['1_runB']=Shot(n=7,t0=4,mk=charge,only='B',eye=lambda m,f:V(m[1].joint(f,'Hips')[0]-17.+.35*f,2.,13),look=lambda m,f:V(m[1].joint(f,'Hips')[0]-1.8,8.2,0),fov=46,roll=-4,bg='g_track',g=.8,x0=3000,rise=.16,os=1.4,streak=13,cam2=lambda f:(*jar(None,'ch',0,28,.013,(1,))(f+4),1.),under=fxr((1,),'ch',.6),skip=('front',))
-SH['1_close']=Shot(n=17,t0=9,mk=charge,state=st(A=lambda f:dict(power=ramp(f,(8,1.),(25,1.5)))),eye=lambda m,f:V(-1.5,2.6,68-36*sm(lin(f,9,27))),look=lambda m,f:V(-.4,8.6-.3*sm(lin(f,9,26)),0),fov=36,roll=lambda f:-3+.2*f,bg='g_track',g=.62,x0=2000,rise=.2,os=1.6,cam2=lambda f:(*jar(None,'ch',0,28,.008)(f+9),1.),under=fxr((0,1),'ch',.5),skip=('front',))
+def tread(m,i,k,a,b):
+    """the footfall inside this shot: the camera lies in the grass beside it"""
+    L=[q for q in treads(m[i],(k,i),0,28) if a<=q[0]<=b] or treads(m[i],(k,i),0,28)[:1];return L[0]
+def boot(i,k,a,b,d): return dict(eye=lambda m,f:tread(m,i,k,a,b)[1]+V(5.4*d,.75,5.2),look=lambda m,f:tread(m,i,k,a,b)[1]+V(-1.6*d+.35*d*(f-a),3.4,-.4))
+fxb=lambda i,k,s_,cl=0:(lambda p,f,pr,m:(pound(p,f,pr,m,k,0,28,s_,(i,)),cl and f>=tread(m,i,k,*cl)[0] and clods(p,f,9,6+i,tread(m,i,k,*cl)[0])))
+ONES=range(0,40)
+SH['1_footA']=Shot(n=7,t0=5,mk=launch,only='A',hits=ONES,state=st(A=dict(power=1.2)),**boot(0,'lA',6,10,1),fov=62,roll=9,bg='g_track',g=.95,x0=600,rise=.12,os=1.45,cam2=lambda f:(*jar(None,'lA',0,20,.03,(0,))(f+5),1.),fx=fxb(0,'lA',.38,(6,10)),skip=('front',))
+SH['1_footB']=Shot(n=5,t0=9,mk=launch,only='B',hits=ONES,**boot(1,'lB',9,13,-1),fov=62,roll=-10,bg='g_track',g=.95,x0=2600,rise=.12,os=1.45,cam2=lambda f:(*jar(None,'lB',0,20,.03,(1,))(f+9),1.),fx=fxb(1,'lB',.40,(9,13)),skip=('front',))
+SH['1_runA']=Shot(n=10,t0=1,mk=charge,only='A',hits=ONES,state=st(A=dict(power=1.25)),eye=lambda m,f:V(hp(m,0,6)+16.+.5*(f-1),1.1,5.2),look=lambda m,f:hx(m,0,f,'Spine1')*[1,.72,1]+V(0,.8+.5*(f-1)*.4,-1.4),fov=56,roll=lambda f:8-.6*f,bg='g_track',g=.9,x0=900,rise=.14,os=1.5,cam2=lambda f:(*jar(None,'ch',0,28,.02,(0,))(f+1),1.),under=lambda p,f,pr,m:pound(p,f,pr,m,'ch',0,28,.6,(0,)),skip=('front',))
+SH['1_both']=Shot(n=7,t0=11,mk=charge,hits=ONES,state=st(A=dict(power=1.2)),eye=lambda m,f:V(hp(m,0,17)-5.,1.3,16.),look=lambda m,f:V(hp(m,0,17)+8.,8.4,-1),fov=52,roll=-6,bg='g_track',g=.8,x0=1500,rise=.16,os=1.5,blur=(0,lambda f:.12),cam2=lambda f:(*jar(None,'ch',0,28,.02,(0,))(f+11),1.),fx=lambda p,f,pr,m:pound(p,f,pr,m,'ch',0,28,.5),skip=('front',))
+SH['1_overB']=Shot(n=7,t0=15,mk=charge,hits=ONES,state=st(A=dict(power=1.35,eyes=1.4)),eye=lambda m,f:hx(m,1,f,'Spine1')+V(7.6,-.6,5.6),look=lambda m,f:hx(m,1,f,'Spine1')+V(-9,-1.2,-.6),fov=54,roll=10,bg='g_track',g=.85,x0=2300,rise=.14,os=1.5,cam2=lambda f:(*jar(None,'ch',0,28,.014)(f+15),1.),under=lambda p,f,pr,m:pound(p,f,pr,m,'ch',0,28,.5,(0,)),skip=('front',))
+SH['1_close']=Shot(n=8,t0=19,mk=charge,hits=ONES,state=st(A=lambda f:dict(power=ramp(f,(8,1.),(25,1.5)))),eye=lambda m,f:V(hp(m,0,f)*.7-10.,1.8,15.5-.25*(f-18)),look=lambda m,f:V(mx(m,f)*.5+hp(m,0,f)*.5+4.,11.6,-.5),fov=60,roll=lambda f:-9+.4*(f-18),bg='g_track',g=.8,x0=2000,rise=.14,os=1.5,cam2=lambda f:(*jar(None,'ch',0,28,.016)(f+19),1.+.006*f),fx=lambda p,f,pr,m:pound(p,f,pr,m,'ch',0,28,.45),skip=('front',))

@@ -181,7 +181,7 @@ def _star(x,y,a,un,q,k,arms,core=1.):
 def clash(p,x,y,un,age,seed,ang=0,floor=None,size=1.):
     """metal on metal; ang = direction of the blow (the flash lies across it)"""
     if not 0<=age<LIFE['clash']: return
-    un=un*size;q=rng(seed);a=math.radians(ang);t=a+math.pi/2+q.uniform(-.15,.15);fl=y+un*8 if floor is None else floor
+    un=un*size*.70;q=rng(seed);a=math.radians(ang);t=a+math.pi/2+q.uniform(-.15,.15);fl=y+un*8 if floor is None else floor
     for i in range(54):                                        # the long fan, thrown off both ends of the contact
         s=1 if i%2 else -1;b=t+(0 if s>0 else math.pi)+q.gauss(0,.62);v=un*(q.uniform(1.6,3.4) if i%4==0 else q.uniform(.7,2.2));l=q.uniform(8,14.5)
         _spark(p,x,y,un,age-q.uniform(.3,1.6),l,v,b,un*q.uniform(.07,.2),q.uniform(1.8,3.6),un*.075,fl)
@@ -328,7 +328,7 @@ def ringwave(img,x,y,un,age,gy=None,flat=.2,reach=30.,seed=7,power=1.):
     H,W=img.shape[:2];gy=y if gy is None else gy;e=1-math.exp(-(age+.8)/5.);k=1-age/LIFE['ringwave'];R=un*reach*e;src=np.asarray(img,np.float32)
     yy,xx=np.mgrid[0:H,0:W].astype(np.float32);d=np.hypot(xx-x,yy-y);w=un*(1.6-.7*e);u=(d-R)/w;s=np.exp(-u*u)*u*un*.9*k*power
     out=cv2.remap(src,xx-(xx-x)/(d+1)*s,yy-(yy-y)/(d+1)*s,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
-    m=np.exp(-((d-R-w*.2)/(w*.30))**2)*.30*k*power;out=out*(1-m[...,None])+255*m[...,None]     # a hairline of light on the crest
+    m=np.exp(-((d-R-w*.2)/(w*.30))**2)*.05*k*power;out=out*(1-m[...,None])+255*m[...,None]     # barely a breath of light on the crest: a drawn circle looks like a sticker
     p=Pen(img);q=rng(seed);f2=max(flat,.42)
     for lag,wd,c,al,n in ((.16,1.5,TURF[0],.55,9),(.0,1.15,(236,240,196),.95,13),(.07,.45,(255,255,240),.95,11)):
         for i in range(n):

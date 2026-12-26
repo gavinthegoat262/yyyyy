@@ -47,7 +47,7 @@ MEET=14
 def meet():
     """both at a dead run, both leave the ground, two right fists arrive in the same place; the air breaks and throws them back on their heels"""
     HITS.clear();g=rec;T=MEET;lean=lambda k:[('LowerBack',Z3,lambda t:-15*k*(1-sm(lin(t,5,10)))),('Neck',Z3,lambda t:18*k*(1-sm(lin(t,5,10))))]
-    a=Over(Take(A,1,g('09_06'),[(-4,38),(14,140)],ex=.4),lean(1));b=Over(Take(Bb,-1,g('09_06'),[(-6,38),(12,140)],ex=.4,mirror=True),lean(-1))
+    a=Over(Take(A,1,g('09_06'),[(-4,38),(14,140)],ex=.4),lean(1)[:1]+[('Neck',Z3,lambda t:-9*(1-sm(lin(t,6,10))))]+[(q+j,Z3,lambda t,k=k:k*(1-sm(lin(t,5,9)))) for q in('Left','Right') for j,k in(('Arm',-26),('ForeArm',-16))]);b=Over(Take(Bb,-1,g('09_06'),[(-6,38),(12,140)],ex=.4,mirror=True),lean(-1))
     a1=Take(A,1,g('14_01'),[(-2,2784),(5,2796),(9,2816),(12,2838),(14,2852),(16,2860),(20,2870),(34,2900)],face_at=(2856,'RightHand'),plant=False)
     a1=Over(a1,[('Spine',Z3,curve((3,0),(9,14),(12,2),(14,-16),(17,-4),(20,0))),('Spine',Y3,curve((3,0),(10.5,-36),(13,-8),(14.6,22),(18,6))),('LowerBack',Y3,curve((3,0),(10,-22),(12.6,16),(18,0)))])
     b1=Take(Bb,-1,g('14_01'),[(0,2262),(7,2288),(11,2302),(14,2314),(16,2320),(21,2360)],face_at=(2314,'RightHand'),plant=False)
@@ -102,7 +102,7 @@ def ring(p,x,y,gy,un,age,reach=22.,flat=.17,seed=7):
     """pressure wave, flat: broken pale arcs racing outwards on the grass and thinner ones in the air. goes behind the mechs, so the metal stays rigid"""
     if not 0<=age<16: return
     e=1-math.exp(-(age+.9)/4.5);k=1-age/16;q=random.Random(seed)
-    for cy,fl,n,al,wd in((gy,flat,18,.85,1.),(y,1.,11,.6,.45)):
+    for cy,fl,n,al,wd in((gy,flat,18,.7,1.),):
         for i in range(n):
             a0=(i+q.uniform(-.2,.2))/n*math.tau;sp=math.tau/n*q.uniform(.45,.95)*(.4+.6*k);R=un*reach*e*q.uniform(.9,1.06);w=un*q.uniform(.25,.85)*k*wd;P=[];Q=[]
             for j in range(15):
@@ -122,6 +122,9 @@ def st(f):
     r=lambda T:max([0.]+[1-.45*(f-t) for t in T if 0<=f-t<2]);return dict(A=dict(dmg=1 if f>=26 else 0,power=1.+.4*max(math.exp(-((f-t)/3.)**2) for t in(7,18,33,46))-.5*(1 if 53<=f<58 else 0),eyes=.55 if 53<=f<60 or f>=74 else 1.15,rattle=r((53,74))),B=dict(dmg=1 if f>=7.6 else 0,eyes=.5 if 7<=f<10 or 18<=f<22 or 33<=f<37 else 1.15,rattle=r((7,18,33))))
 # ---------------------------------------------------------------- shots
 st0=lambda f:dict(A=dict(dmg=0,power=1.2+.3*sm(lin(f,6,MEET)),eyes=1.3,rattle=.8*(MEET<=f<MEET+2)),B=dict(dmg=0,eyes=1.3,rattle=.8*(MEET<=f<MEET+2)))
+def fxrunA(p,f,pr,m):
+    for i,(t,sd) in enumerate(((1,'Left'),(4.5,'Right'))):
+        if f>=t: burst_at(p,pr,m[0].joint(t,sd+'ToeBase'),f-t,40+i,.4,-.3)
 def fxrun(p,f,pr,m):
     for i,(t,w,sd) in enumerate(((1,0,'Left'),(4.5,0,'Right'),(8.2,0,'Left'),(2.6,1,'Right'),(6,1,'Left'),(8.8,1,'Right'))):
         if f>=t: burst_at(p,pr,m[w].joint(t,sd+'ToeBase'),f-t,40+i,.36 if t<8 else .5,-.3 if w==0 else .3)
@@ -133,12 +136,12 @@ def fxfists(p,f,pr,m):
 PX=np.array([0,15.6,0.])
 FR=lambda P,o:(lambda m,f:(P(m,f) if callable(P) else P)+np.array(o(f) if callable(o) else o,float))
 kick=lambda T,a=.012:(lambda f:tuple(sum(c) for c in zip(*[shake(f,t,a,5) for t in T]))+(1.,))
-# over the silver flank, CINDER coming straight down the lens
-SH['2_run']=Shot(n=8,t0=1,mk=meet,rise=.1,eye=lambda m,f:np.array([hp(m,1,f)+6.6,3.2+.12*f,8.6]),look=lambda m,f:np.array([hp(m,1,f)-9.,10.4+.15*f,-1.5]),fov=60,roll=lambda f:9-.5*f,os=1.45,bg='g_meadow',g=.72,x0=900,skip=('front',),state=st0,under=fxrun,cam2=kick((1,4,7),.012))
+# CINDER straight down the lens, boots first
+SH['2_run']=Shot(n=8,t0=1,only='A',mk=meet,rise=.1,eye=lambda m,f:np.array([hp(m,0,f)+17.-.9*f,7.5-.2*f,4.2]),look=lambda m,f:hx(m,0,f,'Spine')*[1,.7,1]+[.8,4.4+.1*f,0],fov=58,roll=lambda f:9-.5*f,os=1.45,bg='g_meadow',g=.72,x0=900,skip=('front',),state=st0,under=fxrunA,cam2=kick((1,4,7),.012))
 # from under his right hip: the fist goes over us, ARGENT falls out of the sky at it
-SH['2_clash']=Shot(n=10,t0=8,mk=meet,stop=[(MEET,3)],hits=(MEET-1,),neg=(MEET,),rise=.1,eye=lambda m,f:np.array([hp(m,0,f)-3.6+.12*(f-8),4.6+.45*(f-8),11.2]),look=lambda m,f:np.array([1.6,14.6+.1*(f-8),-1.]),fov=58,roll=lambda f:-11+.8*(f-8),os=1.4,bg='g_meadow',g=.72,x0=2100,skip=('front',),state=st0,under=both(waves((MEET,)),fxrun),fx=lambda p,f,pr,m:hit2(p,f,pr,m),cam2=lambda f:(*jolt(f+8),1.))
+SH['2_clash']=Shot(n=10,t0=8,mk=meet,stop=[(MEET,3)],hits=(MEET-1,),neg=(MEET,),rise=.1,eye=lambda m,f:np.array([hp(m,0,f)-5.2+.12*(f-8),8.+.35*(f-8),11.4]),look=lambda m,f:np.array([1.2,14.6+.15*(f-8),-1.]),fov=58,roll=lambda f:-11+.8*(f-8),os=1.4,bg='g_meadow',g=.72,x0=2100,skip=('front',),state=st0,under=both(waves((MEET,)),fxrun),fx=lambda p,f,pr,m:hit2(p,f,pr,m),cam2=lambda f:(*jolt(f+8),1.))
 # knuckle to knuckle, in the lens
-SH['2_fists']=Shot(n=6,t0=14,mk=meet,slow=[(0,.05),(3,.5),(6,1.5)],eye=lambda m,f:PX+[3.1,-2.9,7.6],look=lambda m,f:PX+[-.35,-.1,0],fov=56,roll=lambda f:10-3*(f-14),os=1.4,bg='g_coast',g=.8,x0=2600,skip=('front',),state=st0,under=lambda p,f,pr,m:starM(p,f,pr,1.5),fx=fxfists,cam2=lambda f:(*shake(f*3,0,.02,14),1.+.05*f))
+SH['2_fists']=Shot(n=6,t0=14,mk=meet,slow=[(0,.05),(3,.5),(6,1.5)],eye=lambda m,f:PX+[2.8,-2.6,6.4],look=lambda m,f:PX+[-.4,.2,0],fov=56,roll=lambda f:10-3*(f-14),os=1.4,bg='g_coast',g=.8,x0=2600,skip=('front',),state=st0,under=lambda p,f,pr,m:starM(p,f,pr,1.5),fx=fxfists,cam2=lambda f:(*shake(f*3,0,.02,14),1.+.05*f))
 SK=20.
 def skid(p,f,pr,m,b=SK):
     """heels plough the turf open"""
@@ -155,9 +158,9 @@ def fxshock2(p,f,pr,m):
     for w,l in((0,.5),(1,-.5)):
         for k,sd in enumerate(('Left','Right')): burst_at(p,pr,m[w].joint(SK-.6,sd+'ToeBase'),f-SK+.6,60+w*2+k,.4,l)
 # on the turf behind his heels: he is thrown back into the lens, CINDER lands beyond
-SH['2_shock']=Shot(n=15,t0=15.6,mk=meet,rise=.14,eye=lambda m,f:np.array([hp(m,1,27)+8.4,1.5+.05*(f-15),8.2]),look=lambda m,f:np.array([hp(m,1,f)*.6+hp(m,0,f)*.4-1.,8.2-.12*(f-15),-.5]),fov=62,roll=lambda f:-9+.35*(f-15),os=1.5,bg='g_coast',g=.7,x0=1500,skip=('front',),state=st0,under=fxshock,fx=fxshock2,cam2=lambda f:(shake(f,5,.022,9)[0],shake(f,5,.022,9)[1],1.))
+SH['2_shock']=Shot(n=15,t0=15.6,mk=meet,rise=.14,eye=lambda m,f:np.array([hp(m,1,27)+10.5,1.3+.05*(f-15),9.4]),look=lambda m,f:np.array([hp(m,1,f)*.6+hp(m,0,f)*.4-1.,8.2-.12*(f-15),-.5]),fov=42,roll=lambda f:-9+.35*(f-15),os=1.5,bg='g_coast',g=.7,x0=1500,skip=('front',),state=st0,under=fxshock,fx=fxshock2,cam2=lambda f:(shake(f,5,.022,9)[0],shake(f,5,.022,9)[1],1.))
 wide_=lambda f:1-sm(lin(f,-1.5,3))
-SH['2_combo']=Shot(hits=(-2,7,),rise=.1,n=12,t0=-5,under=under2,mk=trade,eye=lambda m,f:np.array([hp(m,1,2)*.5+hp(m,1,f)*.5+4.6,3.+.35*(f+5),9.6]),look=lambda m,f:hx(m,0,f,'Spine')*[.6,.35,.6]+hx(m,1,f,'Spine')*[.4,.65,.4]+[-1.,-.4,0],fov=60,roll=9,os=1.35,bg='g_coast',g=.62,x0=900,run=lambda f:12*f,cam2=lambda f:(jolt(f-5)[0]+shake(f,3,.018,7)[0],jolt(f-5)[1]+shake(f,3,.018,7)[1],1.),fx=hit2,state=st)
+SH['2_combo']=Shot(hits=(-2,7,),rise=.1,n=12,t0=-5,under=under2,mk=trade,eye=lambda m,f:np.array([hp(m,1,2)*.5+hp(m,1,f)*.5+4.6,3.+.35*(f+5),9.6]),look=lambda m,f:hx(m,0,f,'Spine')*[.6,.35,.6]+hx(m,1,f,'Spine')*[.4,.65,.4]+[-1.,-.4,0],fov=53,roll=9,os=1.35,bg='g_coast',g=.62,x0=900,run=lambda f:12*f,cam2=lambda f:(jolt(f-5)[0]+shake(f,3,.018,7)[0],jolt(f-5)[1]+shake(f,3,.018,7)[1],1.),fx=hit2,state=st)
 sw_=lambda f:sm(lin(f,9.5,16.5))
 def chain(o,w):
     """beside the first punch, then round behind his shoulder to the second without cutting"""
@@ -190,4 +193,4 @@ def rut(p,f,pr,m):
         p.poly(side(-1.5)+side(1.5)[::-1],(142,105,72));p.poly(side(-1)+side(1)[::-1],(74,52,42))
 hr=lambda m,f:smooth(lambda q:m[0].joint(max(q,0),'Hips'),f,2)
 stR=lambda f:dict(A=dict(dmg=1,power=.55+.7*sm(lin(f,38,45)),eyes=.35 if f<34 else 1.4*sm(lin(f,34,40)),rattle=max([0.]+[.9-.4*(f-b) for b in ROLLS if 0<=f-b<2])))
-SH['2_roll']=Shot(n=46,mk=tumble,only='A',hits=ROLLS,under=both(rut,fxr),rise=.2,os=1.55,eye=lambda m,f:np.array([-47.-4*sm(lin(f,24,46)),2.2+1.2*sm(lin(f,20,40)),m[0].joint(40,'Hips')[2]+21.-5.5*sm(lin(f,25,41))]),look=lambda m,f:hr(m,f)*[1,.55,1]+[-1.5,3.9+3.2*math.exp(-((f-19)/4.5)**2),0],fov=46,roll=lambda f:-8+11*sm(lin(f,6,34)),bg='g_cove',g=.6,x0=2900,skip=('front',),cam2=lambda f:(sum(shake(f,b,.026,8)[0] for b in ROLLS),sum(shake(f,b,.026,8)[1] for b in ROLLS),1.),blur=(0,lambda f:.24*(1-lin(f,14,23))),state=stR)
+SH['2_roll']=Shot(n=46,mk=tumble,only='A',hits=ROLLS,under=both(rut,fxr),rise=.2,os=1.55,eye=lambda m,f:np.array([-47.-4*sm(lin(f,24,46)),2.2+1.2*sm(lin(f,20,40)),m[0].joint(40,'Hips')[2]+21.-5.5*sm(lin(f,25,41))]),look=lambda m,f:hr(m,f)*[1,.55,1]+[-1.5,3.9+3.2*math.exp(-((f-19)/4.5)**2),0],fov=46,roll=lambda f:-8+11*sm(lin(f,6,34)),bg='g_cove',g=.6,x0=2900,skip=('front',),cam2=lambda f:(sum(shake(f,b,.026,8)[0] for b in ROLLS),sum(shake(f,b,.026,8)[1] for b in ROLLS),1.+.5*(1-sm(lin(f,1,15)))),blur=(0,lambda f:.24*(1-lin(f,14,23))),state=stR)

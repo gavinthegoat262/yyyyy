@@ -322,8 +322,8 @@ def sward(p, m, seed, tufts=15000, flowers=26000):
     for i in np.nonzero(ok)[0]: c = 5 if hue[i] > .15 else 6 if hue[i] > -.25 else 7; P.setdefault((c, int(E[i] / 60)), skia.Path()).addCircle(float(X[i]), float(y2[i]), float(max(.8, F / E[i] * g.uniform(.07, .13))))
     pal = {0: '#527c42', 1: '#a9c377', 2: '#6a9450', 5: '#efe39a', 6: '#f4f3ea', 7: '#c79fc4'}
     for (c, b), a in sorted(P.items(), key=lambda t: -t[0][1]): p.c.drawPath(a, skia.Paint(Color4f=skia.Color4f(*(float(v) / 255 for v in airy(C(pal[c]), b * 60 + 30)), .75 if c < 3 else .95), AntiAlias=True))
-def drawn(m, H, seed, walls=(), stones=60, houses=(), light=None):
-    p = Pen(H); R = random.Random(seed); J = []; sward(p, m, seed)
+def drawn(m, H, seed, walls=(), stones=60, houses=(), light=None, sown=1.):
+    p = Pen(H); R = random.Random(seed); J = []; sward(p, m, seed, int(15000 * sown), int(26000 * sown))
     for i, w in enumerate(walls): J.append((max(q[1] for q in w), lambda w=w, i=i: wall(p, m, w, seed * 31 + i)))
     for i in range(stones):                                  # loose families of stones, most of them small
         x = R.uniform(0, W); D = 85 * (6.5 ** R.random())
@@ -334,6 +334,13 @@ def drawn(m, H, seed, walls=(), stones=60, houses=(), light=None):
     return p.rgba()
 
 # ------------------------------------------------------------------ assembly
+MUTED = ('g_cove', 'g_track')                               # painted quieter in the plate itself; the other views are graded in film.py
+def quiet(a, name):
+    """greyer, a softer range of values, a little out of focus, so the figures own the frame"""
+    if name not in MUTED: return a
+    a = a.astype(f32); al = a[..., 3:] / 255 if a.shape[2] == 4 else np.ones(a.shape[:2] + (1,), f32); c = a[..., :3]; l = c @ np.array([.3, .59, .11], f32); c = l[..., None] + (c - l[..., None]) * .75; c = 168 + (c - 168) * .80 + np.array([1, 3, 5], f32)
+    p = np.dstack([c * al, al]); p = cv2.GaussianBlur(np.concatenate([p[:, -8:], p, p[:, :8]], 1), (0, 0), 1.3)[:, 8:-8]; k = p[..., 3:]; c = p[..., :3] / np.maximum(k, 1e-4)
+    return np.dstack([c, k * 255]) if a.shape[2] == 4 else np.clip(c, 0, 255).astype(np.uint8)
 def put(dst, data, params):
     """whole file or nothing: readers never see a half-written plate"""
     tmp = os.path.join(os.path.dirname(dst), '.tmp_%d_' % os.getpid() + os.path.basename(dst)); assert cv2.imwrite(tmp, data, params); os.replace(tmp, dst)
@@ -417,11 +424,11 @@ def run(name):
     import time; t = time.time(); out = lambda s: os.path.join(TEX, f'h_{name}_{s}'); tick = lambda s: print(name, s, round(time.time() - t), 's', flush=True)
     if name == 'g_sea': return sea_view(name, out, tick)
     H, hz, heads, m, small, _ = view(name); parts = os.environ.get('PARTS', 'sky,far,near').split(',')
-    if 'sky' in parts: put(out('sky.jpg'), sky(name, H, hz)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 94]); tick('sky')
+    if 'sky' in parts: put(out('sky.jpg'), quiet(sky(name, H, hz), name)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 94]); tick('sky')
     if 'far' in parts:
-        paint, top = farlayer(hz, heads); top = max(0, top); a = brush(panorama(paint, top, H), 5, .7); a[..., 3] *= 255; png(out('far.png'), full(a, top, H)); tick('far')
+        paint, top = farlayer(hz, heads); top = max(0, top); a = brush(panorama(paint, top, H), 5, .7); a[..., 3] *= 255; png(out('far.png'), quiet(full(a, top, H), name)); tick('far')
     if 'near' in parts:
-        top = hz - 60; a = panorama(m.paint, top, H); b = drawn(m, H, 100 + len(name), **small)[top:]; b[..., 3] /= 255; a = brush(over(a, b), 6); a[..., 3] *= 255; png(out('near.png'), full(a, top, H)); tick('near')
+        top = hz - 60; a = panorama(m.paint, top, H); b = drawn(m, H, 100 + len(name), sown=.3 if name in MUTED else 1., **small)[top:]; b[..., 3] /= 255; a = brush(over(a, b), 6); a[..., 3] *= 255; png(out('near.png'), quiet(full(a, top, H), name)); tick('near')
     f = out('front.png'); png(f, np.zeros((H, W, 4), f32)); store(name, H, hz); tick('done')
 
 if __name__ == '__main__':
