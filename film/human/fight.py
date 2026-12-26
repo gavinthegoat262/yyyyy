@@ -65,7 +65,7 @@ class Shot:
         t=f+s.t0;c=0
         for a,n in s.stop or ():
             if t<=a+c: break
-            if t<=a+c+n: return a+.5*(t-a-c)/(n+1)-s.t0
+            if t<=a+c+n: return a+.7*(t-a-c)/(n+1)-s.t0
             c+=n
         return f-c
     def jam(s,f):
@@ -95,7 +95,7 @@ def smooth(fn,f,r=3): return np.mean([fn(f+i) for i in range(-r,r+1)],0)
 SH={};SL=LAND+9
 near=lambda t,T,a,b:any(a<=t-q<b for q in T)
 f0=lambda f:dict(A=('set','set'),B=('set','set'))
-SH['1wide']=Shot(n=50,t0=2,mk=walkin,eye=lambda m,f:np.array([-6.+.05*f,5.2,56-.26*f]),look=lambda m,f:np.array([-1.4+.03*f,8.6-.012*f,.3]),fov=35,roll=3,bg='coast',g=.66,x0=560,skip=('front',),face=f0)
+SH['1wide']=Shot(n=37,t0=15,mk=walkin,eye=lambda m,f:np.array([-6.+.05*f,5.2,56-.26*f]),look=lambda m,f:np.array([-1.4+.03*f,8.6-.012*f,.3]),fov=35,roll=3,bg='coast',g=.66,x0=560,skip=('front',),face=f0)
 SH['2eyesA']=Shot(n=14,mk=stare,eye=lambda m,f:m[0].joint(7,'Head')+[15,.1,5.5],look=lambda m,f:m[0].joint(7,'Head')+[0,.22,.2],fov=12,bg='close',g=.8,x0=1500,cam2=lambda f:(-20+3*f,0,1.0+.007*f),face=lambda f:dict(A=('set','set' if f<7 else 'grit')),drawn=lambda f:float(np.interp(f,[0,4,9,14],[-3,-2,4,4.5])),shadow=0,only='A')
 SH['3eyesB']=Shot(n=12,mk=glare,eye=lambda m,f:m[1].joint(6,'Head')+[-15,-.4,6.5],look=lambda m,f:m[1].joint(6,'Head')+[-.2,.22,.1],fov=12.5,bg='close',g=.8,x0=3600,cam2=lambda f:(20-3*f,0,1.0+.007*f),face=lambda f:dict(B=('set','set') if f<5 else ('set','grit')),drawn=lambda f:float(np.interp(f,[0,6,12],[-4,2,3])),shadow=0,only='B')
 def fxd(p,f,pr,m):
@@ -131,7 +131,7 @@ def fxf(p,f,pr,m):
     if 13<=f<21: R=random.Random(5);x,y=pr(m[0].joint(13,'LeftFoot')*[1,0,1]);impact.dust(p,x-20,y+10,120,int(f)-13,5)
     if 15<=f<20: x,y=pr(m[1].joint(19,'Head')+[0,.6,0]);rays(p,x,y,26,620,f,al=.55,w=.007)
     auto(p,f,pr,m)
-SH['8finish']=Shot(rise=.12,n=27,mk=finish,stop=[(20,3)],t0=5,eye=lambda m,f:np.array([fx_(m,f)+3,5.,40-.4*min(f,20)]),look=lambda m,f:np.array([fx_(m,f),8.6+1.4*sm(lin(f,14,20))+2.4*sm(lin(f,20,26)),0]),fov=33,roll=6,os=1.25,bg='bluff',g=.72,x0=600,front=2560,neg=(20,),cam2=lambda f:(*shake(f+5,21,.017,10),1.+.05*sm(lin(f+5,20,22))),fx=fxf,face=lambda f:dict(A=('set','grit' if f<16 else 'open'),B=('hit','open') if f>=20 else ('set','grit')))
+SH['8finish']=Shot(rise=.12,n=23,mk=finish,stop=[(20,3)],t0=9,eye=lambda m,f:np.array([fx_(m,f)+3,5.,40-.4*min(f,20)]),look=lambda m,f:np.array([fx_(m,f),8.6+1.4*sm(lin(f,14,20))+2.4*sm(lin(f,20,26)),0]),fov=33,roll=6,os=1.25,bg='bluff',g=.72,x0=600,front=2560,neg=(20,),cam2=lambda f:(*shake(f+9,21,.017,10),1.+.05*sm(lin(f+9,20,22))),fx=fxf,face=lambda f:dict(A=('set','grit' if f<16 else 'open'),B=('hit','open') if f>=20 else ('set','grit')))
 def fxu(p,f,pr,m):
     strokes(p,f,1-lin(f,SL,SL+12),pr)
     for h_,sz in((LAND,1.25),(SL,1.)):  # cracks run out from where he hit, flattened by the view
