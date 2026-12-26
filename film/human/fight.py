@@ -247,6 +247,7 @@ def frame(S,sh,m,f,cache):
         p=Pen(img)
         for lo,c0,mn,mx in cache['feet']:
             q=1-lin(lo,.5,2.2)
+            if S.project(np.array([[mn[0]-2,0,mn[2]-2],[mx[0]+2,0,mn[2]-2],[mn[0]-2,0,mx[2]+2],[mx[0]+2,0,mx[2]+2]]))[:,2].min()<1: continue  # behind the lens
             if q>0: y=min(lo,.25)+.06;g_=[pr(np.array([c0[0]+math.cos(a)*(mx[0]-mn[0]+1.5)*.5*q,y,c0[2]+math.sin(a)*(mx[2]-mn[2]+1.3)*.5*q])) for a in np.linspace(0,2*np.pi,28,False)];p.poly([(x_[0],x_[1]) for x_ in g_],(70,96,72),.95)
         img=p.over(img)
     if sh.under and not neg: p=Pen(img);sh.under(p,tc,pr,m);img=p.over(img)
