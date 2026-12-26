@@ -214,6 +214,30 @@ class Steps(Mover):
             o=np.array([np.interp(f,s.F,O[:,i]) for i in range(3)])/s.scale
             if np.linalg.norm(o)>.01: G=s.fk(M,r);h=s.ix(sd+'Foot');keep=M[h].copy();M,_,_,_=s.bend(M,r,sd+'UpLeg',sd+'Leg',sd+'Foot',G[h]+o);M[h]=M[s.ix(sd+'ToeBase')]=keep
         s.pc[k]=(M,r,gap);return s.pc[k]
+class Loose(Mover):
+    """nothing above the hips arrives together: the ribs trail the hips, the head and arms trail the ribs, the hands come last, and all of it swings a little past and settles.
+    every bone follows its own recorded turn like a weight on a damped spring; close to a contact the spring is stiff so blows still land where they were aimed"""
+    LAG=(('LowerBack',.35),('Spine1',.8),('Spine',.6),('Neck',1.2),('Head',1.7),('Shoulder',1.),('ForeArm',1.7),('Arm',1.25),('Hand',2.1),('Finger',2.3),('Thumb',2.3))
+    def __init__(s,p,hits=(),k=1.,zeta=.48):
+        s.init(p.a,p.face);s.p,s.hits,s.k,s.zeta=p,list(hits),k,zeta;s.grips=();s.aims=();G={}
+        for i,n in enumerate(p.h.names):
+            for key,l in s.LAG:
+                if key in n: G.setdefault(l,[]).append(i);break
+        s.grp=[(l*k,np.array(v)) for l,v in G.items()]
+    def grip(s,f): return s.p.grip(f)
+    def free(s,f): return float(min([1.]+[1-sm(lin(f,t-2.6,t-.4)) if f<t else sm(lin(f,t+.9,t+3.2)) for t in s.hits]))
+    def solve(s,f):
+        k=round(f,3)
+        if k in s.pc: return s.pc[k]
+        M,r,gap=s.p.solve(f);w=s.free(f)
+        if w>.01:
+            M=M.copy();g=math.floor(f*2)/2;n=20;T=[g-i*.5 for i in range(n)];U=np.stack([s.p.solve(t)[0] for t in T]);now=M.copy()
+            for lag,ix in s.grp:
+                wn=2*s.zeta/lag;wd=wn*math.sqrt(1-s.zeta**2);tau=f-np.array(T);h=np.exp(-s.zeta*wn*tau)*np.sin(wd*tau)
+                if abs(h.sum())<1e-6: continue
+                h/=h.sum();q=np.einsum('bji,tbjk->tbik',now[ix],U[:,ix]);v=RT.from_matrix(q.reshape(-1,3,3)).as_rotvec().reshape(n,len(ix),3);x=(h[:,None,None]*v).sum(0)*w
+                L=np.linalg.norm(x,axis=1,keepdims=True);x*=np.minimum(1,.75/(L+1e-9));M[ix]=now[ix]@RT.from_rotvec(x).as_matrix()
+        s.pc[k]=(M,r,gap);return s.pc[k]
 def move(q,d):
     """shift a whole chain of performances"""
     d=np.asarray(d,float)

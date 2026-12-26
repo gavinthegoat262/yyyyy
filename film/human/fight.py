@@ -34,7 +34,7 @@ LAY={}
 def deeper(im,e=300,b=110):
     """paint the meadow on below the bottom of the plate with more of the same grass, upright, the join faded over"""
     x=im.astype(np.float32);w=np.linspace(0,1,b)[:,None,None];s=im.shape[1]//3;q=np.roll(x[-e-b:],s,1);q=np.where(q[...,3:]>250,q,np.broadcast_to(x[-1:],q.shape));return np.concatenate([x[:-b],x[-b:]*(1-w)+q[:b]*w,q[b:]]).astype(np.uint8)
-def tall(k,im): return im.shape[0]-(300 if k=='near' else 0)
+def tall(k,im): return im.shape[0]-(600 if k=='near' else 0)
 def layers(n):
     have=INFO()
     if n not in have: n='meadow'
@@ -42,7 +42,7 @@ def layers(n):
         L=[]
         for k,p in(('sky',.03),('far',.16),('near',.8),('front',1.25)):
             f=TEX+f'h_{n}_{k}.'+('jpg' if k=='sky' else 'png')
-            if os.path.exists(f): im=cv2.imread(f,-1);L.append((k,p,deeper(im) if k=='near' else im))
+            if os.path.exists(f): im=cv2.imread(f,-1);L.append((k,p,deeper(deeper(im)) if k=='near' else im))
         LAY[n]=(have[n]['horizon'],L)
     return LAY[n]
 def crest(n,g,x):
@@ -145,7 +145,7 @@ def burst(p,x,y,s,age,seed,a,part=0):
         p.poly([(X-cb*ln*.5,Y-sb*ln*.5),(X-sb*w+cb*ln*.1,Y+cb*w+sb*ln*.1),(X+cb*ln*.6,Y+sb*ln*.6),(X+sb*w,Y-cb*w)],(255,250,236) if i%3 else (255,206,112))
 def jolt(f):
     x=y=0
-    for t,P,k in HITS: a,b=shake(f,t,.017*k,int(4+3*k));x+=a;y+=b
+    for t,P,k in HITS: a,b=shake(f,t,.026*k,int(5+2*k));x+=a;y+=b
     return x,y
 mid=lambda m,f,n='Hips':(m[0].joint(f,n)+m[1].joint(f,n))/2
 def smooth(fn,f,r=3): return np.mean([fn(f+i) for i in range(-r,r+1)],0)
@@ -267,7 +267,7 @@ def cam7(f): a=shake(f,LAND,.034,10);b=shake(f,SL,.024,8);return a[0]+b[0]-120*(
 SH['9flight']=Shot(hits=(LAND,SL),n=36,mk=flight,dash=lambda f:.85 if f<LAND else .5*(1-lin(f,LAND,LAND+9)),eye=lambda m,f:np.array([hb(m,f)-2-3*(1-sm(lin(f,0,LAND))),4.6,92*(28/92)**lin(f,0,LAND)+10*sm(lin(f,LAND+5,LAND+22))]),look=lambda m,f:np.array([hb(m,f),7.+5.*(1-sm(lin(f,1,LAND-1))),0]),fov=24,bg='track',g=.7,x0=0,run=lambda f:(f*120 if f<LAND else LAND*120+(f-LAND)*92-max(0,f-LAND)**2*2.2),streak=0,skip=('front',),cam2=cam7,fx=fxl,under=fxu,face=lambda f:dict(B=('hit','open' if f<LAND+4 else 'grit')),only='B')
 def fxe(p,f,pr,m):
     for i in range(5): R=random.Random(i+40);impact.dust(p,R.uniform(0,1900)-f*R.uniform(3,7),1105,R.uniform(110,170),min(13,int(3+f*.45)),i)
-SH['Aend']=Shot(skip=('front',),n=14,mk=after,turn=lambda f:(-20,-34) if f<4 else (0,44) if f<6 else (4,66) if f<10 else (10,22),eye=lambda m,f:m[0].joint(12,'Head')+[11,-2.6,13.5],look=lambda m,f:m[0].joint(12,'Head')+[.2,-1.9,0],fov=31,bg='low',g=.66,x0=2600,cam2=lambda f:(0,-14*f/30,1+.08*sm(f/30)),face=lambda f:dict(A=('set','open+' if f<4 else 'open+-' if f<8 else 'grit+-' if f<10 else 'grit+')),drawn=lambda f:float(np.interp(f,[0,8,16,26],[-5,4,5,-3])),only='A',shadow=0)
+SH['Aend']=Shot(hits=(6,8),skip=('front',),n=14,mk=after,turn=lambda f:(-20,-34) if f<4 else (0,44) if f<6 else (4,66) if f<10 else (10,22),eye=lambda m,f:m[0].joint(12,'Head')+[11,-2.6,13.5],look=lambda m,f:m[0].joint(12,'Head')*.2+m[0].joint(f,'Head')*.8+[.2,-2.9,0],fov=37,bg='low',g=.66,x0=2600,cam2=lambda f:(0,-14*f/30,1+.08*sm(f/30)),face=lambda f:dict(A=('set','open+' if f<4 else 'open+-' if f<8 else 'grit+-' if f<10 else 'grit+')),drawn=lambda f:float(np.interp(f,[0,8,16,26],[-5,4,5,-3])),only='A',shadow=0)
 SH['Zend']=Shot(n=18,t0=14,mk=after,turn=lambda f:(lambda P:next(v for t,v in reversed(P) if t<=f))([(0,(20,40)),(4,(-10,-34)),(6,(-20,-34)),(8,(6,34)),(9,(10,46)),(10,(34,20)),(13,(52,-14))]),hold=[0,2,4,6,8,9,10,12,13,15],eye=lambda m,f:m[0].joint(24,'Head')+[15,-1.2,6],look=lambda m,f:m[0].joint(24,'Head')*.6+m[0].joint(f,'Head')*.4+[0,-.55,0],fov=12.5,bg='low',g=.9,x0=3300,cam2=lambda f:(0,0,1.),gaze=lambda f:(0,0) if f<12 else (15,9),face=lambda f:dict(A=('set','grit+' if f<17 else 'open+-' if f<21 else 'set+-' if f<24 else 'set+')),drawn=lambda f:float(np.interp(f,[0,4,8,9,10,18],[-8,-8,4,9,7,7])),only='A',shadow=0)
 ORDER=list(SH);GV=np.array([[-400,0,-400],[-400,0,400],[400,0,400],[400,0,-400.]])
 def frame(S,sh,m,f,cache):

@@ -55,6 +55,8 @@ def trade():
     o=(1.7,-.6,.3);P=land(b3,'kn',74,a,'Spine1',o)
     a=Over(Low(a,curve((60,0),(65,.6),(70,2.4),(74,2.),(77,0)),-.3));hd=lambda x,y,z,g=a:(lambda f:g.p.joint(min(f,74),'Head')+np.array([x,y,z]));a.aim('n',70,hd(1.,.5,1.5),8,5.,3);a.aim('f',69.,hd(1.3,.9,-1.2),7,6.,3);a5=Take(A,1,g('81_12'),[(74,186),(78,194),(83,212),(89,234),(100,262)],face_at=230,plant=False);a=Over(shove(join(a,a5,74,78.5),74,-17,13,.4,6),struck(74,-1,'chest',1.)+[('RightArm',Z3,curve((77,0),(82,-84),(90,-100))),('RightForeArm',Z3,curve((77,0),(83,16),(90,26))),('LeftArm',Z3,curve((78,0),(84,-30),(92,-38))),('LeftForeArm',Z3,curve((78,0),(84,34),(92,42))),('Spine1',Y3,curve((77,0),(84,-22),(92,-26)))])
     fist0=drive(74,a,'Spine1',o,.25,1.);fist=lambda f,q=fist0:q(f)+np.array([3.*max(f-74.3,0),-2.*max(f-74.3,0),0]);P=fist(74);hit(74,P+[-.6,0,.3],1.5);b=reach(Blend(b,b3,58,66,plant='f',place=False),'kn',74,P,68,to=fist)
+    # folded over the kick, heels first, one hand raking the grass until he stops
+    a=Over(Low(a,curve((76,0),(78.5,1.4),(81,3.2),(90,3.)),-.1),[('LowerBack',Z3,curve((75.5,0),(77.5,-30),(80,-48),(84,-40),(90,-24))),('Neck',Z3,curve((76.5,0),(79,-14),(82,30),(90,24)))]);a.aim('n',81,lambda f,g=a:g.p.joint(f,'RightFoot')+np.array([3.4,-1.,2.2]),3.5,9,4)
     return Steps(a,-8,72),Steps(b,-8,86)
 def through(m,t,d,n=3,back=8):
     """after a blow lands the hips and chest carry on behind the fist, then he catches himself"""
@@ -97,4 +99,13 @@ def flight():
     fix=[(float(t),float(g-n)) for t,g,n in zip(T,go,now)];return None,Over(o,[('all',Z3,lambda t:float(np.interp(t,[p[0] for p in fix],[p[1] for p in fix])))])
 def after():
     """he stays standing, and it costs him"""
-    m=Take(A,1,rec('137_41'),[(0,330),(60,560)],face_at=400);m=Low(heave(m,-1.1,2.4,.26),curve((0,-.3),(6,-.5),(15,.9),(22,.7),(30,.8)));m.p.lay+=[('Spine',Y3,curve((22,0),(27,16),(34,17))),('LeftShoulder',X3,curve((23,0),(27,-16),(34,-14))),('LowerBack',Z3,curve((0,8),(3.4,13),(6,-40),(8,-54),(10,-50),(14,-26),(20,-7),(27,0))),('Spine',Z3,curve((0,7),(3.4,9),(6,-15),(10,-17),(15,-10),(26,-2))),('Neck',Z3,curve((0,9),(6,11),(15,-16),(20,-14),(27,2),(40,3))),('LeftShoulder',X3,curve((0,7),(6,9),(13,-6),(17,-4),(20,11),(24,-10),(34,-7))),('RightShoulder',X3,curve((0,-7),(6,-9),(13,6),(17,4),(20,-11),(24,10),(34,7)))];m.p.grips=();m.p.p.grips=[(0,1),(9,1),(16,.35),(40,.4)];return m,None
+    m=Take(A,1,rec('137_41'),[(0,330),(60,560)],face_at=400);m=Low(heave(m,-1.1,2.4,.26),curve((0,-.3),(6,-.5),(15,.9),(22,.7),(30,.8)));m.p.lay+=[('Spine',Y3,curve((22,0),(27,16),(34,17))),('LeftShoulder',X3,curve((23,0),(27,-16),(34,-14))),('LowerBack',Z3,curve((0,8),(3.4,13),(6,-40),(8,-54),(10,-50),(14,-26),(20,-7),(27,0))),('Spine',Z3,curve((0,7),(3.4,9),(6,-15),(10,-17),(15,-10),(26,-2))),('Neck',Z3,curve((0,9),(6,11),(15,-16),(20,-14),(27,2),(40,3))),('LeftShoulder',X3,curve((0,7),(6,9),(13,-6),(17,-4),(20,11),(24,-10),(34,-7))),('RightShoulder',X3,curve((0,-7),(6,-9),(13,6),(17,4),(20,-11),(24,10),(34,7)))];m.p.grips=();m.p.p.grips=[(0,1),(9,1),(16,.35),(40,.4)]
+    # his leg goes: down on one knee, a hand on the other
+    F=m.joint(0,'LeftFoot');N=m.joint(0,'RightFoot');o=Over(Low(m,curve((0,0),(4.5,-.2),(8,4.9),(9.5,4.3),(40,4.4)),.12))
+    o.aim('kf',7.5,F+np.array([2.6,0,-.3]),3,40,4);o.aim('kn',8,N+np.array([-3.4,.5,.2]),3.4,40,4);o.aim('f',9,lambda f:(F+np.array([2.4,4.6,-.2]))+np.array([.3,.7,.1]),3,40,4);return o,None
+
+def loosely(mk,hits=None,k=1.):
+    def go(*a,**q):
+        m=mk(*a,**q);T=list(hits) if hits is not None else [h[0] for h in HITS];return tuple(None if x is None else Loose(x,T,k) for x in m)
+    go.__name__=mk.__name__;return go
+walkin,sprint,dash,after=[loosely(q,()) for q in(walkin,sprint,dash,after)];stare,glare=[loosely(q,(),.8) for q in(stare,glare)];trade=loosely(trade,(7,18,33,53,74));finish=loosely(finish);flight=loosely(flight,(LAND,),.8)
