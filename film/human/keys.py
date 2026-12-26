@@ -169,6 +169,19 @@ class Over(Mover):
                 if s.h.par[q] in kid and q not in kid: kid.append(q)
             c[bone]=kid
         return c[bone]
+class Low(Mover):
+    """sinks or rises over feet that stay where they are: d(f) is how far the hips drop"""
+    aims=();bend=Take.bend;kids=Take.kids
+    def __init__(s,p,d,fwd=0.): s.init(p.a,p.face);s.p,s.d,s.fwd=p,d,fwd;s.grips=()
+    def grip(s,f): return s.p.grip(f)
+    def solve(s,f):
+        k=round(f,3)
+        if k in s.pc: return s.pc[k]
+        M,r,gap=s.p.solve(f);D=s.d(f)
+        if abs(D)>.02:
+            G=s.fk(M,r);M=M.copy();r=r+np.array([s.fwd*D,-D,0])/s.scale
+            for sd in('Left','Right'): h=s.ix(sd+'Foot');keep=M[h].copy();M,_,_,_=s.bend(M,r,sd+'UpLeg',sd+'Leg',sd+'Foot',G[h]);M[h]=M[s.ix(sd+'ToeBase')]=keep
+        s.pc[k]=(M,r,gap);return s.pc[k]
 class Steps(Mover):
     """nobody glides: wherever a grounded foot would slide, it stays put and then takes a step, one foot after the other"""
     aims=();bend=Take.bend;kids=Take.kids

@@ -61,12 +61,19 @@ def backdrop(n,g,hy,x,turnx,streak=0,skip=(),lift=0.,front=None,W=1920,H=1080):
 class Shot:
     def __init__(s,**k): s.__dict__.update(dict(t0=0,step=1,cam2=lambda f:(0,0,1),bg='meadow',g=.62,x0=0,run=None,streak=0,skip=(),front=None,rise=.34,fx=lambda *a:None,face=lambda f:{},neg=(),drawn=None,shadow=1,lw=.70,roll=0,dash=None,under=None,os=1.2,sun=SUN,stop=None),**k)
     def tm(s,f):
-        """hit-stop: time stands still for a moment on the big ones"""
-        if s.stop is None: return f
-        a,n=s.stop;return f if f<=a else max(a,f-n)
+        """hit-stop: time nearly stands still for a moment as a blow lands. stop: (time, extra frames), ..."""
+        t=f+s.t0;c=0
+        for a,n in s.stop or ():
+            if t<=a+c: break
+            if t<=a+c+n: return a+.5*(t-a-c)/(n+1)-s.t0
+            c+=n
+        return f-c
+    def jam(s,f):
+        """the frame shudders while time is held"""
+        u=s.tm(f)%1;return (0,0) if u<.02 else ((22,-9) if f%2 else (-19,8))
 def fxup(p,f,pr,m):
     """the uppercut leaves one clean swoosh behind the fist"""
-    if 51<=f<=54 and f!=53:
+    if 51<=f<53:
         n=12;t1=min(f,55.2);t0=max(49.6,f-2.6);T=np.linspace(t0,t1,n+1);C=np.array([pr(m[1].joint(t,'LeftHandFinger1')) for t in T],float);d=np.gradient(C,axis=0);d/=np.linalg.norm(d,axis=1)[:,None]+1e-6;nn=np.stack([-d[:,1],d[:,0]],1);k=1-lin(f,54.5,57)
         for sc,off,c,al in((1.,0,(120,112,140),.55*k),(.55,8,(196,190,214),.7*k),(.16,-20,(255,255,255),.9*k)):
             w=np.linspace(0,1,n+1)**.8*46*sc;E=C+nn*off*np.linspace(0,1,n+1)[:,None];p.poly([tuple(x) for x in E+nn*w[:,None]]+[tuple(x) for x in (E-nn*w[:,None])[::-1]],c,al)
@@ -76,7 +83,7 @@ def auto(p,f,pr,m):
     for t,P,k in HITS:
         u=f-t;x,y=pr(P);un=np.linalg.norm(pr(P+[0,1.,0])-pr(P))
         if u<0 or u>=2: pass
-        elif u==0: star(p,x,y,un*1.25*k**.6,int(t)+3,n=8,inner=.34)
+        elif u<1: star(p,x,y,un*1.25*k**.6,int(t)+3,n=8,inner=.34)
         else: star(p,x,y,un*.8*k**.6,int(t)+9,n=6,inner=.22)
         if 1<=u<11: spit(p,x,y,u*.9,11+t,1 if P[0]>m[0].joint(t,'Head')[0]-.5 and t not in(53,74) else -1,int(8*k))
 def jolt(f):
@@ -109,22 +116,22 @@ hp=lambda m,i,f:float(smooth(lambda q:m[i].joint(q,'Hips'),f,2)[0])
 hb=lambda m,f:hp(m,1,f)
 hy_=lambda m,f:float(smooth(lambda q:m[0].joint(q,'Hips'),f,3)[1])-8.2
 hx=lambda m,i,f,n='Head':smooth(lambda q:m[i].joint(q,n),f,2)
-SH['5combo']=Shot(rise=.1,n=16,t0=-4,mk=trade,eye=lambda m,f:np.array([hx(m,1,f)[0]-9.5,6.2,25-.3*f]),look=lambda m,f:np.array([hx(m,1,f)[0]-3.6,10.9,0]),fov=36,roll=-8,bg='coast',g=.7,x0=900,run=lambda f:12*f,cam2=lambda f:(*jolt(f-4),1.),fx=auto,face=fc)
-SH['5reverse']=Shot(rise=.2,n=24,mk=trade,t0=12,eye=lambda m,f:np.array([mx(m,f)+5.5,9.4,24-.12*(f-12)]),look=lambda m,f:np.array([mx(m,f)+.3,10.9-.05*(f-12),.2]),fov=39,roll=6,bg='coast',g=.8,x0=1500,run=lambda f:-8*f,cam2=lambda f:(*jolt(f+12),1.+.003*f),fx=auto,face=fc)
-SH['6upper']=Shot(rise=.2,n=24,mk=trade,t0=36,eye=lambda m,f:np.array([mx(m,f)+6,5.4+.08*(f-36),26]),look=lambda m,f:np.array([mx(m,f)+.2,10.+1.2*sm(lin(f,47,54)),0]),fov=37,roll=-7,bg='cove',g=.7,x0=2750,neg=(53,),cam2=lambda f:(*jolt(f+36),1.+.03*sm(lin(f,14,18))),fx=fxup,face=fc)
+SH['5combo']=Shot(rise=.1,stop=[(7,2)],n=18,t0=-4,mk=trade,eye=lambda m,f:np.array([hx(m,1,f)[0]-9.5,6.2,25-.3*f]),look=lambda m,f:np.array([hx(m,1,f)[0]-3.8,11.3,0]),fov=38,roll=-8,bg='coast',g=.7,x0=900,run=lambda f:12*f,cam2=lambda f:(*jolt(f-4),1.),fx=auto,face=fc)
+SH['5reverse']=Shot(rise=.2,stop=[(18,1),(33,2)],n=27,mk=trade,t0=12,eye=lambda m,f:np.array([mx(m,f)+5.5,9.4,24-.12*(f-12)]),look=lambda m,f:np.array([mx(m,f)+.3,11.5-.05*(f-12),.2]),fov=40,roll=6,bg='coast',g=.8,x0=1500,run=lambda f:-8*f,cam2=lambda f:(*jolt(f+12),1.+.003*f),fx=auto,face=fc)
+SH['6upper']=Shot(rise=.2,stop=[(53,3)],n=27,mk=trade,t0=36,eye=lambda m,f:np.array([mx(m,f)+6,5.4+.08*(f-36),26]),look=lambda m,f:np.array([mx(m,f)+.2,11.4+.9*sm(lin(f,47,54)),0]),fov=40,roll=-7,bg='cove',g=.7,x0=2750,neg=(53,),cam2=lambda f:(*jolt(f+36),1.+.03*sm(lin(f,14,18))),fx=fxup,face=fc)
 def fxk(p,f,pr,m):
     auto(p,f,pr,m)
     for i in range(14):
         b=79+i*.55;t=f-b
         if t<0: continue
         if i%3==0: R=random.Random(i);x,y=pr(m[0].joint(b,'Hips')*[1,0,0]+[-.5,0,R.uniform(-.5,2)]);impact.dust(p,x+t*9,y+10,80*R.uniform(.8,1.2),int(t),i)
-SH['7kick']=Shot(n=25,mk=trade,t0=60,eye=lambda m,f:np.array([mx(m,f,4)-1,4.9,40-.15*(f-60)]),look=lambda m,f:np.array([mx(m,f,4),9.2,0]),fov=31,roll=4,bg='coast',g=.66,x0=2900,cam2=lambda f:(jolt(f+60)[0]+shake(f,14,.016,12)[0],jolt(f+60)[1]+shake(f,14,.016,12)[1],1.02),fx=fxk,face=fc)
+SH['7kick']=Shot(n=27,stop=[(74,2)],mk=trade,t0=60,eye=lambda m,f:np.array([mx(m,f,4)-1,4.9,40-.15*(f-60)]),look=lambda m,f:np.array([mx(m,f,4),10.2,0]),fov=33,roll=4,bg='coast',g=.66,x0=2900,cam2=lambda f:(jolt(f+60)[0]+shake(f,14,.016,12)[0],jolt(f+60)[1]+shake(f,14,.016,12)[1],1.02),fx=fxk,face=fc)
 fx_=lambda m,f:float(np.mean([m[0].joint(min(q,20),'Hips')[0]*.5+m[1].joint(q,'Hips')[0]*.5 for q in np.arange(f-3,f+3.1)]))+9.*sm(lin(f,20,26))
 def fxf(p,f,pr,m):
     if 13<=f<21: R=random.Random(5);x,y=pr(m[0].joint(13,'LeftFoot')*[1,0,1]);impact.dust(p,x-20,y+10,120,int(f)-13,5)
     if 15<=f<20: x,y=pr(m[1].joint(19,'Head')+[0,.6,0]);rays(p,x,y,26,620,f,al=.55,w=.007)
     auto(p,f,pr,m)
-SH['8finish']=Shot(rise=.12,n=31,mk=finish,stop=(20,3),eye=lambda m,f:np.array([fx_(m,f)+3,5.,40-.4*min(f,20)]),look=lambda m,f:np.array([fx_(m,f),8.6+1.4*sm(lin(f,14,20))+2.4*sm(lin(f,20,26)),0]),fov=33,roll=6,os=1.25,bg='bluff',g=.72,x0=600,front=2560,neg=(20,),cam2=lambda f:(*shake(f,21,.017,10),1.+.05*sm(lin(f,20,22))),fx=fxf,face=lambda f:dict(A=('set','grit' if f<16 else 'open'),B=('hit','open') if f>=20 else ('set','grit')))
+SH['8finish']=Shot(rise=.12,n=27,mk=finish,stop=[(20,3)],t0=5,eye=lambda m,f:np.array([fx_(m,f)+3,5.,40-.4*min(f,20)]),look=lambda m,f:np.array([fx_(m,f),8.6+1.4*sm(lin(f,14,20))+2.4*sm(lin(f,20,26)),0]),fov=33,roll=6,os=1.25,bg='bluff',g=.72,x0=600,front=2560,neg=(20,),cam2=lambda f:(*shake(f+5,21,.017,10),1.+.05*sm(lin(f+5,20,22))),fx=fxf,face=lambda f:dict(A=('set','grit' if f<16 else 'open'),B=('hit','open') if f>=20 else ('set','grit')))
 def fxu(p,f,pr,m):
     strokes(p,f,1-lin(f,SL,SL+12),pr)
     for h_,sz in((LAND,1.25),(SL,1.)):  # cracks run out from where he hit, flattened by the view
@@ -152,10 +159,10 @@ def fxl(p,f,pr,m):
         t=f-SL
         if t>=0: x,y=pr(np.array([px,0,3.2]));impact.dust(p,x+ln*t*26-t*14,y+16,sz,int(t),i+80,ln)
 def cam7(f): a=shake(f,LAND,.016,8);b=shake(f,SL,.022,8);return a[0]+b[0]-120*(1-sm(lin(f,0,7))),a[1]+b[1],1+.05*sm(f/30)
-SH['9flight']=Shot(n=36,mk=flight,dash=lambda f:.85 if f<LAND else .5*(1-lin(f,LAND,LAND+9)),eye=lambda m,f:np.array([hb(m,f)-2,4.6,40]),look=lambda m,f:np.array([hb(m,f),7.+1.6*(1-sm(lin(f,3,LAND))),0]),fov=24,bg='track',g=.7,x0=0,run=lambda f:(f*120 if f<LAND else LAND*120+(f-LAND)*92-max(0,f-LAND)**2*2.2),streak=0,skip=('front',),cam2=cam7,fx=fxl,under=fxu,face=lambda f:dict(B=('hit','open' if f<LAND+4 else 'grit')),only='B')
+SH['9flight']=Shot(n=36,mk=flight,dash=lambda f:.85 if f<LAND else .5*(1-lin(f,LAND,LAND+9)),eye=lambda m,f:np.array([hb(m,f)-2,4.6,40]),look=lambda m,f:np.array([hb(m,f),7.+5.*(1-sm(lin(f,1,LAND-1))),0]),fov=24,bg='track',g=.7,x0=0,run=lambda f:(f*120 if f<LAND else LAND*120+(f-LAND)*92-max(0,f-LAND)**2*2.2),streak=0,skip=('front',),cam2=cam7,fx=fxl,under=fxu,face=lambda f:dict(B=('hit','open' if f<LAND+4 else 'grit')),only='B')
 def fxe(p,f,pr,m):
     for i in range(5): R=random.Random(i+40);impact.dust(p,R.uniform(0,1900)-f*R.uniform(3,7),1105,R.uniform(110,170),min(13,int(3+f*.45)),i)
-SH['Aend']=Shot(n=30,mk=after,eye=lambda m,f:m[0].joint(12,'Head')+[17,-4.2,7],look=lambda m,f:m[0].joint(12,'Head')+[0,-1.7,0],fov=23,bg='low',g=.66,x0=2600,cam2=lambda f:(0,-14*f/30,1+.08*sm(f/30)),face=lambda f:dict(A=('set','open' if f<9 or 16<=f<22 else 'grit' if f<16 else 'set')),drawn=lambda f:float(np.interp(f,[0,8,16,26],[-5,4,5,-3])),only='A',shadow=0)
+SH['Aend']=Shot(n=30,mk=after,eye=lambda m,f:m[0].joint(12,'Head')+[17,-4.2,7],look=lambda m,f:m[0].joint(12,'Head')+[0,-1.2,0],fov=24,bg='low',g=.66,x0=2600,cam2=lambda f:(0,-14*f/30,1+.08*sm(f/30)),face=lambda f:dict(A=('set','open' if f<13 else 'grit' if f<20 else 'set')),drawn=lambda f:float(np.interp(f,[0,8,16,26],[-5,4,5,-3])),only='A',shadow=0)
 ORDER=list(SH);GV=np.array([[-400,0,-400],[-400,0,400],[400,0,400],[400,0,-400.]])
 def frame(S,sh,m,f,cache):
     W,H=1920,1080;k=f-f%sh.step;t=sh.tm(k)+sh.t0;eye,look=np.array(sh.eye(m,t),float),np.array(sh.look(m,t),float);neg=t in sh.neg and sh.tm(k)==k
@@ -174,7 +181,7 @@ def frame(S,sh,m,f,cache):
             for sd in('Left','Right'):
                 w=np.flatnonzero(a.h.W[:NB,[a.h.names.index(sd+'Foot'),a.h.names.index(sd+'ToeBase')]].sum(1)>.5) if sd+'ToeBase' in a.h.names else np.flatnonzero(a.h.W[:NB,a.h.names.index(sd+'Foot')]>.5);Q=a.P[w];lo=Q[:,1].min();q=Q[Q[:,1]<lo+.35];cache['feet'].append((lo,q.mean(0),q.min(0),q.max(0)))
         cache['head']=[(a.n,a.G[a.head].copy(),a.mouth) for a in V];cache.update(k=(t,neg),L=ink(S,d,V,sh.sun,sh.lw*1.14/sh.os,((8,7,10),(250,250,250)) if neg else None),sh=S.shadow if sh.shadow else None)
-    dx,dy,z=sh.cam2(f)[:3];s=sh.os*z*W/S.w;M=np.array([[s,0,W/2+dx-S.w/2*s],[0,s,H/2+dy-S.h/2*s]]);M2=M.copy()*2;lay=lambda x:cv2.resize(cv2.warpAffine(x,M2,(2*W,2*H),flags=cv2.INTER_LINEAR),(W,H),interpolation=cv2.INTER_AREA)
+    dx,dy,z=sh.cam2(sh.tm(f))[:3];j_=sh.jam(f);dx+=j_[0];dy+=j_[1];s=sh.os*z*W/S.w;M=np.array([[s,0,W/2+dx-S.w/2*s],[0,s,H/2+dy-S.h/2*s]]);M2=M.copy()*2;lay=lambda x:cv2.resize(cv2.warpAffine(x,M2,(2*W,2*H),flags=cv2.INTER_LINEAR),(W,H),interpolation=cv2.INTER_AREA)
     pr=lambda P:(M@np.r_[S.project(P)[:2],1])
     if neg:
         img=np.full((H,W,3),8,np.float32);p=Pen(img);x,y=pr([q for q in HITS if q[0]==t][0][1]);rays(p,x,y,74,430,f,al=1,w=.012);img=p.over(img)
