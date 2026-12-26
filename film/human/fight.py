@@ -105,7 +105,7 @@ def smear(p,f,pr,m):
     for t in T:
         if not -1.2<=f-t<(.3 if t!=46 else .9): continue
         if int(t) not in FAST: continue
-        i,j=FAST[int(t)];n=9;q=np.linspace(f-.75,f,n);W=[m[i].joint(x,j) for x in q];C=np.array([pr(x) for x in W],float);L=np.hypot(*np.diff(C,axis=0).T).sum();u=np.linalg.norm(pr(W[-1]+[0,.62,0])-C[-1])
+        i,j=FAST[int(t)];n=9;q=np.linspace(f-(.32 if t==33 else .75),f,n);W=[m[i].joint(x,j) for x in q];C=np.array([pr(x) for x in W],float);L=np.hypot(*np.diff(C,axis=0).T).sum();u=np.linalg.norm(pr(W[-1]+[0,.62,0])-C[-1])
         if L<u*2.2: continue
         g=np.gradient(C,axis=0);g/=np.linalg.norm(g,axis=1)[:,None]+1e-6;N_=np.stack([-g[:,1],g[:,0]],1);w=(np.linspace(0,1,n)**.7*u)[:,None];c=((255,152,54),(255,206,140)) if i==0 else ((74,70,86),(150,144,170))
         p.poly([tuple(x) for x in C+N_*w]+[tuple(x) for x in (C-N_*w)[::-1]],c[0],.92)
@@ -172,7 +172,7 @@ def fxj(p,f,pr,m):
     rays(p,960,900,44,900-20*f,int(f)//2,al=.6,w=.008)
     if f>=14: x,y=pr(m[0].joint(14,'LeftFoot')*[1,0,1]);impact.dust(p,x,y+6,230,int(f)-14,8);impact.debris(p,x,y,150,int(f)-14,9)
 SH['4leap']=Shot(n=8,t0=13,mk=dash,hits=(14,),eye=lambda m,f:np.array([hp(m,0,17)+17.5-.55*(f-13),4.2,7.5]),look=lambda m,f:m[0].joint(f,'Spine')*[1,.85,1]+[0,1.4,0],fov=46,roll=9,drawn=lambda f:float(np.interp(f,[0,3,7],[-4,-10,-6])),turn=lambda f:(-30,20),bg='cove',g=.8,x0=1200,cam2=lambda f:(((int(f)%2)*2-1)*4,0,1.+.012*f),fx=fxj,face=lambda f:dict(A=('set','open')),only='A')
-fc=lambda f:dict(A=('hit','open') if 53<=f<61 or 74<=f<84 else ('set','open' if near(f,(7,18,33,46),-1,3) else 'grit'),B=('hit','open') if near(f,(7,18),0,6) or 33<=f<39 else ('set','open' if near(f,(53,74),-1,4) else 'grit'))
+fc=lambda f:dict(A=('hit','open') if 53<=f<65.5 or 74<=f<84 else ('set','open' if near(f,(7,18,33,46),-1,3) else 'grit'),B=('hit','open') if near(f,(7,18),0,6) or 33<=f<39 else ('set','open' if near(f,(53,74),-1,4) else 'grit'))
 mx=lambda m,f,r=3:float(smooth(lambda q:(m[0].joint(q,'Hips')+m[1].joint(q,'Hips'))/2,f,r)[0])
 hp=lambda m,i,f:float(smooth(lambda q:m[i].joint(q,'Hips'),f,2)[0])
 hb=lambda m,f:hp(m,1,f)
@@ -189,13 +189,17 @@ def orb(az,y,D,ly,n='Hips',push=0.,t0=0,to=None,az2=None,sw=(0,1),y2=None):
 def by(P,o,l,drift=lambda m,f:0.):
     """camera set down beside the point of contact"""
     return dict(eye=lambda m,f:P(m)+np.array(o,float),look=lambda m,f:P(m)+np.array(l,float)+drift(m,f))
-SH['5combo']=Shot(hits=(7,),rise=.1,n=11,t0=-4,under=flash,mk=trade,**orb(-40,3.2,16.5,9.6,push=.06,az2=-14,sw=(4,9),y2=5.5),fov=50,roll=-9,bg='coast',g=.7,x0=900,run=lambda f:12*f,cam2=lambda f:(*jolt(f-4),1.),fx=auto,face=fc)
+def ride(i,n,T0,o,l,k=1.):
+    """over a shoulder: the camera is carried along with one of them, loosely"""
+    q=lambda m,f:m[i].joint(T0,n)*(1-k)+hx(m,i,f,n)*k
+    return dict(eye=lambda m,f:q(m,f)+np.array(o,float),look=lambda m,f:q(m,f)+np.array(l,float))
+SH['5combo']=Shot(hits=(7,),rise=.1,n=11,t0=-4,under=flash,mk=trade,**ride(1,'Head',2,[3.9,-.8,7.6],[-4.9,-1.3,0],.6),fov=56,roll=8,os=1.35,bg='coast',g=.7,x0=900,run=lambda f:12*f,cam2=lambda f:(*jolt(f-4),1.),fx=auto,face=fc)
 SH['5cross']=Shot(rise=.2,n=7,under=flash,mk=trade,t0=7,stop=[(7, 2)],**by(lambda m:m[0].joint(7,'RightHand'),[-5.6, -2.6, 8.2],[1.4, -0.7, 0],lambda m,f:np.array([.55*(hp(m,1,f)-hp(m,1,7)),0,0])),fov=46,roll=-10,bg='coast',g=0.75,x0=1900,cam2=lambda f:(*jolt(f+7),1.+.004*f),fx=auto,face=fc)
-SH['5reverse']=Shot(rise=.2,n=5,under=flash,mk=trade,t0=12,**orb(34,3.4,18.5,10.3,push=.06,t0=12),fov=49,roll=7,bg='coast',g=.8,x0=1500,run=lambda f:-8*f,cam2=lambda f:(*jolt(f+12),1.+.003*f),fx=auto,face=fc)
+SH['5reverse']=Shot(rise=.2,n=5,under=flash,mk=trade,t0=12,**ride(1,'Head',15,[3.2,.8,7.],[-3.4,-1.4,0],.6),fov=54,roll=8,os=1.35,bg='coast',g=.8,x0=1500,run=lambda f:-8*f,cam2=lambda f:(*jolt(f+12),1.+.003*f),face=fc)
 SH['5left']=Shot(rise=.2,n=9,under=flash,mk=trade,t0=17,stop=[(18, 2)],**by(lambda m:m[0].joint(18,'LeftHand'),[-1.6,-2.4,10.2],[1.6,-.5,0],lambda m,f:np.array([.55*(hp(m,1,f)-hp(m,1,18)),0,0])),fov=46,roll=8,bg='coast',g=0.8,x0=2500,cam2=lambda f:(*jolt(f+17),1.+.004*f),fx=auto,face=fc)
-SH['5body']=Shot(rise=.2,n=6,under=flash,mk=trade,t0=26,**orb(-22,3.4,18.5,10.4,push=.08,t0=26),fov=50,roll=-9,bg='coast',g=.85,x0=2300,cam2=lambda f:(*jolt(f+26),1.+.006*f),fx=auto,face=fc)
+SH['5body']=Shot(rise=.2,n=6,under=flash,mk=trade,t0=26,**ride(0,'Spine',29,[-6.8,-3.,8.4],[2.6,.7,0],.7),fov=55,roll=-9,os=1.35,bg='coast',g=.85,x0=2300,cam2=lambda f:(*jolt(f+26),1.+.006*f),fx=auto,face=fc)
 SH['5ribs']=Shot(rise=.2,n=8,under=flash,mk=trade,t0=32,stop=[(33,2)],**by(lambda m:m[0].joint(33,'RightHand'),[4.3,-2.6,9.6],[-.2,1.9,0],lambda m,f:np.array([.5*(hp(m,1,f)-hp(m,1,33)),0,0])),fov=50,roll=-8,bg='coast',g=.8,x0=2700,cam2=lambda f:(*jolt(f+32),1.+.004*f),fx=auto,face=fc)
-SH['6miss']=Shot(rise=.2,n=9,mk=trade,t0=36,**orb(42,3.,17.5,8.7),fov=50,roll=8,bg='cove',g=.7,x0=2300,cam2=lambda f:(*jolt(f+36),1.+.004*f),fx=auto,face=fc)
+SH['6miss']=Shot(rise=.2,n=9,mk=trade,t0=36,**ride(1,'Head',41,[4.4,-.6,6.8],[-3.4,-1.1,0],.7),fov=56,roll=8,os=1.35,bg='cove',g=.7,x0=2300,cam2=lambda f:(*jolt(f+36),1.+.004*f),face=fc)
 SH['6duck']=Shot(rise=.2,n=6,under=flash,mk=trade,t0=45,stop=[(46,2)],**by(lambda m:m[1].joint(46,'Head'),[3,-1.,9.4],[-1.3,2.1,0]),fov=50,roll=-8,bg='cove',g=.8,x0=2600,cam2=lambda f:(-6*f,0,1.+.006*f),fx=auto,face=fc)
 SH['6upper']=Shot(rise=.2,n=4,hits=(52,),under=flash,mk=trade,t0=49,**orb(38,2.8,17.2,10.9,push=.05,t0=48,az2=-6,sw=(49,54.5),y2=6.),fov=51,roll=9,bg='cove',g=.7,x0=2750,cam2=lambda f:(*jolt(f+49),1.+.03*sm(lin(f,4,7))),fx=fxup,face=fc)
 SH['6snap']=Shot(rise=.2,n=10,under=flash,mk=trade,t0=53,stop=[(53, 3)],**by(lambda m:m[1].joint(53,'LeftHand'),[3.4,-4.4,9.4],[-1.4,-.7,0],lambda m,f:np.array([-.8*max(0,f-53.6),.7*max(0,f-54),0])),fov=50,roll=-10,bg='cove',g=0.75,x0=3300,cam2=lambda f:(*jolt(f+53),1.+.004*f),fx=auto,face=fc)
@@ -207,7 +211,7 @@ def fxk(p,f,pr,m):
         if i%3==0: R=random.Random(i);x,y=pr(m[0].joint(b,'Hips')*[1,0,0]+[-.5,0,R.uniform(-.5,2)]);impact.dust(p,x+t*9,y+10,80*R.uniform(.8,1.2),int(t),i)
 SH['7kick']=Shot(n=11,mk=trade,t0=60,only='A',rise=.2,**by(lambda m:m[0].joint(64,'Head'),[9.4,-1.7,8.2],[.3,-1.7,0],lambda m,f:np.array([.35*(hp(m,0,f)-hp(m,0,64)),0,0])),fov=52,roll=8,bg='coast',g=.75,x0=3300,cam2=lambda f:(shake(f,-2,.012,12)[0],shake(f,-2,.012,12)[1],1.+.004*f),face=fc)
 SH['7boot']=Shot(rise=.2,n=8,under=flash,mk=trade,t0=71,stop=[(74, 2)],**by(lambda m:m[1].joint(74,'LeftFoot'),[-1.4,-3.3,10.4],[.1,1.4,0]),fov=50,roll=8,bg='coast',g=0.75,x0=3500,cam2=lambda f:(*jolt(f+71),1.+.004*f),fx=auto,face=fc)
-DIG=78.6
+DIG=79.3
 def furrow(p,f,pr,m):
     """both heels plough the meadow open: two dark trails with a torn, lighter lip, dust rolling off behind"""
     for i in range(5):
@@ -223,7 +227,7 @@ def fxs(p,f,pr,m):
     auto(p,f,pr,m)
     for k,sd in enumerate(('Left','Right')):
         if f>=DIG: x,y=pr(m[0].joint(DIG,sd+'Foot')*[1,0,1]);impact.debris(p,x,y,190,int(f-DIG),21+k,-55)
-SH['7skid']=Shot(n=10,mk=trade,t0=77,only='A',under=furrow,rise=.2,eye=lambda m,f:np.array([.8*hp(m,0,f)+.2*hp(m,0,81),0,m[0].joint(81,'Hips')[2]])+[16.5,5.4,12.5],look=lambda m,f:np.array([.8*hp(m,0,f)+.2*hp(m,0,81),0,m[0].joint(81,'Hips')[2]])+[1.2,8.1,0],fov=54,roll=-7,bg='cove',g=.8,skip=('front',),x0=2900,cam2=lambda f:(*shake(f,2,.02,8),1.+.006*f),fx=fxs,face=fc)
+SH['7skid']=Shot(n=10,mk=trade,t0=77,only='A',under=furrow,rise=.2,eye=lambda m,f:np.array([.8*hp(m,0,f)+.2*hp(m,0,81),0,m[0].joint(81,'Hips')[2]])+[16.5,5.4,12.5],look=lambda m,f:np.array([.8*hp(m,0,f)+.2*hp(m,0,81),0,m[0].joint(81,'Hips')[2]])+[1.2-1.2*(1-sm(lin(f,79,82))),8.1+2.9*(1-sm(lin(f,78,81.5))),0],fov=54,roll=-7,bg='cove',g=.8,skip=('front',),x0=2900,cam2=lambda f:(*shake(f,2,.02,8),1.+.006*f),fx=fxs,face=fc)
 fx_=lambda m,f:float(np.mean([m[0].joint(min(q,20),'Hips')[0]*.5+m[1].joint(q,'Hips')[0]*.5 for q in np.arange(f-3,f+3.1)]))+9.*sm(lin(f,20,26))
 def fxf(p,f,pr,m):
     if 13<=f<21: R=random.Random(5);x,y=pr(m[0].joint(13,'LeftFoot')*[1,0,1]);impact.dust(p,x-20,y+10,120,int(f)-13,5)

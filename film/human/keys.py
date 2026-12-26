@@ -26,7 +26,7 @@ class Mover:
     def joint(s,f,n): M,r,_=s.solve(f);return s.fk(M,r)[s.ix(n)]*s.scale
     def grip(s,f): return float(np.interp(f,[q[0] for q in s.grips],[q[1] for q in s.grips])) if s.grips else 1.
     def pose(s,f):
-        a=s.a;h=s.h;M,r,gap=s.solve(f);a.grip(round(s.grip(f),2));h0,h1,h2=(s.joint(f-d,'Head') for d in(0,1.5,4));v=(h0-h1)/1.5*.6+(h1-h2)/2.5*.7;MH=M[a.head];wind=np.array([-.10+.05*math.sin(f*.55),.03*math.sin(f*.8),0]);h.A=list(np.tile(np.eye(3),(len(h.names),1,1)));a.verts(M,r,MH.T@(np.clip(-v*[1,.7,1]*.6,-.46,.46)+wind));q=h.V[a.src]
+        a=s.a;h=s.h;M,r,gap=s.solve(f);a.grip(round(s.grip(f),2));h0,h1,h2=(s.joint(f-d,'Head') for d in(0,1.5,4));v=(h0-h1)/1.5*.6+(h1-h2)/2.5*.7;MH=M[a.head];wind=np.array([-.10+.05*math.sin(f*.55),.03*math.sin(f*.8),0]);h.A=list(np.tile(np.eye(3),(len(h.names),1,1)));a.verts(M,r,MH.T@(np.clip(-v*[1,.7,1]*.85,-.66,.66)+wind));q=h.V[a.src]
         for c in gap:  # a fist sent past the arm's length pulls the arm out after it, thinner on the way
             d,S0,E=gap[c];d=d*s.scale;L=np.linalg.norm(d)
             if L<.05: continue
@@ -217,13 +217,13 @@ class Steps(Mover):
 class Loose(Mover):
     """nothing above the hips arrives together: the ribs trail the hips, the head and arms trail the ribs, the hands come last, and all of it swings a little past and settles.
     every bone follows its own recorded turn like a weight on a damped spring; close to a contact the spring is stiff so blows still land where they were aimed"""
-    LAG=(('LowerBack',.35),('Spine1',.8),('Spine',.6),('Neck',1.2),('Head',1.7),('Shoulder',1.),('ForeArm',1.7),('Arm',1.25),('Hand',2.1),('Finger',2.3),('Thumb',2.3))
+    LAG=(('LowerBack',.6),('Spine1',1.5),('Spine',1.1),('Neck',2.),('Head',2.6),('Shoulder',1.),('ForeArm',1.7),('Arm',1.25),('Hand',2.1),('Finger',2.3),('Thumb',2.3))
     def __init__(s,p,hits=(),k=1.,zeta=.48):
         s.init(p.a,p.face);s.p,s.hits,s.k,s.zeta=p,list(hits),k,zeta;s.grips=();s.aims=();G={}
         for i,n in enumerate(p.h.names):
             for key,l in s.LAG:
                 if key in n: G.setdefault(l,[]).append(i);break
-        s.grp=[(l*k,np.array(v)) for l,v in G.items()]
+        s.grp=[(l*k,np.array(v),1.35 if l in(.6,1.5,1.1,2.,2.6) else 1.) for l,v in G.items()]
     def grip(s,f): return s.p.grip(f)
     def free(s,f): return float(min([1.]+[1-sm(lin(f,t-2.6,t-.4)) if f<t else sm(lin(f,t+.9,t+3.2)) for t in s.hits]))
     def solve(s,f):
@@ -232,10 +232,10 @@ class Loose(Mover):
         M,r,gap=s.p.solve(f);w=s.free(f)
         if w>.01:
             M=M.copy();g=math.floor(f*2)/2;n=20;T=[g-i*.5 for i in range(n)];U=np.stack([s.p.solve(t)[0] for t in T]);now=M.copy()
-            for lag,ix in s.grp:
+            for lag,ix,am in s.grp:
                 wn=2*s.zeta/lag;wd=wn*math.sqrt(1-s.zeta**2);tau=f-np.array(T);h=np.exp(-s.zeta*wn*tau)*np.sin(wd*tau)
                 if abs(h.sum())<1e-6: continue
-                h/=h.sum();q=np.einsum('bji,tbjk->tbik',now[ix],U[:,ix]);v=RT.from_matrix(q.reshape(-1,3,3)).as_rotvec().reshape(n,len(ix),3);x=(h[:,None,None]*v).sum(0)*w
+                h/=h.sum();q=np.einsum('bji,tbjk->tbik',now[ix],U[:,ix]);v=RT.from_matrix(q.reshape(-1,3,3)).as_rotvec().reshape(n,len(ix),3);x=(h[:,None,None]*v).sum(0)*w*am
                 L=np.linalg.norm(x,axis=1,keepdims=True);x*=np.minimum(1,.75/(L+1e-9));M[ix]=now[ix]@RT.from_rotvec(x).as_matrix()
         s.pc[k]=(M,r,gap);return s.pc[k]
 def move(q,d):
