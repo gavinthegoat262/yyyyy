@@ -224,7 +224,8 @@ class Loose(Mover):
             for key,l in s.LAG:
                 if key in n: G.setdefault(l,[]).append(i);break
         s.grp=[(l*k,np.array(v),1.35 if l in(.6,1.5,1.1,2.,2.6) else 1.) for l,v in G.items()]
-    def grip(s,f): return s.p.grip(f)
+    limp=None
+    def grip(s,f): return min(s.p.grip(f),float(np.interp(f,*zip(*s.limp)))) if s.limp else s.p.grip(f)
     def pose(s,f):
         """flesh gives: a blow pushes in where it lands, springs back past flat and settles"""
         a=super().pose(f);hw=s.h.W[:,[s.ix('Neck'),s.ix('Head')]].sum(1)[a.src][:,None]  # how much each point belongs to the head
@@ -252,6 +253,15 @@ class Loose(Mover):
                 h/=h.sum();q=np.einsum('bji,tbjk->tbik',now[ix],U[:,ix]);v=RT.from_matrix(q.reshape(-1,3,3)).as_rotvec().reshape(n,len(ix),3);x=(h[:,None,None]*v).sum(0)*w*am
                 L=np.linalg.norm(x,axis=1,keepdims=True);x*=np.minimum(1,.75/(L+1e-9));M[ix]=now[ix]@RT.from_rotvec(x).as_matrix()
         s.pc[k]=(M,r,gap);return s.pc[k]
+class Ground(Mover):
+    """whatever part of him is lowest touches the grass; arc(f) is how high he is off it"""
+    aims=()
+    def __init__(s,p,arc): s.init(p.a,p.face);s.p,s.arc=p,arc;s.grips=();s.pad=np.array([1.25 if n=='Head' else 1.45 if n in('Hips','LowerBack','Spine','Spine1') else 1. if 'Shoulder' in n or n.endswith('Arm') and 'Fore' not in n or 'UpLeg' in n else p.th*p.scale if 'Foot' in n or 'Toe' in n else .55 for n in p.h.names])
+    def grip(s,f): return s.p.grip(f)
+    def solve(s,f):
+        k=round(f,3)
+        if k not in s.pc: M,r,gap=s.p.solve(f);r=np.array(r,float);r[1]+=(s.arc(f)-(s.fk(M,r)[:,1]*s.scale-s.pad).min())/s.scale;s.pc[k]=(M,r,gap)
+        return s.pc[k]
 def move(q,d):
     """shift a whole chain of performances"""
     d=np.asarray(d,float)

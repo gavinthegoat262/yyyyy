@@ -102,6 +102,22 @@ def flight():
     def lean(t): h=o.joint(t,'Hips');n=o.joint(t,'Neck');return math.degrees(math.atan2(n[1]-h[1],n[0]-h[0]))
     T=np.arange(0,L+1);now=np.degrees(np.unwrap(np.radians([lean(t) for t in T])));go=np.interp(T,[0,2,8,L],[now[0],now[0]-26,now[-1]+52,now[-1]])  # one turn that never swings back
     fix=[(float(t),float(g-n)) for t,g,n in zip(T,go,now)];return None,Over(o,[('all',Z3,lambda t:float(np.interp(t,[p[0] for p in fix],[p[1] for p in fix])))])
+ROLLS=(9.,18.,23.)
+def tumble():
+    """the kick carries him the length of the field: folded up, over backwards, off his shoulders, onto his feet, and still going"""
+    m=Take(A,1,rec('81_12'),[(0,186),(16,197),(26,212),(36,219),(50,226)],face_at=230,plant=False)
+    c=lambda *p:curve(*p)
+    lay=[('LowerBack',Z3,c((0,-52),(6,-30),(9,-44),(13,-20),(18,-46),(23,-6),(28,-40),(38,-34),(48,-20))),('Spine1',Z3,c((0,-24),(6,-6),(9,-26),(14,-4),(18,-22),(26,-14),(40,-8))),('Neck',Z3,c((0,-14),(5,18),(9,-34),(14,10),(18,-26),(24,-16),(30,20),(40,26),(47,34))),
+        ('LeftUpLeg',Z3,c((0,58),(5,30),(9,64),(13,18),(18,20),(23,34),(28,66),(50,62))),('RightUpLeg',Z3,c((0,38),(5,62),(9,30),(13,44),(18,4),(23,-24),(28,-8),(50,-4))),('LeftLeg',Z3,c((0,-10),(5,-46),(9,-10),(14,-40),(19,0),(23,-20),(28,-62),(50,-58))),('RightLeg',Z3,c((0,-34),(5,-8),(9,-50),(14,-12),(19,0),(23,-20),(28,-72),(50,-76))),('LeftUpLeg',X3,c((20,0),(27,14))),('RightUpLeg',X3,c((20,0),(27,-14))),
+        ('LeftArm',Z3,c((0,64),(5,20),(9,86),(14,30),(19,70),(26,64),(34,34),(46,20))),('RightArm',Z3,c((0,40),(5,84),(9,20),(14,76),(19,10),(26,-34),(34,-40))),('LeftArm',X3,c((0,10),(6,46),(12,20),(19,54),(28,34),(38,16))),('RightArm',X3,c((0,-20),(6,-44),(12,-14),(19,-50),(28,-20),(38,-6))),('LeftForeArm',Z3,c((0,20),(9,40),(19,20),(34,34))),('RightForeArm',Z3,c((0,30),(9,10),(19,30),(34,18))),
+        ('all',Z3,c((0,24),(5,96),(9,168),(13,240),(18,338),(21.5,384),(26,356),(31,366),(36,360),(60,360))),('all',X3,c((0,0),(9,18),(18,-10),(26,0))),('Spine1',Y3,c((18,0),(28,-24),(40,-26)))]
+    m=Over(m,lay,off=lambda t:(-64*(1-(1-lin(t,0,41))**2.1),0,0));g_=Ground(m,None);lo=lambda f:(lambda M,r,_:(m.fk(M,r)[:,1]*m.scale-g_.pad).min())(*m.solve(f));q=lambda x,y,z:(lambda f:m.joint(f,'RightLeg')*[1,0,1]+np.array([x,lo(f)+y,z]))
+    o=Over(m);o.aim('kf',28,q(5.4,m.th*m.scale,-2.6),4,30);o.aim('n',30,q(3.4,.5,1.8),5,30);return o,None
+def bounce(t):
+    if t<9: return 8.*(1-(t/9)**2)
+    if t<18: return 4.6*math.sin(math.pi*(t-9)/9)
+    if t<23: return 1.3*math.sin(math.pi*(t-18)/5)
+    return 0.
 def after():
     """he stays standing, and it costs him"""
     m=Take(A,1,rec('137_41'),[(0,330),(60,560)],face_at=400);m=Low(heave(m,-1.1,2.4,.26),curve((0,-.3),(6,-.5),(15,.9),(22,.7),(30,.8)));m.p.lay+=[('Spine',Y3,curve((22,0),(27,16),(34,17))),('LeftShoulder',X3,curve((23,0),(27,-16),(34,-14))),('LowerBack',Z3,curve((0,8),(3.4,13),(6,-40),(8,-54),(10,-50),(14,-26),(20,-7),(27,0))),('Spine',Z3,curve((0,7),(3.4,9),(6,-15),(10,-17),(15,-10),(26,-2))),('Neck',Z3,curve((0,9),(6,11),(15,-16),(20,-14),(27,2),(40,3))),('LeftShoulder',X3,curve((0,7),(6,9),(13,-6),(17,-4),(20,11),(24,-10),(34,-7))),('RightShoulder',X3,curve((0,-7),(6,-9),(13,6),(17,4),(20,-11),(24,10),(34,7)))];m.p.grips=();m.p.p.grips=[(0,1),(9,1),(16,.35),(40,.4)]
@@ -111,11 +127,17 @@ def after():
 
 # who gets hit, where it is felt, which way it pushes
 DENT={7:(1,'Head',(1,.2,-.2)),18:(1,'Head',(1,.2,-.4)),33:(1,'LowerBack',(1,-.2,0)),53:(0,'Head',(-.4,1,0)),74:(0,'Spine1',(-1,.1,0)),20:(1,'Head',(1,.3,0))}
+# hands fall open when a blow lands and close again when he gets hold of himself
+LIMP=dict(trade=([(53,1),(54.2,.12),(62,.15),(66,1),(74,1),(75,.1)],[(7,1),(8.2,.3),(13,.35),(18,.9),(19,.2),(26,.35),(33,.9),(34,.15),(40,.25),(44,1)]),finish=(None,[(20,1),(21,.05)]),flight=(None,[(0,.1)]*1+[(1,.1)]),tumble=([(0,.1),(24,.05),(40,.25)],None))
 def loosely(mk,hits=None,k=1.):
     def go(*a,**q):
         m=mk(*a,**q);T=list(hits) if hits is not None else [h[0] for h in HITS];o=tuple(None if x is None else Loose(x,T,k) for x in m)
         for t,P,p in HITS:
             if int(t) in DENT and mk.__name__ in('trade','finish'): i,j,w=DENT[int(t)];o[i].dents.append((t,np.array(P,float),j,np.array(w,float),p))
+        L=LIMP.get(mk.__name__,(None,None))
+        for x,l in zip(o,L):
+            if x is not None: x.limp=l
+        if mk.__name__=='tumble': o=(Ground(o[0],bounce),None)
         return o
     go.__name__=mk.__name__;return go
-walkin,sprint,dash,after=[loosely(q,()) for q in(walkin,sprint,dash,after)];stare,glare=[loosely(q,(),.8) for q in(stare,glare)];trade=loosely(trade,(7,18,33,53,74));finish=loosely(finish);flight=loosely(flight,(LAND,),.8)
+walkin,sprint,dash,after=[loosely(q,()) for q in(walkin,sprint,dash,after)];stare,glare=[loosely(q,(),.8) for q in(stare,glare)];trade=loosely(trade,(7,18,33,53,74));finish=loosely(finish);flight=loosely(flight,(LAND,),.8);tumble=loosely(tumble,ROLLS,.8)
