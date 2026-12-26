@@ -229,8 +229,8 @@ class Loose(Mover):
         """flesh gives: a blow pushes in where it lands, springs back past flat and settles"""
         a=super().pose(f)
         for t,P,j,w,k in s.dents:
-            if not t-.05<=f<t+6: continue
-            u=f-t;m=float(np.interp(u,[-.05,0,1,2,3.2,4.5,6],[0,.8,1.,.35,-.3,.1,0]))*.62*k**.5;c=P+s.joint(f,j)-s.joint(t,j);r=1.15 if j=='Head' else 1.9;D=a.P-c;g=np.exp(-(D**2).sum(1)/(2*r*r))[:,None];a.P=a.P+g*w/np.linalg.norm(w)*m
+            if not t-.05<=f<t+8: continue
+            u=f-t;m=float(np.interp(u,[-.05,0,1,2.4,3.6,5,6.4,8],[0,.8,1.,.95,.1,-.42,.12,0]))*(1.05 if j=='Head' else 1.7)*k**.5;c=P+s.joint(f,j)-s.joint(t,j);r=1.25 if j=='Head' else 2.3;D=a.P-c;g=np.exp(-(D**2).sum(1)/(2*r*r))[:,None];a.P=a.P+g*w/np.linalg.norm(w)*m
         return a
     def free(s,f): return float(min([1.]+[1-sm(lin(f,t-2.6,t-.4)) if f<t else sm(lin(f,t+.9,t+3.2)) for t in s.hits]))
     def solve(s,f):
