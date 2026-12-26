@@ -219,12 +219,19 @@ class Loose(Mover):
     every bone follows its own recorded turn like a weight on a damped spring; close to a contact the spring is stiff so blows still land where they were aimed"""
     LAG=(('LowerBack',.6),('Spine1',1.5),('Spine',1.1),('Neck',2.),('Head',2.6),('Shoulder',1.),('ForeArm',1.7),('Arm',1.25),('Hand',2.1),('Finger',2.3),('Thumb',2.3))
     def __init__(s,p,hits=(),k=1.,zeta=.48):
-        s.init(p.a,p.face);s.p,s.hits,s.k,s.zeta=p,list(hits),k,zeta;s.grips=();s.aims=();G={}
+        s.init(p.a,p.face);s.p,s.hits,s.k,s.zeta=p,list(hits),k,zeta;s.grips=();s.aims=();s.dents=[];G={}
         for i,n in enumerate(p.h.names):
             for key,l in s.LAG:
                 if key in n: G.setdefault(l,[]).append(i);break
         s.grp=[(l*k,np.array(v),1.35 if l in(.6,1.5,1.1,2.,2.6) else 1.) for l,v in G.items()]
     def grip(s,f): return s.p.grip(f)
+    def pose(s,f):
+        """flesh gives: a blow pushes in where it lands, springs back past flat and settles"""
+        a=super().pose(f)
+        for t,P,j,w,k in s.dents:
+            if not t-.05<=f<t+6: continue
+            u=f-t;m=float(np.interp(u,[-.05,0,1,2,3.2,4.5,6],[0,.8,1.,.35,-.3,.1,0]))*.62*k**.5;c=P+s.joint(f,j)-s.joint(t,j);r=1.15 if j=='Head' else 1.9;D=a.P-c;g=np.exp(-(D**2).sum(1)/(2*r*r))[:,None];a.P=a.P+g*w/np.linalg.norm(w)*m
+        return a
     def free(s,f): return float(min([1.]+[1-sm(lin(f,t-2.6,t-.4)) if f<t else sm(lin(f,t+.9,t+3.2)) for t in s.hits]))
     def solve(s,f):
         k=round(f,3)

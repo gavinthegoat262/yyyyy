@@ -39,11 +39,11 @@ def trade():
     """right, left, a hook to the ribs, a big right that misses over a duck, an uppercut from the floor, a kick in the chest"""
     HITS.clear();g=rec;hit=lambda t,P,k:HITS.append((t,P,k))
     b=guard(Take(Bb,-1,g('144_20'),[(-12,96),(14,226)],mirror=True,face_at=160,turn=-34),6,56);b.lay+=[('LowerBack',Z3,curve((-4,18),(1,24),(5,4),(8,10))),('LeftArm',Y3,lambda q:-22)]
-    a=Take(A,1,g('14_01'),[(-8,2262),(0,2288),(4,2302),(7,2314),(9,2320),(14,2360),(18,2387),(20,2393),(27,2424)],face_at=(2314,'RightHand'),go=lambda t:-8*(1-sm(lin(t,-10,6))));a.lay+=[('LowerBack',Z3,curve((-4,-26),(0,-20),(5,-6),(8,-10),(13,0))),('Spine',Y3,curve((-4,-20),(2,-34),(4,-30),(6.2,4),(8,16),(12,0))),('LowerBack',Y3,curve((-4,-14),(1,-16),(3.4,16),(7,14),(12,0))),('Spine1',X3,curve((-4,0),(1.5,14),(5,-6),(8,-10),(12,0))),('Neck',Z3,curve((-4,34),(1,34),(4,18),(6.5,0))),('Neck',Y3,curve((-4,38),(3,38),(6.5,0)))]
+    a=Take(A,1,g('14_01'),[(-8,2262),(0,2288),(4,2302),(7,2314),(9,2320),(14,2360),(18,2387),(20,2393),(27,2424)],face_at=(2314,'RightHand'),go=lambda t:-8*(1-sm(lin(t,-10,6))));a.lay+=[('LowerBack',Z3,curve((-4,-26),(0,-20),(5,-6),(8,-10),(13,0))),('Spine',Y3,curve((-4,-20),(2,-34),(4,-30),(6.2,4),(8,16),(12,0))),('LowerBack',Y3,curve((-4,-14),(1,-16),(3.4,16),(7,14),(12,0))),('Spine1',X3,curve((-4,0),(1.5,14),(5,-6),(8,-10),(12,0))),('Neck',Z3,curve((-4,12),(1,16),(4,8),(6.5,0))),('Neck',Y3,curve((-4,2),(3,4),(6.5,0)))]
     o=(-1.45,-1.5,.7);P=land(a,'n',7,b,'Head',o)
     b1=Take(Bb,-1,g('76_11'),[(7,88),(12,118),(18,150),(34,205)],mirror=True,face_at=130,turn=-45);b=Over(shove(join(b,b1,6.5,9,plant='f',arms=.4),7,3.6),struck(7,1,'face',.85,-8)+[('LowerBack',Z3,curve((7,0),(8.4,-26),(12,-18),(18,0))),('LeftArm',Z3,curve((8,0),(9.5,34),(13,20),(18,0)))]);fist=drive(7,b,'Head',o,.3,1.2);b=Low(b,curve((-4,.3),(1.5,1.6),(5,1.),(9,0)),0);P=fist(7);hit(7,P+[.7,.5,.4],1.);a=through(reach(Low(a,curve((-4,3.4),(-1,2.4),(5,.2),(7,.5),(12,0)),.2),'n',7,P,3,rise=4.5,to=fist),7,2.2)
     o=HO;b=Over(shove(b,18,2.),struck(18,1,'face',.75,30));fist0=drive(18,b,'Head',o,.3,1.2);fist=lambda f,q=fist0:q(f)+np.array(HK)*min(max(f-18,0),3);P=fist(18);hit(18,P+[.7,.5,.4],1.);a=reach(Over(a,[('LowerBack',Y3,curve((9,0),(13.2,20),(15.4,-14),(18,-16),(22,0))),('Spine',Y3,curve((9,0),(14.6,30),(17.6,-10),(19.5,-20),(23,0))),('Spine1',X3,curve((9,0),(14,-14),(17.5,8),(20,10),(23,0)))]),'f',18,P,10,to=fist);a.aim('n',17.5,lambda f,g=a:g.p.joint(f,'Spine1')+np.array([.6,.3,1.9]),4,4.,4)
-    a2=Take(A,1,g('15_13'),[(22,1160),(28,1204),(31,1226),(33,1241),(35,1249),(42,1275)],face_at=(1241,'RightHand'));a2.lay+=[('LowerBack',Y3,curve((25,0),(28.6,-30),(31,14),(33,30),(36,34),(42,0))),('Spine1',Y3,curve((25,0),(30,-26),(32.6,8),(35,20),(41,0))),('Spine',X3,curve((25,0),(29.4,20),(33,12),(37,-6),(41,0))),('Neck',Y3,curve((25,0),(28,-62),(31.4,-62),(34,-14),(37,0)))]
+    a2=Take(A,1,g('15_13'),[(22,1160),(28,1204),(31,1226),(33,1241),(35,1249),(42,1275)],face_at=(1241,'RightHand'));a2.lay+=[('LowerBack',Y3,curve((25,0),(28.6,-30),(31,14),(33,30),(36,34),(42,0))),('Spine1',Y3,curve((25,0),(30,-26),(32.6,8),(35,20),(41,0))),('Spine',X3,curve((25,0),(29.4,20),(33,12),(37,-6),(41,0))),('Neck',Y3,curve((25,0),(28,-26),(31.4,-28),(34,-8),(37,0)))]
     o=(-1.9,.3,1.);P=land(a2,'n',33,b,'LowerBack',o);b=Over(shove(b,33,2.2),struck(32.4,1,'body',1.15));fist=drive(33,b,'LowerBack',o,.9);P=fist(33);hit(33,P+[.7,.3,.4],1.2);a=reach(Blend(a,a2,21,27,plant='f',place=False),'n',33,P,29,to=fist)
     # he sees the next one coming, drops under it and comes up through the chin
     b2=Take(Bb,-1,g('17_10'),[(36,2098),(43.5,2106),(46,2126),(47.8,2139),(50,2149),(53,2160),(55,2170),(68,2235)],mirror=True,face_at=(2168,'LeftHand'));b=join(b,b2,34,40,plant='n')
@@ -53,10 +53,11 @@ def trade():
     # and boots him across the grass
     b3=Take(Bb,-1,g('135_04'),[(60,322),(66,344),(70,358),(73,371),(75,377),(78,386),(90,440)],mirror=True,face_at=(375,'LeftFoot'))
     o=(1.7,-.6,.3);P=land(b3,'kn',74,a,'Spine1',o)
-    a=Over(Low(a,curve((60,0),(65,.6),(70,2.4),(74,2.),(77,0)),-.3));hd=lambda x,y,z,g=a:(lambda f:g.p.joint(min(f,74),'Head')+np.array([x,y,z]));a.aim('n',70,hd(1.,.5,1.5),8,5.,3);a.aim('f',69.,hd(1.3,.9,-1.2),7,6.,3);a5=Take(A,1,g('81_12'),[(74,186),(78,194),(83,212),(89,234),(100,262)],face_at=230,plant=False);a=Over(shove(join(a,a5,74,78.5),74,-17,13,2.7,5.4),struck(74,-1,'chest',1.)+[('all',Z3,curve((74.6,0),(76.6,20),(78.2,30),(80.4,8),(83,0)))]+[('RightArm',Z3,curve((77,0),(82,-84),(90,-100))),('RightForeArm',Z3,curve((77,0),(83,16),(90,26))),('LeftArm',Z3,curve((78,0),(84,-30),(92,-38))),('LeftForeArm',Z3,curve((78,0),(84,34),(92,42))),('Spine1',Y3,curve((77,0),(84,-22),(92,-26)))])
+    a=Over(Low(a,curve((60,0),(65,.6),(70,2.4),(74,2.),(77,0)),-.3));hd=lambda x,y,z,g=a:(lambda f:g.p.joint(min(f,74),'Head')+np.array([x,y,z]));a.aim('n',70,hd(1.,.5,1.5),8,5.,3);a.aim('f',69.,hd(1.3,.9,-1.2),7,6.,3);a5=Take(A,1,g('81_12'),[(74,186),(78,194),(83,212),(89,234),(100,262)],face_at=230,plant=False);a=Over(shove(join(a,a5,74,78.5),74,-17,13,2.7,5.4),struck(74,-1,'chest',1.)+[('all',Z3,curve((74.6,0),(76.6,8),(78.4,14),(80.4,5),(83,0)))]+[('RightArm',Z3,curve((77,0),(82,-84),(90,-100))),('RightForeArm',Z3,curve((77,0),(83,16),(90,26))),('LeftArm',Z3,curve((78,0),(84,-30),(92,-38))),('LeftForeArm',Z3,curve((78,0),(84,34),(92,42))),('Spine1',Y3,curve((77,0),(84,-22),(92,-26)))])
     fist0=drive(74,a,'Spine1',o,.25,1.);fist=lambda f,q=fist0:q(f)+np.array([3.*max(f-74.3,0),-2.*max(f-74.3,0),0]);P=fist(74);hit(74,P+[-.6,0,.3],1.5);b=reach(Blend(b,b3,58,66,plant='f',place=False),'kn',74,P,68,to=fist)
     # folded over the kick, heels first, one hand raking the grass until he stops
-    a=Over(Low(a,curve((76,0),(78.5,1.4),(81,3.2),(90,3.)),-.1),[('LowerBack',Z3,curve((75.5,0),(77.5,-30),(80,-48),(84,-40),(90,-24))),('Neck',Z3,curve((76.5,0),(79,-14),(82,30),(90,24)))]);a.aim('n',81,lambda f,g=a:g.p.joint(f,'RightFoot')+np.array([3.4,-1.,2.2]),3.5,9,4)
+    a=Over(Low(a,curve((76,0),(78.5,1.4),(81,3.2),(90,3.)),-.1),[('LowerBack',Z3,curve((75.2,0),(76.6,-34),(78,-50),(80,-50),(84,-40),(90,-24))),('Neck',Z3,curve((76.5,0),(79,-14),(82,30),(90,24)))]);a.aim('n',81,lambda f,g=a:g.p.joint(f,'RightFoot')+np.array([3.4,-1.,2.2]),3.5,9,4)
+    a=Over(a,off=lambda f:(0,3.4*(1-lin(f,-7.5,-1.6)**1.7),0) if f<-1.6 else (0,0,0))
     return Steps(a,-8,72),Steps(b,-8,86)
 def through(m,t,d,n=3,back=8):
     """after a blow lands the hips and chest carry on behind the fist, then he catches himself"""
@@ -104,8 +105,13 @@ def after():
     F=m.joint(0,'LeftFoot');N=m.joint(0,'RightFoot');o=Over(Low(m,curve((0,0),(4.5,-.2),(8,4.9),(9.5,4.3),(40,4.4)),.12))
     o.aim('kf',7.5,F+np.array([2.6,0,-.3]),3,40,4);o.aim('kn',8,N+np.array([-3.4,.5,.2]),3.4,40,4);o.aim('f',9,lambda f:(F+np.array([2.4,4.6,-.2]))+np.array([.3,.7,.1]),3,40,4);return o,None
 
+# who gets hit, where it is felt, which way it pushes
+DENT={7:(1,'Head',(1,.2,-.2)),18:(1,'Head',(1,.2,-.4)),33:(1,'LowerBack',(1,-.2,0)),53:(0,'Head',(-.4,1,0)),74:(0,'Spine1',(-1,.1,0)),20:(1,'Head',(1,.3,0))}
 def loosely(mk,hits=None,k=1.):
     def go(*a,**q):
-        m=mk(*a,**q);T=list(hits) if hits is not None else [h[0] for h in HITS];return tuple(None if x is None else Loose(x,T,k) for x in m)
+        m=mk(*a,**q);T=list(hits) if hits is not None else [h[0] for h in HITS];o=tuple(None if x is None else Loose(x,T,k) for x in m)
+        for t,P,p in HITS:
+            if int(t) in DENT and mk.__name__ in('trade','finish'): i,j,w=DENT[int(t)];o[i].dents.append((t,np.array(P,float),j,np.array(w,float),p))
+        return o
     go.__name__=mk.__name__;return go
 walkin,sprint,dash,after=[loosely(q,()) for q in(walkin,sprint,dash,after)];stare,glare=[loosely(q,(),.8) for q in(stare,glare)];trade=loosely(trade,(7,18,33,53,74));finish=loosely(finish);flight=loosely(flight,(LAND,),.8)
