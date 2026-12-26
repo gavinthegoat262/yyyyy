@@ -122,6 +122,19 @@ def clods(p,f,n=16,seed=4,t0=0.):
         P=[(x+math.cos(a+6.283*j/k)*s_*q[j],y+math.sin(a+6.283*j/k)*s_*q[j]*.8) for j in range(k)];O=[(x+(X-x)*(1+2.6/s_),y+(Y-y)*(1+2.6/s_)) for X,Y in P];p.poly(O,(38,28,26));p.poly(P,(134,106,80));p.poly([(x+(X-x)*.8-s_*.1,y+(Y-y)*.62-s_*.22) for X,Y in P],(172,142,108))
 SH={}
 GV=np.array([[-400,0,-400],[-400,0,400],[400,0,400],[400,0,-400.]])
+def air(img,un):
+    """the painted place steps back behind the fighters: greyer, paler, and softer the closer the camera is to them (un = pixels per world unit)"""
+    g=img.mean(2,keepdims=True);x=g+(img-g)*.80;x=x*.91+np.array([222,216,204.])*.09;k=min(3.4,max(0.,(un-24)/26))
+    return cv2.GaussianBlur(x.astype(np.float32),(0,0),k) if k>.35 else x
+def seat(L,img,gy,un):
+    """sit the figures in the same light and air as the place: sky wraps round their edges, the ground's haze and bounce climb their legs"""
+    a=L[...,3:]/255;h=img.shape[0];sm_=cv2.resize(img,(480,270),interpolation=cv2.INTER_AREA).astype(np.float32);bl=cv2.resize(cv2.GaussianBlur(sm_,(0,0),9),(1920,1080));e=cv2.resize(cv2.GaussianBlur(cv2.resize(a[...,0].astype(np.float32),(480,270),interpolation=cv2.INTER_AREA),(0,0),2.2),(1920,1080))[...,None]
+    c=L[...,2::-1].astype(np.float32);w=np.clip((1-e)*1.25,0,.5)*.62;y=np.arange(h)[:,None,None];r=np.clip((y-(gy-8.5*un))/(8.5*un+1e-3),0,1)**1.5*.24;c=c*(1-r)+np.array([128,158,156.])*a*r;c=c*(1-w)+bl*a*w;return np.dstack([c[...,::-1],L[...,3]])
+VIG=(lambda x,y:1-.11*np.clip((x*x+y*y)-.45,0,1.2)**1.2)(*np.meshgrid(np.linspace(-1,1,1920),np.linspace(-1,1,1080)))[...,None].astype(np.float32)
+def finish_(img,f):
+    """one grade over everything, so drawing, paint and effects share a print"""
+    x=np.clip(img,0,255).astype(np.float32);x=x*.72+cv2.GaussianBlur(x,(0,0),1.1)*.28;hi=cv2.GaussianBlur(cv2.resize(np.maximum(x-212,0),(480,270),interpolation=cv2.INTER_AREA),(0,0),7);x=x+cv2.resize(hi,(1920,1080))*.55
+    u=x/255;u=u*.86+.14*u*u*(3-2*u);l=u.mean(2,keepdims=True);u=l+(u-l)*.95;u=u*np.array([.985,.995,1.0])+np.array([.016,.010,.006])*(1-u);n=np.random.default_rng(int(f)//2).normal(0,1.5,(540,960,1)).astype(np.float32);return u*255*VIG+cv2.resize(n,(1920,1080))[...,None]
 def frame(S,sh,m,f,cache):
     W,H=1920,1080;ro=sh.roll if callable(sh.roll) else (lambda t:sh.roll);k=sh.key(f);t=sh.tm(k)+sh.t0;tc=sh.tm(f)+sh.t0;eye,look=np.array(sh.eye(m,t),float),np.array(sh.look(m,t),float);lens=math.degrees(2*math.atan(math.tan(math.radians(sh.fov/2))*sh.os));neg=t in sh.neg and sh.tm(k)==k
     if cache.get('k')!=(t,neg):
@@ -137,7 +150,7 @@ def frame(S,sh,m,f,cache):
         for a in V:
             for sd in('Left','Right'):
                 Q=a.foot(sd);lo=Q[:,1].min();q=Q[Q[:,1]<lo+.35];cache['feet'].append((lo,q.mean(0),q.min(0),q.max(0)))
-        cache['spot']={a.n:{k:a.spot(k) for k in a.K.pts} for a in V};cache.update(k=(t,neg),L=inkm.ink(S,d,V,sh.sun,sh.lw*1.14/sh.os,((8,7,10),(250,250,250)) if neg else None),glow=S.glow,sh=S.shadow if sh.shadow else None)
+        cache['spot']={a.n:{k:a.spot(k) for k in a.K.pts} for a in V};cache.update(k=(t,neg),L=inkm.ink(S,d,V,sh.sun,sh.lw*.80/sh.os,((8,7,10),(250,250,250)) if neg else None),glow=S.glow,sh=S.shadow if sh.shadow else None)
     dx,dy,z=sh.cam2(sh.tm(f))[:3];j_=sh.jam(f);dx+=j_[0];dy+=j_[1];s=sh.os*z*W/S.w;M=np.array([[s,0,W/2+dx-S.w/2*s],[0,s,H/2+dy-S.h/2*s]]);M2=M.copy()*2;eye,look=np.array(sh.eye(m,tc),float),np.array(sh.look(m,tc),float);S.aim(eye,look,lens,ro(tc));uf=S.project(cache['Q'])[:,:2];z_=[complex(*(q[1]-q[0])) for q in(cache['uk'],uf)];z_=z_[1]/z_[0];A_=np.array([[z_.real,-z_.imag],[z_.imag,z_.real]]);A_=np.vstack([np.c_[A_,uf[0]-A_@cache['uk'][0]],[0,0,1]]);M2=(M@A_)*2;lay=lambda x:cv2.resize(cv2.warpAffine(x,M2,(2*W,2*H),flags=cv2.INTER_LINEAR),(W,H),interpolation=cv2.INTER_AREA)
     pr=lambda P:(M@np.r_[S.project(P)[:2],1])
     if neg:
@@ -150,26 +163,28 @@ def frame(S,sh,m,f,cache):
         img=backdrop(sh.bg,sh.g*z*1.02,hy,sh.x0*1.25+eye[0]*px*.5-dx+(sh.run(f)*1.25 if sh.run else 0),-yaw*F_*.35,sh.streak,sh.skip,lift,(sh.front,xr) if sh.front is not None else None)
         if sh.roll: c=cv2.getRotationMatrix2D((W/2,H/2),ro(tc),1.0+abs(ro(tc))*.021);img=cv2.warpAffine(img,c,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
         if sh.dash and sh.dash(f)>0: img=np.asarray(impact.dash(img.astype(np.float32),sh.dash(f),0,f),np.float32)
-        if cache['sh'] is not None: q=cv2.GaussianBlur(lay(cache['sh']),(0,0),.8)[...,None]*.72;img=img*(1-q)+np.array([74,100,78.])*q
+        img=air(img,px)
+        if cache['sh'] is not None: q=cv2.GaussianBlur(lay(cache['sh']),(0,0),1.2)[...,None];img=img*(1-q*np.array([.46,.50,.58]))
     if sh.shadow and not neg:  # a dark patch right under every sole that touches the grass
         p=Pen(img)
         for lo,c0,mn,mx in cache['feet']:
             q=1-lin(lo,.5,2.2)
             if S.project(np.array([[mn[0]-2,0,mn[2]-2],[mx[0]+2,0,mn[2]-2],[mn[0]-2,0,mx[2]+2],[mx[0]+2,0,mx[2]+2]]))[:,2].min()<1: continue  # behind the lens
-            if q>0: y=min(lo,.25)+.06;g_=[pr(np.array([c0[0]+math.cos(a)*(mx[0]-mn[0]+1.5)*.5*q,y,c0[2]+math.sin(a)*(mx[2]-mn[2]+1.3)*.5*q])) for a in np.linspace(0,2*np.pi,28,False)];p.poly([(x_[0],x_[1]) for x_ in g_],(70,96,72),.95)
+            if q>0: y=min(lo,.25)+.06;g_=[pr(np.array([c0[0]+math.cos(a)*(mx[0]-mn[0]+1.5)*.5*q,y,c0[2]+math.sin(a)*(mx[2]-mn[2]+1.3)*.5*q])) for a in np.linspace(0,2*np.pi,28,False)];p.poly([(x_[0],x_[1]) for x_ in g_],(44,58,52),.62)
         img=p.over(img)
     if sh.under and not neg: p=Pen(img);sh.under(p,tc,pr,m);img=p.over(img)
     edge(cache['L'],M2/2,sh,f,W,H);L=lay(cache['L']);
     if sh.blur and not neg and sh.blur[1](tc)>0:  # the fastest drawings are smeared along the way he is travelling
         q=[pr(m[sh.blur[0]].joint(tc+x,'Spine'))[:2] for x in(-.5,.5)];v=(q[1]-q[0])*sh.blur[1](tc);n=int(min(np.linalg.norm(v),150))
         if n>5: K=np.zeros((n|1,n|1),np.float32);c=(n|1)//2;e=v/np.linalg.norm(v)*n/2;cv2.line(K,tuple(int(round(x)) for x in(c-e[0],c-e[1])),tuple(int(round(x)) for x in(c+e[0],c+e[1])),1.,1,cv2.LINE_AA);L=cv2.filter2D(np.asarray(L,np.float32),-1,K/K.sum(),borderType=cv2.BORDER_CONSTANT)
+    if not neg: g0=np.asarray(cache['Q'][0],float)*[1,0,1];L=seat(L,img,float(pr(g0)[1]) if sh.shadow else 5000.,px)
     img=img*(1-L[...,3:]/255)+L[...,2::-1]
     if not neg and cache['glow'].any():  # light given off by cores, seams and eyes spills a little over the drawing
         g=lay(cache['glow']);sml=cv2.resize(g,(W//4,H//4),interpolation=cv2.INTER_AREA);b=cv2.GaussianBlur(sml,(0,0),3)*.55+cv2.GaussianBlur(sml,(0,0),11)*.55;img=img+cv2.resize(b,(W,H))[...,::-1]*.75*(1-img/330)
     pr.spot=cache['spot']
     if not neg: p=Pen(img);sh.fx(p,tc,pr,m);img=p.over(img)
     if sh.post and not neg: img=sh.post(img,tc,pr,m)
-    return np.clip(img,0,255).astype('u1')
+    return np.clip(img if neg else finish_(img,f),0,255).astype('u1')
 if __name__=='__main__':
     # film.py outdir width shot[:f,f..] ...  |  film.py outdir width all part parts  |  ACTS=2 film.py ... loads only act2.py
     import film;SH=film.SH;[importlib.import_module('act'+a) for a in os.environ.get('ACTS','1,2,3,4').split(',') if os.path.exists(f'act{a}.py')];ORDER=list(SH)

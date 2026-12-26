@@ -4,9 +4,9 @@ import numpy as np,math
 SCALE=1.17
 JOINTS={'LeftArm':(.95,.25,0),'LeftForeArm':(.12,-.13,0),'LeftHand':(.10,-.1,.12),'Neck':(0,-.35,.35)}
 ROCK,FRAME,CORE,EYE,WARM,RUST,SEAM,SEAMR,HOT,SCAR,SEAML=1,2,3,4,5,6,7,8,9,10,11
-ZONES={ROCK:dict(kind='matte',col=('#7d7880','#4a464e','#2b292f')),FRAME:dict(kind='dark',col=('#3a363f','#26232b','#17151b')),
+ZONES={ROCK:dict(kind='matte',col=('#8f8b97','#57535d','#302e36')),FRAME:dict(kind='dark',col=('#3a363f','#26232b','#17151b')),
  CORE:dict(kind='glow',group='core',col=('#ffc65a','#ff7a1e','#5e2614')),EYE:dict(kind='glow',group='eyes',col=('#fff0b0','#ff8a2a','#3a2020')),
- WARM:dict(kind='matte',col=('#948983','#645a55','#3d3533')),RUST:dict(kind='matte',col=('#dd7436','#a94a22','#632a1b')),
+ WARM:dict(kind='matte',col=('#857d7c','#5a5352','#383334')),RUST:dict(kind='matte',col=('#dd7436','#a94a22','#632a1b')),
  SEAM:dict(kind='glow',group='core',col=('#ff9a3c','#ff6414','#4a2018')),SEAMR:dict(kind='glow',group='core',col=('#ff9a3c','#ff6414','#4a2018')),SEAML:dict(kind='glow',group='core',col=('#ff9a3c','#ff6414','#4a2018')),
  HOT:dict(kind='glow',group='core',col=('#fff2c4','#ffa63c','#7a3216')),SCAR:dict(kind='matte',col=('#c9c0bd','#968d8c','#5d5557'))}
 HS,HO=1.3,np.array([0,.5,.5]);PS,PO=.8,np.array([.45,.42,0])  # how far the head is pushed up and forward out of the collar; pauldron size and offset
@@ -135,11 +135,11 @@ def head(K):
     # eyes: narrow slits deep in the socket, a heavy lower lid under each
     K.prism(H,EYE,[(.17,.38),(.62,.52),(.92,.72),(.80,.74),(.2,.52)],.12,'z',(0,0,1.12),.015,sym=True)
     sheet(K,H,ROCK,[(.14,.22,1.42),(.70,.40,1.28),(1.04,.60,.62),(1.06,.05,.58),(.82,.02,1.08),(.42,-.05,1.34),(.16,.0,1.42)],[(0,1,4,5,6),(1,2,3,4)],O,.2,.03,sym=True)
-    K.hull(H,RUST,[(-.10,.62,1.5),(.10,.62,1.5),(-.16,.06,1.35),(.16,.06,1.35),(0,.60,1.62),(0,.14,1.68),(0,-.04,1.58)])
+    K.hull(H,ROCK,[(-.12,.66,1.5),(.12,.66,1.5),(-.15,.02,1.35),(.15,.02,1.35),(0,.66,1.64),(0,.10,1.56),(0,.0,1.50)])
     # furnace mouth: slits of light behind the underbite
-    K.hull(H,SEAM,[(s*x,y,z) for s in(1,-1) for x,y,z in((.1,.06,1.62),(.1,-.35,1.62),(.62,.1,1.36),(.66,-.35,1.32),(.7,.1,1.1),(.7,-.3,1.1))]);[bar(K,H,FRAME,(x,-.4,z),(x,.03,z),.09,.12,(0,0,1),sym=True) for x,z in((.18,1.66),(.56,1.48))]
+    K.hull(H,SEAM,[(s*x,y,z) for s in(1,-1) for x,y,z in((.1,.06,1.62),(.1,-.35,1.62),(.62,.1,1.36),(.66,-.35,1.32),(.7,.1,1.1),(.7,-.3,1.1))]);[bar(K,H,FRAME,(x,-.4,z),(x,.03,z),.09,.12,(0,0,1),sym=True) for x,z in((.14,1.67),(.34,1.60),(.54,1.50))]
     # jaw: a bowl of rock that juts out past the brow, its upper edge broken into teeth
-    J=[(0,-.24,1.86),(.14,-.30,1.84),(.24,.02,1.80),(.36,.10,1.74),(.46,-.20,1.68),(.62,-.16,1.56),(.74,.20,1.42),(.86,.14,1.22),(.94,-.08,1.0),(1.10,.24,.42),(1.16,.30,.05),(1.14,-.42,.02),(.90,-.76,.75),(.52,-.92,1.36),(0,-.98,1.56),(.70,-.52,1.56),(0,-.56,1.96)]
+    J=[(0,-.13,1.84),(.14,-.15,1.83),(.24,-.17,1.80),(.36,-.20,1.74),(.46,-.24,1.68),(.62,-.32,1.56),(.76,-.36,1.42),(.88,-.16,1.22),(.94,-.08,1.0),(1.10,.24,.42),(1.16,.30,.05),(1.14,-.42,.02),(.90,-.76,.75),(.52,-.92,1.36),(0,-.98,1.56),(.70,-.52,1.56),(0,-.56,1.96)]
     sheet(K,H,WARM,J,[(0,1,2,3,4,5,15,16),(16,15,13,14),(5,6,7,8,12,13,15),(8,9,10,11,12)],(0,-.3,-.2),.24,.05,sym=True)
     sheet(K,H,ROCK,[(-.26,-.60,1.98),(.26,-.60,1.98),(.34,-.92,1.56),(0,-1.08,1.46),(-.34,-.92,1.56)],[(0,1,2,3,4)],(0,-.3,0),.14,.05)
     # jaw hinge

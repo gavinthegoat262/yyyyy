@@ -17,9 +17,9 @@ un_=lambda pr,P:float(np.linalg.norm((pr(P+np.array([0,1.,0]))-pr(P))[:2]))
 at_=lambda pr,P:(lambda P:tuple(float(v) for v in(*pr(P)[:2],un_(pr,P))))(np.asarray(P,float))
 def ang_(pr,P,d): P=np.asarray(P,float);q=pr(P+np.asarray(d,float))-pr(P);return math.degrees(math.atan2(q[1],q[0]))
 SHOWN={'bladeR_broken'}
-def st(ap=lambda f:1.,ae=lambda f:1.,bp=lambda f:.8,be=lambda f:1.,ra=(),rb=()):
+def st(ap=lambda f:1.,ae=lambda f:1.,bp=lambda f:.8,be=lambda f:1.,ra=(),rb=(),ag=lambda f:{}):
     """damage 2 on both; plates jump on the frames in ra / rb"""
-    j=lambda T,f:max([0.]+[k for t,k in T if t<=f<t+1.6]);return lambda f:dict(A=dict(dmg=2,power=ap(f),eyes=ae(f),rattle=j(ra,f)),B=dict(dmg=2,power=bp(f),eyes=be(f),rattle=j(rb,f),shown=SHOWN))
+    j=lambda T,f:max([0.]+[k for t,k in T if t<=f<t+1.6]);return lambda f:dict(A=dict(dmg=2,power=ap(f),eyes=ae(f),rattle=j(ra,f),glow=ag(f)),B=dict(dmg=2,power=bp(f),eyes=be(f),rattle=j(rb,f),shown=SHOWN))
 def sh_(f,*T):
     x=y=0
     for t,a,n in T: q=shake(f,t,a,n);x+=q[0];y+=q[1]
@@ -103,8 +103,8 @@ def hurl():
     """back first across the headland, off his shoulders once, and out over the rim"""
     b=limp(((-2,'fold'),(5,'fold'),(9.5,'arch'),(SK,'arch'),(SK+2.4,'curl'),(20,'star'),(27,'arch'),(33,'star'),(42,'limp')))
     rot=smp((-2,-8),(5,-34),(SK,-74),(SK+3,-150),(20,-236),(ED,-300),(34,-392),(44,-470));x=lambda f:0. if f<ED-1 else 1.25*(f-ED+1)**1.18
-    m=Put(b,rot,lambda f:(x(f),20.,0.))
-    y=lambda f:2.2+9.5*math.sin(math.pi*lin(f,-7,SK+.8))-2.2*lin(f,2,SK) if f<SK else 8.4*math.sin(math.pi*(f-SK)/13.5) if f<ED+.5 else 8.4*math.sin(math.pi*(ED+.5-SK)/13.5)-.9*(f-ED-.5)-.17*(f-ED-.5)**2
+    m=Put(b,rot,lambda f:(x(f),20.,-1.1*max(0,f-ED)))
+    y=lambda f:2.2+9.5*math.sin(math.pi*lin(f,-7,SK+.8))-2.2*lin(f,2,SK) if f<SK else 8.4*math.sin(math.pi*(f-SK)/13.5) if f<ED+.5 else 8.4*math.sin(math.pi*(ED+.5-SK)/13.5)-.45*(f-ED-.5)-.115*(f-ED-.5)**2
     return None,Loose(Ground(m,lambda f:max(y(f),-300) if f>ED else max(y(f),0)),(SK,),.8)
 
 def drop():
@@ -117,8 +117,8 @@ def plunge():
     a,_=stand();return Put(a,None,lambda f:(-62.,TOP+9.4,0.)),m
 def stand():
     """he has nothing left, and he is still on his feet"""
-    a=Act(A,1);a.key(-3,hip=(0,9.3,0),pel=(8,24,0),ch=(26,30,4),hd=(30,24,0),hn=('s',(.8,-5.8,1.)),hf=('s',(1.4,-5.4,-1.)),pn=(-.7,-.6,.4),pf=(-.6,-.6,-.4),ff=(2.8,0,-3.,0),fn=(-2.8,0,3.,0),yn=58,yf=8)
-    a.key(10,hip=(-.2,9.,.2),ch=(30,32,5)).key(22,hip=(.1,9.6,.1),ch=(18,28,2),hd=(16,20,0)).key(34,hip=(0,9.5,.2),ch=(20,30,3),hd=(14,16,0)).key(60,ch=(17,28,2),hd=(10,14,0))
+    a=Act(A,1);a.key(-3,hip=(0,9.3,0),pel=(8,24,0),ch=(22,10,5),hd=(30,20,0),hn=('s',(.4,-5.6,2.2)),hf=('s',(1.4,-5.2,-1.6)),pn=(-.7,-.5,.6),pf=(-.6,-.5,-.6),ff=(3.2,0,-3.,0),fn=(-2.8,0,3.4,0),yn=40,yf=-6)
+    a.key(10,hip=(-.2,9.1,.3),ch=(27,12,7)).key(22,hip=(.1,9.9,.1),ch=(12,4,3),hd=(12,24,0)).key(34,hip=(0,9.8,.2),ch=(14,6,4),hd=(8,30,0)).key(60,ch=(11,4,3),hd=(6,34,0))
     return heave(a,0,1.1,.30),None
 def turnround():
     """the battered head comes round to us, last of all the eyes"""
@@ -146,10 +146,12 @@ ROCK=((206,186,156),(178,156,130),(112,102,116),(82,76,92));GRASS=((150,184,92),
 def rockface(w,h,seed,turf=True,foot=True):
     """a tall painted cliff, light planes and shadow planes, cracks and ledges; its right side is the broken outline"""
     s_=skia.Surface(w,h);p=Pen.__new__(Pen);p.w,p.h,p.sf,p.c=w,h,s_,s_.getCanvas();R=random.Random(seed);n=int(h/110);ed=[]
-    x=w*.80
-    for i in range(n+1): x+=R.uniform(-1,1)*w*.05;x=min(max(x,w*.66),w*.93);ed.append((x+(w*.05*(i%2)),i*h/n));ed.append((x+R.uniform(-.03,.05)*w,(i+R.uniform(.3,.8))*h/n))
+    x=w*.86;y=0.;ed=[(x,0.)]
+    while y<h:
+        d=R.uniform(.02,.085)*h;ed.append((x+R.uniform(-.012,.012)*w,y+d*.55));y+=d;x+=R.uniform(.004,.03)*w*(1 if x<w*.80 or (x<w*.90 and R.random()<.45) else -1);ed+=[(x-R.uniform(-.004,.012)*w,y),(x+R.uniform(.0,.012)*w,y+h*.008)];y+=h*.008
+    ed[-1]=(ed[-1][0],h+5)
     out=[(-5,-5)]+[(a,b-5) for a,b in ed]+[(-5,h+5)];p.poly(out,ROCK[0]);t=skia.Path();t.addPoly([skia.Point(float(a),float(b)) for a,b in out],True);p.c.clipPath(t,True)
-    k=[(a-w*(.20+.05*math.sin(i*1.3)),b) for i,(a,b) in enumerate(ed)];p.poly(k+ed[::-1]+[(w,0)],ROCK[2])                       # the side turned from the sun
+    sw=min(w*.2,h*.13);k=[(a-sw*(1+.35*math.sin(i*.8)+.2*math.sin(i*2.1)),b) for i,(a,b) in enumerate(ed)];p.poly(k+ed[::-1]+[(w,0)],ROCK[2])                       # the side turned from the sun
     for j in range(int(h/190)):                                                                                            # broad planes stepping back
         y=R.uniform(0,h);x=R.uniform(-.05,.62)*w;a=R.uniform(.06,.17)*w;b=R.uniform(120,460);p.poly([(x,y),(x+a*.7,y+b*.08),(x+a,y+b*.45),(x+a*.55,y+b),(x+a*.1,y+b*.7)],ROCK[2],1.)
         p.poly([(x+a*.7,y+b*.08),(x+a*1.5,y+b*.16),(x+a*1.35,y+b*.5),(x+a,y+b*.45)],ROCK[1],1.)
@@ -160,7 +162,10 @@ def rockface(w,h,seed,turf=True,foot=True):
         for q in range(5): x+=R.uniform(-.03,.03)*w;y+=R.uniform(40,110);L.append((x,y))
         o=R.uniform(6,14);p.poly([(a-o*math.sin(math.pi*(i+.3)/5.3),b) for i,(a,b) in enumerate(L)]+[(a+o*math.sin(math.pi*(i+.3)/5.3),b) for i,(a,b) in enumerate(L)][::-1],ROCK[3])
     if turf:
-        T=[(-5,-5),(w,-5)]+[(w*(1-i/16),(34 if i%2 else 78+R.uniform(0,90))*(h/2400)**.5) for i in range(17)];p.poly([(a,b+9) for a,b in T],ROCK[3]);p.poly(T,GRASS[1]);p.poly([(-5,-5),(w,-5)]+[(w*(1-i/16),16+R.uniform(0,12)) for i in range(17)],GRASS[0])
+        g=h/2400;T=[(w+9,-9)];x=w+9.
+        while x>-20:
+            q=R.random();a_=R.uniform(20,60)*g*1.6;l=R.uniform(120,230)*g if q<.22 else R.uniform(34,62)*g;T+=[(x,36*g),(x-a_*.45,l),(x-a_*.7,l*.94),(x-a_*1.2,40*g)];x-=a_*(1.3+R.random()*(3 if q<.22 else 1))
+        T+=[(-30,40*g),(-30,-9)];p.poly([(a+3*g,b+15*g) for a,b in T],ROCK[3]);p.poly(T,GRASS[1]);p.poly([(-9,-9),(w+9,-9)]+[(w*(1-i/16),(16+R.uniform(0,10))*g) for i in range(17)],GRASS[0])
     if foot: p.poly([(-5,h+5),(-5,h-70)]+[(w*i/12,h-60-R.uniform(-14,24)) for i in range(13)]+[(w+5,h+5)],ROCK[3])
     a=s_.toarray(colorType=skia.kRGBA_8888_ColorType);u=a[...,3:].astype(np.float32)/255;c=np.where(u>0,a[...,:3]/np.maximum(u,1e-3),0);return np.dstack([c[...,2],c[...,1],c[...,0],a[...,3]]).clip(0,255).astype(np.uint8)
 WALL={}
@@ -206,7 +211,7 @@ def boom(p,pr,P,age,seed,size=1.,lean=0.):
 
 # ---------------------------------------------------------------- (a) the brow
 def brow(m): a,b=m[0].joint(C0,'Head'),m[1].joint(C0,'Head');return a*.42+b*.58+np.array([0,1.1,1.3])
-def fx_head(p,f,pr,m): hit(p,pr,brow(m),(f-C0)*(2.6 if f<C0+1 else 1)+(1.6 if f>=C0+1 else 0),3,(1,-.15,0),.95,7,1)
+def fx_head(p,f,pr,m): hit(p,pr,brow(m),(f-C0)*(6 if f<C0+1 else 1)+(5 if f>=C0+1 else 0),3,(1,-.15,0),.8,7,1)
 def post_head(img,f,pr,m):
     if f<C0: return img
     x,y,un=at_(pr,brow(m));g=at_(pr,brow(m)*[1,0,1])[1];return fxm.ringwave(img,x,y,un*.8,(f-C0)*2.2+.4,g)
@@ -216,7 +221,7 @@ SH['4_head']=Shot(n=12,t0=1,mk=beat,stop=[(C0,4)],hits=(5,7),eye=lambda m,f:np.a
 P1=lambda m:m[0].joint(C1,'RightHand')+np.array([1.5,.3,.7]);P2=lambda m:m[0].joint(C2,'LeftHand')+np.array([1.5,.3,.9])
 def fx_body(p,f,pr,m):
     for i,(t,P) in enumerate(((C1,P1(m)),(C2,P2(m)))):
-        if f>=t: hit(p,pr,P,(f-t)*(3 if f<t+1 else 1)+(2 if f>=t+1 else 0),11+i*4,(1,.8,0),.95+.2*i,6+3*i,1)
+        if f>=t: hit(p,pr,P,(f-t)*(5 if f<t+1 else 1)+(4 if f>=t+1 else 0),11+i*4,(1,.8,0),.95+.2*i,6+3*i,1)
     for t,i in((C1-.5,0),(C2-.5,1)):
         if f>=t: boom(p,pr,m[0].joint(C1 if i==0 else C2,('Left','Left')[i]+'Foot')+[.6,0,1.],(f-t),31+i,.34)
 def post_body(img,f,pr,m):
@@ -238,23 +243,23 @@ def flow(img,f,pr,m):
         if h<=0 or d<=0: continue
         P=np.array([np.interp(d,L,[q[k] for q in J]) for k in range(3)]);x,y,_=at_(pr,P);img=fxm.glowcore(img,x,y,un*(1.25-.12*i),(.75-.12*i)*(1 if h<L[-1]-.3 else .35))
     k=sm(lin(f,11,16))
-    if k>0: x,y,_=at_(pr,FIST(m,f));img=fxm.glowcore(img,x,y,un*(1.7+1.3*k+.25*(int(f)%2)),.95*k)
+    if k>0: x,y,_=at_(pr,pr.spot['A']['fistR']);img=fxm.glowcore(img,x,y,un*(1.7+1.3*k+.25*(int(f)%2)),.95*k)
     return img
 def un_wind(p,f,pr,m):
     if f>=4.4: boom(p,pr,m[0].joint(6,'RightToeBase')+[-.6,0,-.6],f-4.4,7,.62,-.5)
 def fx_wind(p,f,pr,m):
     if f>=4.4: x,y,un=at_(pr,m[0].joint(6,'RightToeBase')*[1,0,1]+[0,0,1.4]);fxm.dustwall(p,x,y,un,f-4.4,9,-1,.32);fxm.dustwall(p,x,y,un,f-4.4,10,1,.3)
-    x,y,un=at_(pr,FIST(m,f));f>8 and fxm.embers(p,x,y,un,(f-8)*2.2,5,30,1.5)
+    x,y,un=at_(pr,pr.spot['A']['fistR']);f>8 and fxm.embers(p,x,y,un,(f-8)*2.2,5,30,1.5)
     if f>9: fxm.sparks(p,x,y,un,(f-9)%8,int(f//8)+3,-120,60,12)
 SH['4_wind']=Shot(n=18,t0=0,mk=big,only='A',eye=lambda m,f:np.array([-3.-5.*sm(lin(f,2,16)),.9,15.5-1.3*lin(f,0,16)]),look=lambda m,f:np.array([-8.-1.*sm(lin(f,3,12)),9.6-.4*sm(lin(f,3,10)),0]),fov=68,roll=lambda f:-4-6*sm(lin(f,2,15)),os=1.4,bg='g_low',g=.8,x0=1900,skip=('front',),
-    cam2=lambda f:(*sh_(f,(5,.016,8)),1.+.0*f),state=st(ap=lambda f:1.+.5*sm(lin(f,2,12)),ae=lambda f:1.+.5*sm(lin(f,8,14))),under=un_wind,fx=fx_wind,post=flow)
+    cam2=lambda f:(*sh_(f,(5,.016,8)),1.+.0*f),state=st(ap=lambda f:1.+.5*sm(lin(f,2,12)),ae=lambda f:1.+.5*sm(lin(f,8,14)),ag=lambda f:{8:.7+1.5*sm(lin(f,8,14)),9:1.+.6*sm(lin(f,1,6)),11:.6}),under=un_wind,fx=fx_wind,post=flow)
 # ---------------------------------------------------------------- (d) the punch
 PC=lambda m:m[0].joint(CP,'RightHand')+np.array([1.6,0,.8])
 def post_punch(img,f,pr,m):
     if f>CP+.02: x,y,_=at_(pr,PC(m));return fxm.impactframe(img,x,y,0 if f<CP+.3 else 2,5)
-    x,y,un=at_(pr,FIST(m,f));return fxm.glowcore(img,x,y,un*2.6,.9)
+    x,y,un=at_(pr,pr.spot['A']['fistR']);return fxm.glowcore(img,x,y,un*2.6,.9)
 def lines(p,f,pr,m): fxm.speedlines(p,ang_(pr,PC(m),(1,.1,0)),f,.7)
-SH['4_punch']=Shot(n=6,t0=18,mk=big,stop=[(CP,4)],neg=(CP,),hits=(19,),eye=lambda m,f:np.array([5.,3.,17.5]),look=lambda m,f:np.array([5.4,10.6,0]),fov=60,roll=-9,os=1.3,bg='g_low',g=.8,x0=2300,skip=('front',),state=st(ap=lambda f:1.5,ae=lambda f:1.5,rb=((CP,1.),)),under=lines,post=post_punch)
+SH['4_punch']=Shot(n=6,t0=18,mk=big,stop=[(CP,4)],neg=(CP,),hits=(19,),eye=lambda m,f:np.array([5.,3.,17.5]),look=lambda m,f:np.array([5.4,10.6,0]),fov=60,roll=-9,os=1.3,bg='g_low',g=.8,x0=2300,skip=('front',),state=st(ap=lambda f:1.5,ae=lambda f:1.5,rb=((CP,1.),),ag=lambda f:{8:2.2,11:.6}),under=lines,post=post_punch)
 def fx_thru(p,f,pr,m):
     P=PC(m);u=f-CP;hit(p,pr,P,u+2,21,(1,.35,0),1.5,16,1)
     x,y,un=at_(pr,P*[1,0,1])
@@ -263,14 +268,14 @@ def un_thru(p,f,pr,m):
     P=PC(m)*[1,0,1];x,y,un=at_(pr,P);u=f-CP
     fxm.windgrass(p,un,u*1.2,3,x,y);boom(p,pr,P+[2,0,-3],u,41,.8,.5);fxm.dustwall(p,x+un*3,y,un,u,42,1,.8);fxm.dustwall(p,x-un*3,y,un,u,43,-1,.8)
 def post_thru(img,f,pr,m):
-    x,y,un=at_(pr,PC(m));g=at_(pr,PC(m)*[1,0,1])[1];u=f-CP;img=fxm.ringwave(img,x,y,un*1.9,u*1.5+1,g);img=fxm.ringwave(img,x,y,un*1.2,u*1.4-1.5,g);X,Y,q=at_(pr,FIST(m,f));return fxm.glowcore(img,X,Y,q*2.2,.9*(1-lin(u,1,11)))
+    x,y,un=at_(pr,PC(m));g=at_(pr,PC(m)*[1,0,1])[1];u=f-CP;img=fxm.ringwave(img,x,y,un*1.9,u*1.5+1,g);img=fxm.ringwave(img,x,y,un*1.2,u*1.4-1.5,g);X,Y,q=at_(pr,pr.spot['A']['fistR']);return fxm.glowcore(img,X,Y,q*2.2,.9*(1-lin(u,1,11)))
 SH['4_thru']=Shot(n=12,t0=20.4,mk=big,hits=(21.4,22.4,23.4),eye=lambda m,f:np.array([-9.5+.25*(f-20),2.4,14.]),look=lambda m,f:np.array([8.+.9*min(f-20,6),12.2,-1.]),fov=62,roll=lambda f:-12+9*sm(lin(f,20,27)),os=1.35,bg='g_coast',g=.75,x0=3300,skip=('front',),
-    cam2=lambda f:(*sh_(f,(0,.040,11)),1.),state=st(ap=lambda f:1.5-.5*lin(f,22,31),ae=lambda f:1.4,rb=((CP,1.),(22,.6)),be=lambda f:.5),under=un_thru,fx=fx_thru,post=post_thru)
+    cam2=lambda f:(*sh_(f,(0,.040,11)),1.),state=st(ap=lambda f:1.5-.5*lin(f,22,31),ae=lambda f:1.4,rb=((CP,1.),(22,.6)),be=lambda f:.5,ag=lambda f:{8:2.2-1.2*lin(f,22,31)}),under=un_thru,fx=fx_thru,post=post_thru)
 # ---------------------------------------------------------------- (e) across the headland and over
 def run_(f):
     V=118.;T=ED+2.;return V*f if f<T else V*T+V*4.2*(1-math.exp(-(f-T)/4.2))
 def flycam(m,f):
-    D=64-20*sm(lin(f,2,SK))+16*sm(lin(f,ED,ED+12));k=sm(lin(f,ED+2,ED+14));return np.array([-3.+3*k,7.+9*k,D]),np.array([1.+8*k,8.5-9.*k,0])
+    D=64-20*sm(lin(f,2,SK))+16*sm(lin(f,ED,ED+12));k=sm(lin(f,ED+2,ED+14));return np.array([-3.+3*k,7.+11*k,D]),np.array([1.+9*k,8.5-14.*k,0])
 def exf(pr,f): return 3.+(run_(ED)-run_(f))/un_(pr,np.zeros(3))
 def un_fly(p,f,pr,m):
     cam=flycam(m,f)[0];k=1-lin(f,ED,ED+6);strokes(p,f,.8*k,pr);r=lambda b:run_(f)-run_(b)
@@ -300,14 +305,14 @@ def fx_fall(p,f,pr,m):
 SH['4_fall']=Shot(n=16,t0=0,mk=drop,only='B',eye=lambda m,f:np.array([6.,16.,72.]),look=lambda m,f:np.array([5.,-3.,0]),fov=36,roll=0,os=1.3,bg='a4_edge',g=.72,x0=1200,skip=('near','front'),shadow=0,state=st(bp=lambda f:.4,be=lambda f:.5),under=un_fall,fx=fx_fall)
 SEA_=lambda pr:at_(pr,np.array([-14.+1.1*HITF,0,0]))
 def un_sea(p,f,pr,m):
-    q=wall(1500,2100,8);x,y,un=at_(pr,np.array([-34.,TOP,0]));b=at_(pr,np.array([-34.,0,0]))[1];s=(b-y)/len(q)*1.02;picture(p,q,None,x-1500*s*.80,y,s)
+    q=wall(3400,2100,8);x,y,un=at_(pr,np.array([-34.,TOP,0]));b=at_(pr,np.array([-34.,0,0]))[1];s=(b-y)/len(q)*1.02;picture(p,q,None,x-3400*s*.84,y,s)
     R=random.Random(2)
-    for i in range(16): X=x-1500*s*R.uniform(.0,.86);w=un*R.uniform(3,9);yy=b+un*R.uniform(-.6,1.6);p.poly([(X-w,yy),(X-w*.3,yy-un*1.),(X+w*.5,yy-un*.7),(X+w,yy+un*.1),(X,yy+un*.7)],(250,253,255) if i%3 else (206,226,238))
+    for i in range(16): X=x-3400*s*R.uniform(-.02,.42);w=un*R.uniform(3,9);yy=b+un*R.uniform(-.6,1.6);p.poly([(X-w,yy),(X-w*.3,yy-un*1.),(X+w*.5,yy-un*.7),(X+w,yy+un*.1),(X,yy+un*.7)],(250,253,255) if i%3 else (206,226,238))
     if f>=HITF: x,y,un=SEA_(pr);R=un*(20+7.5*(f-HITF));[p.poly([(x+math.cos(a)*R*(1+k),y+math.sin(a)*R*.13*(1+k)) for a in np.linspace(0,6.283,70)]+[(x+math.cos(a)*R*(.93+k),y+math.sin(a)*R*.115*(1+k)) for a in np.linspace(6.283,0,70)],(232,244,250),.8*(1-lin(f,HITF+6,HITF+26))) for k in(0,-.28)]
     trail(p,pr,min(f,HITF),lambda b:m[1].joint(b,'Spine1') if b<HITF else np.array([-5.,2,0]),-3,.5,1.5,life=16)
 def fx_sea(p,f,pr,m):
     if f<HITF-.5: return
-    x,y,un=SEA_(pr);u=(f-HITF+.5);fxm.splash(p,x-un*9,y-un*1.5,un*3.1,u*.9-2.5,12);fxm.splash(p,x+un*11,y-un*1.,un*2.8,u*.9-3.5,13);fxm.splash(p,x,y,un*5.4,u*.95,11)
+    x,y,un=SEA_(pr);u=(f-HITF+.5);fxm.splash(p,x-un*9,y-un*1.5,un*3.1,u*.9-2.5,12);fxm.splash(p,x+un*11,y-un*1.,un*2.8,u*.9-3.5,13);fxm.splash(p,x,y,un*6.6,u*.92,11)
 SH['4_sea']=Shot(n=34,t0=0,mk=plunge,eye=lambda m,f:np.array([-6.,34.,330.]),look=lambda m,f:np.array([-12.,78.-6*sm(lin(f,0,9))+10*sm(lin(f,10,26)),0]),fov=33,os=1.15,lw=.42,bg='a4_edge',g=.62,x0=1200,skip=('near','front'),shadow=0,cam2=lambda f:(*sh_(f,(HITF,.016,12)),1.+.0012*f),state=st(ap=lambda f:1.4,bp=lambda f:.4),under=un_sea,fx=fx_sea)
 # ---------------------------------------------------------------- (g) still standing
 def vent(p,f,pr,P,seed,t,ang,k=1.):
@@ -315,13 +320,13 @@ def vent(p,f,pr,P,seed,t,ang,k=1.):
     for b in t:
         if f>=b: fxm.steam(p,x,y,un,f-b,seed+int(b),ang,k)
 def un_edge(p,f,pr,m):
-    rim(p,pr,6.2,edgecam(m,f)[0],far=-60,near=9,k=.8);x,y=pr(np.array([330.,-30,-150]))[:2]
-    R=random.Random(1);w=95;t=f*.5;G=[[(x+R.uniform(-1,1)*w*(1.2-i/9),y-i*20+t*2,w*(.42-.02*i)*R.uniform(.8,1.2),i+j) for j in range(5)] for i in range(9)];fxm.mass(p,G,fxm.STEAM,[[(x+R.uniform(-1,1)*w,y-i*20+R.uniform(-30,30),10+t*1.6,i+j) for j in range(3)] for i in range(9)])
+    rim(p,pr,6.6,edgecam(m,f)[0],far=-60,near=22,k=.8);x,y=pr(np.array([330.,-24,-215]))[:2]
+    R=random.Random(1);w=70;t=f*.5;G=[[(x+R.uniform(-1,1)*w*(1.2-i/9),y-i*20+t*2,w*(.42-.02*i)*R.uniform(.8,1.2),i+j) for j in range(5)] for i in range(9)];fxm.mass(p,G,fxm.STEAM,[[(x+R.uniform(-1,1)*w,y-i*20+R.uniform(-30,30),10+t*1.6,i+j) for j in range(3)] for i in range(9)])
     a=m[0].joint(f,'Spine1');X,Y,un=at_(pr,a+[-1.6,1.2,-1.2]);fxm.smoke(p,X,Y,un,f+58,3,1.1,2.6,.62)
 def fx_edge(p,f,pr,m):
-    s=m[0].joint(f,'RightArm');X,Y,un=at_(pr,s+[-.4,.6,0]);fxm.smoke(p,X,Y,un,f+40,6,1.2,3.2,.30);vent(p,f,pr,m[0].joint(f,'Spine1')+[-1.8,.2,1.2],4,(-7,16),-150,.42);vent(p,f,pr,m[0].joint(f,'LeftArm')+[-.5,.4,.6],5,(-2,21),-120,.34)
+    s=m[0].joint(f,'RightArm');X,Y,un=at_(pr,s+[-.4,.6,0]);fxm.smoke(p,X,Y,un,f+40,6,1.2,3.2,.30);vent(p,f,pr,m[0].joint(f,'Spine1')+[-1.8,.2,1.2],4,(-7,16),-165,.6);vent(p,f,pr,m[0].joint(f,'LeftArm')+[-.5,.4,.6],5,(-2,21),-60,.5)
     if int(f)%13<7: fxm.sparks(p,X,Y,un*.8,f%13,int(f)//13+2,-70,60,9)
-def edgecam(m,f): return np.array([-17.+.055*f,6.6-.01*f,15.5-.05*f]),np.array([2.6,10.4,-1.])
+def edgecam(m,f): return np.array([-25.+.11*f,5.4+.01*f,25.-.11*f]),np.array([5.2,11.2,-1.])
 SH['4_edge']=Shot(n=36,t0=4,mk=stand,only='A',eye=lambda m,f:edgecam(m,f)[0],look=lambda m,f:edgecam(m,f)[1],fov=52,os=1.2,bg='a4_edge',g=.6,x0=1500,skip=('front',),state=st(ap=lambda f:.75+.2*math.sin(f*.3),ae=lambda f:.8),under=un_edge,fx=fx_edge)
 # ---------------------------------------------------------------- (h) and he looks at us
 def eyes_(f): return float(np.interp(f,[0,9,10,12,13,15,17,20,24],[.45,.45,.2,.25,.9,1.5,1.5,1.05,1.]))
@@ -333,4 +338,4 @@ def post_last(img,f,pr,m):
     return img
 def fx_last(p,f,pr,m):
     X,Y,un=at_(pr,m[0].joint(f,'Neck')+[-1.2,-.4,1.6]);vent(p,f,pr,m[0].joint(f,'Neck')+[-1.4,-.3,1.4],7,(-6,19),-130,.16);fxm.embers(p,960,1150,un*.5,f+40,4,20,9)
-SH['4_last']=Shot(n=32,t0=0,mk=turnround,only='A',eye=lambda m,f:m[0].joint(15,'Head')+np.array([9.5-.02*f,-1.,15.5-.03*f]),look=lambda m,f:m[0].joint(15,'Head')*.7+m[0].joint(f,'Head')*.3+np.array([-.2,.25,0]),fov=19,os=1.25,bg='g_low',g=1.,x0=3300,skip=('front',),shadow=0,state=st(ap=lambda f:.8,ae=eyes_),under=un_last,fx=fx_last,post=post_last)
+SH['4_last']=Shot(n=32,t0=0,mk=turnround,only='A',eye=lambda m,f:m[0].joint(15,'Head')+np.array([9.5-.02*f,-1.,15.5-.03*f]),look=lambda m,f:m[0].joint(15,'Head')*.7+m[0].joint(f,'Head')*.3+np.array([-.2,.55,0]),fov=21,os=1.25,bg='g_low',g=1.,x0=3300,skip=('front',),shadow=0,state=st(ap=lambda f:.8,ae=eyes_),under=un_last,fx=fx_last,post=post_last)

@@ -226,9 +226,13 @@ def un_combo(p,f,pr,m):
     gash(p,f,pr,m,0,T3+.5)
 def st_combo(f): r=max([0]+[.8*(1-(f-t)/2) for t in(T1,T2,T3,T4) if 0<=f-t<2]);return dict(A=dict(A1,rattle=r,dmg=2 if f>=T4 else 1,power=1.),B=on(1,1,eyes=1.2))
 kc=lambda f:sm(lin(f,13,20))
-SH['3_combo']=Shot(n=28,t0=1,mk=press,stop=[(T1,1),(T2,1),(T3,2)],os=1.5,rise=.2,
-    eye=lambda m,f:(lambda c:v3(c+(-3.5+7.5*kc(f)),6.2-2.4*kc(f)+.5*lin(f,1,8),25.-2.8*kc(f)))(mx(m,f,4)),look=lambda m,f:(lambda c:v3(c+.3,10.4-.7*kc(f),0))(mx(m,f,3)),fov=46,roll=lambda f:-6+13*kc(f),bg='g_coast',g=.72,x0=1500,
-    state=st_combo,under=un_combo,fx=fx_combo,cam2=lambda f:(lambda t:(*jolt3(t,.016,7),1.))(SH['3_combo'].tm(f)+1))
+G0=v3(1,0,1)
+kin=dict(state=st_combo,under=un_combo,fx=fx_combo)
+def jol(n,amp=.018): return lambda f:(lambda t:(*jolt3(t,amp,8),1.+.004*f))(SH[n].tm(f)+SH[n].t0)
+# over ARGENT's shoulder: his arm swings through the foreground, CINDER takes it on his forearms facing us
+SH['3_combo']=Shot(n=15,t0=1,mk=press,stop=[(T1,1),(T2,2)],os=1.5,rise=.2,eye=lambda m,f:hx(m,1,f,'Hips')*G0+[5.2,4.2,9.2],look=lambda m,f:hx(m,0,f,'Spine1')*.62+hx(m,1,f,'Spine1')*.38+[0,1.7,0],fov=54,roll=lambda f:-9+.6*f,bg='g_coast',g=.8,x0=1500,cam2=jol('3_combo'),**kin)
+# from behind CINDER's shoulder: the spin comes round straight at the lens
+SH['3_spin']=Shot(n=16,t0=13,mk=press,stop=[(T3,3)],os=1.5,rise=.2,eye=lambda m,f:hx(m,0,f,'Hips')*G0+[-5.4,3.,9.4],look=lambda m,f:hx(m,1,f,'Spine1')*.55+hx(m,0,f,'Spine1')*.45+[0,1.5,0],fov=56,roll=lambda f:10-.5*(f-13),bg='g_meadow',g=.8,x0=2300,cam2=jol('3_spin',.022),**kin)
 def plate_path(m,f):
     t=max(0.,f-T4);P=film.HITS[3][1];return P+v3(-.95*t,.9+1.5*t-.075*t*t,.12*t+.3),axis(X3,-14+9*t)@axis(Y3,-24+11*t)@axis(Z3,19*t)
 def fx_cut(p,f,pr,m):
@@ -236,7 +240,7 @@ def fx_cut(p,f,pr,m):
     t,P,k=film.HITS[3];x,y=pr(P)[:2];u=UN(pr,P)
     if f>=t:
         a=f-t;fxm.clash(p,x,y,u,a*1.6,41,115,size=.8);fxm.sparks(p,x,y,u*1.7,a*1.6,9,-60,70,50);fxm.plates(p,x,y,u*.55,a*1.2,12,-75,fxm.LAVA,10);Q,R=plate_path(m,f);slab(p,pr,Q,R,1.25,hot=1-lin(a,2,7))
-SH['3_cut']=Shot(n=24,t0=26,mk=press,slow=[(0,0),(4,4),(5,4.12),(8,4.7),(18,7.2),(24,11.)],os=1.5,rise=.2,hits=(29,30,31),**by(lambda m:m[0].joint(T4,'RightArm'),[-5.,-3.4,20.5],[1.6,-.5,0],lambda m,f:v3(.45*(hp(m,0,f)-hp(m,0,T4)),.35*max(0,f-T4),0)),fov=48,roll=lambda f:9-.9*(f-26),bg='g_coast',g=.8,x0=2600,
+SH['3_cut']=Shot(n=24,t0=26,mk=press,slow=[(0,0),(4,4),(5,4.12),(8,4.7),(18,7.2),(24,11.)],os=1.5,rise=.2,hits=(29,30,31),**by(lambda m:m[0].joint(T4,'RightArm'),[-4.6,-4.2,12.2],[1.0,.9,0],lambda m,f:v3(.45*(hp(m,0,f)-hp(m,0,T4)),.35*max(0,f-T4),0)),fov=48,roll=lambda f:9-.9*(f-26),bg='g_coast',g=.8,x0=2600,
     state=st_combo,fx=fx_cut,cam2=lambda f:(*shake(f,4,.022,7),1.+.05*sm(lin(f,4,24))))
 def fx_boot(p,f,pr,m):
     standin(p,f,pr,m);hitfx(p,f,pr,190,.8,60);feet(p,f,pr,m,0,((13,'Right',1.3),(14,'Left',1.)),.62,5,-.6)
@@ -246,7 +250,7 @@ def ringpost(t,j=0,un=1.):
         if not t<=f<t+12: return img
         P=film.HITS[j][1];x,y=pr(P)[:2];return fxm.ringwave(np.asarray(img,np.float32),float(x),float(y),UN(pr,P)*un,float(f-t)*1.4,gy=float(pr(P*[1,0,1])[1]))
     return g
-SH['3_boot']=Shot(n=16,t0=1,mk=boot,stop=[(KICK,2)],os=1.5,rise=.2,eye=lambda m,f:v3(film.HITS[0][1][0]+1.5+.45*(min(0,hp(m,0,f)-hp(m,0,8))),2.6,21.+4.5*sm(lin(f,8,13))),look=lambda m,f:v3(film.HITS[0][1][0]+.6+.5*(min(0,hp(m,0,f)-hp(m,0,8))),9.2-.8*sm(lin(f,8,14)),0),fov=48,roll=lambda f:7-12*sm(lin(f,7,14)),bg='g_edge',g=.75,x0=700,
+SH['3_boot']=Shot(n=16,t0=1,mk=boot,stop=[(KICK,2)],os=1.5,rise=.2,eye=lambda m,f:film.HITS[0][1]*G0+[-10.5-7*sm(lin(f,8.5,14)),2.4,9.5],look=lambda m,f:film.HITS[0][1]*[1,0,0]+[-.6+.34*(min(0,hp(m,0,f)-hp(m,0,8))),9.8-1.6*sm(lin(f,8,14)),0],fov=56,roll=lambda f:9-15*sm(lin(f,7.5,12)),bg='g_edge',g=.75,x0=700,
     state=lambda f:dict(A=dict(A1,dmg=2,rattle=.9 if 8<=f<10 else 0),B=on(1,1)),under=pw_boot,fx=fx_boot,post=ringpost(8),blur=(0,lambda f:.22 if 9<f<14 else 0),cam2=lambda f:(lambda t:(*jolt3(t,.022,8),1.))(SH['3_boot'].tm(f)+1))
 def un_heel(p,f,pr,m): b=sm(lin(f,20,23));cliff(p,pr,b)
 def fx_heel(p,f,pr,m):
@@ -260,7 +264,7 @@ def pow_dark(f): return flick(f,[(-99,.8),(5,.25),(6,.7),(8,.35),(9,.12),(11,.4)
 def eye_dark(f): return flick(f,[(-99,1.),(6,.4),(7,.9),(9,.2),(12,.6),(13,.0),(15,.35),(16,0.)])
 def fx_drop(p,f,pr,m):
     P=pr.spot['A']['core'] if 'A' in pr.spot and 'core' in pr.spot['A'] else m[0].joint(f,'Spine1');x,y=pr(P)[:2];u=UN(pr,P)
-    if f>=6: fxm.sparks(p,x,y,u,(f-6)%9+1.6,int(f//9)+3,-60,60,12)
+    if f>=6: fxm.sparks(p,x,y,u,f-6+1.6,3,-60,60,12)
     S_=m[0].joint(f,'RightArm');sx,sy=pr(S_)[:2];fxm.smoke(p,sx,sy,u*.7,f+80,5,-.5);fxm.embers(p,sx,sy,u,f+30,4)
 def un_drop(p,f,pr,m):
     if f>=6.4: P=m[0].joint(7,'RightLeg')*[1,0,1];x,y=pr(P)[:2];fxm.groundburst(p,x,y,UN(pr,P),f-6.4,14,0.,.55)
@@ -271,24 +275,24 @@ def fx_dark(p,f,pr,m):
 def shade(img,f,pr,m):
     """his shadow climbs over the kneeling one"""
     return img
-SH['3_dark']=Shot(n=26,t0=30,mk=dark,os=1.3,rise=.25,eye=lambda m,f:v3(EDGE+3.2+.04*(f-30),4.,17.5),look=lambda m,f:v3(EDGE+15,9.7,-5.),fov=53,roll=-2,bg='g_edge',g=.7,x0=3300,skip=('front',),state=lambda f:dict(A=dict(dmg=2,power=0.,eyes=0.),B=on(1,1,eyes=1.1)),fx=fx_dark,cam2=lambda f:(0,0,1.+.0016*f))
+SH['3_dark']=Shot(n=26,t0=30,mk=dark,os=1.3,rise=.25,eye=lambda m,f:v3(EDGE+4.4+.04*(f-30),2.4,14.5),look=lambda m,f:v3(EDGE+13.5,9.,-4.),fov=54,roll=-6,bg='g_coast',g=.7,x0=3300,skip=('front',),state=lambda f:dict(A=dict(dmg=2,power=0.,eyes=0.),B=on(1,1,eyes=1.1)),fx=fx_dark,cam2=lambda f:(0,0,1.+.0016*f))
 def fx_wake(p,f,pr,m):
     for e in('eyeL','eyeR'):
         x,y=pr(pr.spot['A'][e])[:2];u=UN(pr,pr.spot['A'][e])
-        if 6<=f<11: k=1-(f-6)/5;p.poly([(x-u*2.2*k,y),(x,y-u*.06),(x+u*2.2*k,y),(x,y+u*.06)],(255,236,190))
+        if 6<=f<7.8: k=1-(f-6)/1.8;p.poly([(x-u*2.2*k,y),(x,y-u*.06),(x+u*2.2*k,y),(x,y+u*.06)],(255,236,190))
 def po_wake(img,f,pr,m):
     if f<6: return img
-    k=max(.35,1.4-(f-6)*.3);P=pr.spot['A']['core'];x,y=pr(P)[:2];img=fxm.glowcore(img,x,min(y,1150),UN(pr,P)*1.7,.8*k);return img
-SH['3_wake']=Shot(n=11,t0=3,mk=judge,only='A',hits=(6,),os=1.5,eye=lambda m,f:m[0].joint(7,'Head')+[11.5,-1.6,5.2],look=lambda m,f:hx(m,0,f)*.6+m[0].joint(7,'Head')*.4+[.2,.3,.1],fov=26,roll=-6,bg='g_edge',g=1.1,x0=2900,shadow=0,rise=0,
+    k=max(.35,1.4-(f-6)*.5);P=pr.spot['A']['core'];x,y=pr(P)[:2];img=fxm.glowcore(img,x,min(y,1150),UN(pr,P)*1.7,.8*k);return img
+SH['3_wake']=Shot(n=11,t0=3,slow=[(0,0),(3,3),(4,4),(6,4.5),(11,5.1)],mk=judge,only='A',hits=(6,),os=1.5,eye=lambda m,f:m[0].joint(7,'Head')+[11.5,-1.6,5.2],look=lambda m,f:hx(m,0,f)*.6+m[0].joint(7,'Head')*.4+[.2,.3,.1],fov=26,roll=-6,bg='g_edge',g=1.1,x0=2900,shadow=0,rise=0,
     state=lambda f:dict(A=dict(dmg=2,power=0. if f<6 else 1.5,eyes=0. if f<6 else 1.5,rattle=.4 if 6<=f<7 else 0)),fx=fx_wake,post=po_wake,cam2=lambda f:(*shake(f,3,.010,5),1.+.06*sm(lin(f,3,5))+.006*f))
 def st_j(f): return dict(A=dict(dmg=2,power=1.5,eyes=1.5,rattle=.5 if CATCH<=f<CATCH+1.5 else 0),B=on(1,1 if f<SNAP else 2,eyes=1.2,rattle=.5 if SNAP<=f<SNAP+1.5 else 0))
 def grind(p,f,pr,m):
     """the edge screaming in his fist"""
-    if CATCH+1<f<SNAP: P=bpt(m[1],f,'Right',.62);x,y=pr(P)[:2];u=UN(pr,P);[fxm.sparks(p,x,y,u*.9,(f-k*2.3)%7+1.6,int((f-k*2.3)//7)*5+k,-35-50*k,34,13) for k in range(3)]
+    if CATCH+1<f<SNAP: P=bpt(m[1],f,'Right',.62);x,y=pr(P)[:2];u=UN(pr,P);[fxm.sparks(p,x,y,u*.9,(f-k*2.3)%7+3,int((f-k*2.3)//7)*5+k,-35-50*k,34,13) for k in range(3)]
 def fx_catch(p,f,pr,m): standin(p,f,pr,m);(swish(p,f,pr,m,'Right',2.6) if f<CATCH+.6 else None);hitfx(p,f,pr,95,.62) if f<SNAP else None;grind(p,f,pr,m)
 def un_catch(p,f,pr,m):
     if f>=CATCH: P=m[0].joint(f,'RightLeg')*[1,0,1];x,y=pr(P)[:2];fxm.groundburst(p,x,y,UN(pr,P),(f-CATCH)*1.1,21,0.,.5);P=m[0].joint(f,'LeftToeBase')*[1,0,1];x,y=pr(P)[:2];fxm.dustwall(p,x,y,UN(pr,P),f-CATCH,3,1,.6)
-SH['3_catch']=Shot(n=18,t0=5,mk=judge,stop=[(CATCH,4)],os=1.4,rise=.2,eye=lambda m,f:v3(EDGE+12.2,3.,25.-2.*sm(lin(f,10,13))),look=lambda m,f:v3(EDGE+11.4,9.6+1.9*(1-sm(lin(f,8,12))),0),fov=46,roll=lambda f:-6+8*sm(lin(f,9,12.5)),bg='g_edge',g=.75,x0=2700,state=st_j,under=un_catch,fx=fx_catch,post=ringpost(CATCH),cam2=lambda f:(lambda t:(*jolt3(t,.018,9),1.+.02*sm(lin(t,12,14))))(SH['3_catch'].tm(f)+5))
+SH['3_catch']=Shot(n=18,t0=5,mk=judge,stop=[(CATCH,4)],os=1.4,rise=.2,eye=lambda m,f:m[0].joint(CATCH,'Hips')*G0+[-4.6,3.2,10.4-1.*sm(lin(f,10,13))],look=lambda m,f:m[0].joint(CATCH,'Head')*.45+hx(m,1,f)*.55+[.2,-.2+2.2*(1-sm(lin(f,9,12))),0],fov=58,roll=lambda f:-10+16*sm(lin(f,9,12.5)),bg='g_edge',g=.75,x0=2700,state=st_j,under=un_catch,fx=fx_catch,post=ringpost(CATCH),cam2=lambda f:(lambda t:(*jolt3(t,.018,9),1.+.02*sm(lin(t,12,14))))(SH['3_catch'].tm(f)+5))
 def fc(m,f): return hx(m,0,f)*.5+hx(m,1,f)*.5
 def fx_faces(p,f,pr,m): standin(p,f,pr,m);grind(p,f,pr,m)
 SH['3_faces']=Shot(n=12,t0=21,mk=judge,os=1.4,eye=lambda m,f:fc(m,24)+[1.2,-1.8,15.],look=lambda m,f:fc(m,f)*.4+fc(m,24)*.6+[0,-.5,0],fov=33,roll=6,bg='g_edge',g=.95,x0=3100,rise=.2,state=st_j,fx=fx_faces,cam2=lambda f:(((int(f)%2)*2-1)*4,((int(f)%3)-1)*3,1.+.009*f))
@@ -299,4 +303,4 @@ def fx_snap(p,f,pr,m):
         # the end of the blade itself, spinning away over his head
         Q=P+v3(-.35*a,1.2+1.25*a-.055*a*a,.35*a);d=axis(Z3,28*a+10)@axis(Y3,20*a)@v3(1,0,0);n=np.cross(d,[0,0,1.]);n=n/(np.linalg.norm(n)+1e-6)*.42;C=[Q-d*1.7-n,Q-d*1.5+n,Q+d*1.1+n,Q+d*2.1-n*.6,Q+d*.4-n];c=[pr(q)[:2] for q in C];g=np.mean(c,0);p.poly([g+(q-g)*1.0+unit(q-g)*max(3,u*.09) for q in c],(20,16,22));p.poly(c,(240,246,250) if int(a)%4<2 else (170,184,198));p.poly([c[0],c[4],c[3],(c[2]+c[3])/2,(c[0]+c[1])/2],(130,146,164))
 def un_snap(p,f,pr,m): feet(p,f,pr,m,1,((SNAP+4,'Right',1.),),.55,31,.4)
-SH['3_snap']=Shot(n=20,t0=31,mk=judge,stop=[(SNAP,2)],os=1.45,rise=.2,eye=lambda m,f:v3(EDGE+12.+.36*max(0,f-SNAP),4.4,22.),look=lambda m,f:v3(EDGE+11.+.38*max(0,f-SNAP),9.6,0),fov=48,roll=lambda f:-7+9*sm(lin(f,33,37)),bg='g_edge',g=.78,x0=2800,state=st_j,under=un_snap,fx=fx_snap,post=ringpost(SNAP,1),cam2=lambda f:(lambda t:(*jolt3(t,.02,9),1.))(SH['3_snap'].tm(f)+31))
+SH['3_snap']=Shot(n=20,t0=31,mk=judge,stop=[(SNAP,2)],os=1.45,rise=.2,eye=lambda m,f:film.HITS[1][1]*G0+[8.2+.05*max(0,f-SNAP),3.4,10.2],look=lambda m,f:film.HITS[1][1]+[-.6+.16*max(0,f-SNAP),1.4+1.2*sm(lin(f,SNAP,SNAP+5)),0],fov=58,roll=lambda f:9-15*sm(lin(f,33,37)),bg='g_edge',g=.78,x0=2800,state=st_j,under=un_snap,fx=fx_snap,post=ringpost(SNAP,1),cam2=lambda f:(lambda t:(*jolt3(t,.02,9),1.))(SH['3_snap'].tm(f)+31))

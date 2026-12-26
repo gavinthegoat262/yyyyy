@@ -43,7 +43,7 @@ def marks(a,Rf,pf,lv,uf):
     def star(j,keep,lo,hi):
         q=Q['bone'];on=(q['s']>.6)&(q['u'][:,j,0]<keep)&~Q['bare']
         for k,w,m,x,y,s in spots(q,bf,j,on,.55,1.):
-            t=np.arctan2(y,x)/F(2*np.pi)+q['u'][k,j,1];f=(.50+.50*tri(t*3)*tri(t*2+.3)+.34*tri(t*9+.2))*F((lo+(hi-lo)*q['u'][k,j,2])*min(s,2.4));r=np.hypot(x,y);soot[w][m&(r<f)&(soot[w]==0)]=1;soot[w][m&(r<f*.5)]=2
+            t=np.arctan2(y,x)/F(2*np.pi)+q['u'][k,j,1];f=(.62+.20*tri(t*2+.3)+.26*tri(t*7+q['u'][k,j,2])+.24*tri(t*13+.2)*tri(t*5+.1))*F((lo+(hi-lo)*q['u'][k,j,2])*min(s,2.4));r=np.hypot(x,y);soot[w][m&(r<f)&(soot[w]==0)]=1;soot[w][m&(r<f*.5)]=2
     def cut(q,idf,j,on,ln,wd,d0):
         for k,w,m,x,y,s in spots(q,idf,j,on,d0,1.3):
             x=x/F(ln*(.6+.6*q['u'][k,j,1])*s);t=F(wd*(.7+.7*q['u'][k,j,2])*min(s,2.2))*np.clip(np.minimum((x+1)*3.4,(1-x)*.62),0,1);y=y+F(.10*s)*x*x;m&=np.abs(x)<1;scr[w][m&(np.abs(y)<t)]=1;scr[w][m&(y>=t)&(y<t*1.8)&(scr[w]==0)]=2
@@ -128,7 +128,7 @@ def ink(S,d,A,sun,lw=1.,flat=None):
         for (wh,z),(c,b,p_) in pals.items():
             m=np.flatnonzero((who==wh)&(zone==z));hot=gi[m]>np.minimum(1.9*wt[m]+.6,.45*mx[m]);core=gi[m]>7*wt[m];rgb[m[hot]]=c[2]*(1-b)+c[0]*b;rgb[m[core]]=c[2]*(1-b)+(c[0]*.35+np.array((255,252,238),F)*.65)*b
         f=4;sz=(w//f+1,h//f+1);dn=lambda v:cv2.resize(v,sz,interpolation=cv2.INTER_AREA);w0=dn(gf);sg=max(1.5,min(.24*uf,26)*K/f);bl=lambda v:cv2.GaussianBlur(v,(0,0),sg);E=bl(w0);col=bl(dn(full(glow*(gm>0)[:,None])))/(E[...,None]+1e-4);zg=bl(dn(full(gm*Z)))/(E+1e-4);hg=bl(dn(full(gm*who.astype(F))))/(E+1e-4);U=lambda v:cv2.resize(v,(w,h),interpolation=cv2.INTER_LINEAR).reshape((h*w,)+v.shape[2:])[ix]
-        e=U(E);dd=Z-U(zg);ok=(gm==0)&(dd>-.9)&(dd<1.7)&(np.abs(U(hg)-who)<.4);s2=ok&(e>.19);k=np.where(s2,.30,0).astype(F)[:,None];cg=np.clip(U(col),0,255);rgb=rgb*(1-k)+cg*k
+        e=U(E);dd=Z-U(zg);ok=(gm==0)&(dd>-.9)&(dd<1.7)&(np.abs(U(hg)-who)<.4);s2=ok&(e>.19);u_=np.clip((e-.04)/.5,0,1);k=np.where(ok,.34*u_*u_*(3-2*u_),0).astype(F)[:,None];cg=np.clip(U(col),0,255);rgb=rgb*(1-k)+cg*k
     # ---- lines
     O=stroke(ro);M=stroke(rm);T=stroke(rc);gl=(full(gm)>0);T*=~gl;E=INK if flat is None else np.array(flat[1],F)
     if flat is not None: O=np.maximum(O,stroke(ro*1.7));M=stroke(rm*1.5)
