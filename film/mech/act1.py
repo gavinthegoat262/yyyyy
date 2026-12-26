@@ -146,7 +146,7 @@ def fx_wide(p,f,pr,m):
     gulls(p,f,[(1330,250,46,2.6),(1475,320,34,2.3),(1240,350,26,2.0),(260,190,30,1.6)],26)
     if f>21:  # something is coming down
         u=f-21;P=np.array([1420.,-40]);Q=np.array([1590.,560.]);k=min(1,u/9.);e=P+(Q-P)*k**1.4;b=P+(Q-P)*max(0,k**1.4-.62);fxm._fill(p,fxm._trail([tuple(b+(e-b)*i/7) for i in range(8)],17),(255,255,255),.9);fxm._fill(p,fxm._trail([tuple(b+(e-b)*(.5+.5*i/7)) for i in range(8)],9),(255,176,96));p.circ(e[0],e[1],7,(255,246,226))
-SH['1_wide']=Shot(n=30,mk=wake,only='A',state=st(A=OFF),eye=lambda m,f:V(AX+17.-.10*f,1.7+.01*f,23.-.16*f),look=lambda m,f:V(AX+4.6,6.4,0),fov=47,roll=lambda f:2.5-.05*f,bg='g_meadow',g=.8,x0=900,rise=.2,lw=.8,fx=fx_wide,skip=('front',),os=1.3)
+SH['1_wide']=Shot(n=23,t0=7,mk=wake,only='A',state=st(A=OFF),eye=lambda m,f:V(AX+17.-.10*f,1.7+.01*f,23.-.16*f),look=lambda m,f:V(AX+4.6,6.4,0),fov=47,roll=lambda f:2.5-.05*f,bg='g_meadow',g=.8,x0=900,rise=.2,lw=.8,fx=fx_wide,skip=('front',),os=1.3)
 # ---------------------------------------------------------------- (b) ARGENT comes down
 def kick(f,t,a=.02,n=10): return shake(f,t,a,n)
 def fx_feet(p,f,pr,m):

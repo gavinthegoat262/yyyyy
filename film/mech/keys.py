@@ -271,6 +271,7 @@ def move(q,d):
     q.pc={}
 def struck(t,d,kind='face',p=1.,twist=0):
     """how a blow travels: the part that is hit goes first and furthest, the rest is dragged after it, arms last. d: which way he is knocked (+1 = to the right of the screen)"""
+    p=p*1.45
     Z=lambda b,k,l,rise,fall:(b,Z3,lambda x:pulse(x,t+l,k*p,rise,fall));Yy=lambda b,k,l,rise,fall:(b,Y3,lambda x:pulse(x,t+l,k*p,rise,fall))
     if kind=='face': L=[Z('Neck',-d*46,0,1,10),Yy('Neck',twist*.7,0,1,9),Yy('Spine1',twist*.5,.6,1,11),Z('Spine1',-d*22,.6,1,11),Z('LowerBack',-d*13,1.2,2,12),Z('LeftArm',-d*30,1.4,2,12),Z('RightArm',-d*24,1.8,2,13),Z('LeftForeArm',d*30,2.4,2,11),Z('RightForeArm',d*26,2.8,2,11)]
     elif kind=='body': L=[Z('LowerBack',d*24,0,1,16),Z('Spine1',d*30,.4,1,15),Z('Neck',d*34,1.2,2,13),Z('LeftArm',d*20,1.,2,12),Z('RightArm',d*26,1.4,2,12)]

@@ -32,12 +32,13 @@ def join(p,q,f0,f1,**k):
     m=(f0+f1)/2;d=p.joint(m,'Hips')-q.joint(m,'Hips');move(q,[d[0],0,d[2]]);return Blend(p,q,f0,f1,place=False,**k)
 def reach(att,limb,t,P,t0,p=1.,rise=3,to=None,fall=5):
     """step in (or back) during t0..t so the recorded blow arrives at arm's length, then trim the last inches"""
-    j=att.side[limb[-1]]+('Foot' if limb[0]=='k' else 'Hand');d=P-att.joint(t,j);o=Over(att,off=lambda f:(d[0]*p*sm(lin(f,t0,t-.5)),0,d[2]*.8*sm(lin(f,t0,t-.5))));o.aim(limb,t,P if to is None else to,rise,2.4 if to else 1.5,fall);return o
+    j=att.side[limb[-1]]+('Foot' if limb[0]=='k' else 'Hand');d=P-att.joint(t,j);o=Over(att,off=lambda f:(d[0]*p*sm(lin(f,t0,t-.5)),0,d[2]*.8*sm(lin(f,t0,t-.5))));o.aim(limb,t,P if to is None else to,rise,1.5 if to else 1.,min(fall,3.2));return o
 def drive(t,vic,part,off,k=.75,n=2.2):
     """the fist does not stop at the skin: it stays on him and pushes through while he starts to go"""
     off=np.array(off,float);h0=vic.joint(t,part);return lambda f:h0+off+k*(vic.joint(min(max(f,t),t+n),part)-h0)
 def shove(m,t,d,n=9,up=0,un=6):
     """thrown by a blow: fast at first, dying away; up lifts the feet off the grass"""
+    d=d*1.6 if abs(d)<6 else d
     return Over(m,off=lambda f:(d*(1-(1-lin(f,t,t+n))**2.4),up*math.sin(math.pi*lin(f,t,t+un)),0))
 def trade():
     """right, left, a hook to the ribs, a big right that misses over a duck, an uppercut from the floor, a kick in the chest"""

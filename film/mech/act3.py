@@ -76,7 +76,7 @@ def boot():
 def dark():
     """the machine goes out on one knee at the edge; the other one takes his time walking up"""
     a=kneeling(EDGE+4.6,0,70);b=Take(Bb,-1,rec('132_20'),[(0,110),(60,285)],at=(24,-1.),ex=.45)
-    b=Over(b,[('LowerBack',Z3,lambda t:5),('Neck',Z3,lambda t:7),('LeftArm',X3,lambda t:-14),('RightArm',X3,lambda t:14)]);b.aim('f',46,lambda f:b.p.joint(f,'Head')+np.array([-.4,4.,-2.4]),18,99);return Loose(a,(6,),.8),Loose(stride(b,99,1.),(),.8)
+    b=Over(b,[('LowerBack',Z3,lambda t:5),('Neck',Z3,lambda t:7),('LeftArm',X3,lambda t:-14),('RightArm',X3,lambda t:14)]);b.aim('f',46,lambda f:b.p.joint(f,'Head')+np.array([-.4,4.,-2.4]),18,99);a=Over(a,[('Spine1',Z3,lambda t:7*math.sin(t*.42)),('LowerBack',Z3,curve((30,0),(37,2),(41,-9),(56,-13))),('Neck',Z3,curve((30,0),(38,4),(43,-20),(47,-15),(56,-24)))]);return Loose(a,(6,40,),1.),Loose(stride(b,99,1.),(),.8)
 CATCH,SNAP=12,34
 def judge():
     """the killing stroke, the fist that stops it, the twist that breaks it"""
@@ -232,14 +232,14 @@ def jol(n,amp=.018): return lambda f:(lambda t:(*jolt3(t,amp,8),1.+.004*f))(SH[n
 # over ARGENT's shoulder: his arm swings through the foreground, CINDER takes it on his forearms facing us
 SH['3_combo']=Shot(n=15,t0=1,mk=press,stop=[(T1,1),(T2,2)],os=1.5,rise=.2,eye=lambda m,f:hx(m,1,f,'Hips')*G0+[5.2,4.2,9.2],look=lambda m,f:hx(m,0,f,'Spine1')*.62+hx(m,1,f,'Spine1')*.38+[0,1.7,0],fov=54,roll=lambda f:-9+.6*f,bg='g_coast',g=.8,x0=1500,cam2=jol('3_combo'),**kin)
 # from behind CINDER's shoulder: the spin comes round straight at the lens
-SH['3_spin']=Shot(n=16,t0=13,mk=press,stop=[(T3,3)],os=1.5,rise=.2,eye=lambda m,f:hx(m,0,f,'Hips')*G0+[-5.4,3.,9.4],look=lambda m,f:hx(m,1,f,'Spine1')*.55+hx(m,0,f,'Spine1')*.45+[0,1.5,0],fov=56,roll=lambda f:10-.5*(f-13),bg='g_meadow',g=.8,x0=2300,cam2=jol('3_spin',.022),**kin)
+SH['3_spin']=Shot(n=16,t0=13,mk=press,stop=[(T3,3)],os=1.5,rise=.2,eye=lambda m,f:(hx(m,0,f,'Hips')*.6+hx(m,1,f,'Hips')*.4)*G0+[2.6-.25*(f-13),2.6,12.8],look=lambda m,f:hx(m,1,f,'Spine1')*.5+hx(m,0,f,'Spine1')*.5+[0,1.7,0],fov=56,roll=lambda f:10-.5*(f-13),bg='g_meadow',g=.8,x0=2300,cam2=jol('3_spin',.022),**kin)
 def plate_path(m,f):
-    t=max(0.,f-T4);P=film.HITS[3][1];return P+v3(-.95*t,.9+1.5*t-.075*t*t,.12*t+.3),axis(X3,-14+9*t)@axis(Y3,-24+11*t)@axis(Z3,19*t)
+    t=max(0.,f-T4);P=film.HITS[3][1];return P+v3(-1.5*t,.9+3.4*t-.12*t*t,.5*t+.3),axis(X3,-14+31*t)@axis(Y3,-24+23*t)@axis(Z3,41*t)
 def fx_cut(p,f,pr,m):
     standin(p,f,pr,m);swish(p,f,pr,m,'Left',2.2)
     t,P,k=film.HITS[3];x,y=pr(P)[:2];u=UN(pr,P)
     if f>=t:
-        a=f-t;fxm.clash(p,x,y,u,a*1.6,41,115,size=.8);fxm.sparks(p,x,y,u*1.7,a*1.6,9,-60,70,50);fxm.plates(p,x,y,u*.55,a*1.2,12,-75,fxm.LAVA,10);Q,R=plate_path(m,f);slab(p,pr,Q,R,1.25,hot=1-lin(a,2,7))
+        a=f-t;fxm.clash(p,x,y,u,a*2.4,41,115,size=.55);fxm.sparks(p,x,y,u*1.7,a*1.6,9,-60,70,50);fxm.plates(p,x,y,u*.55,a*1.2,12,-75,fxm.LAVA,10);Q,R=plate_path(m,f);slab(p,pr,Q,R,.62,hot=1-lin(a,2,7))
 SH['3_cut']=Shot(n=24,t0=26,mk=press,slow=[(0,0),(4,4),(5,4.12),(8,4.7),(18,7.2),(24,11.)],os=1.5,rise=.2,hits=(29,30,31),**by(lambda m:m[0].joint(T4,'RightArm'),[-4.6,-4.2,12.2],[1.0,.8,0],lambda m,f:v3(.45*(hp(m,0,f)-hp(m,0,T4)),-.12*max(0,f-T4),0)),fov=48,roll=lambda f:9-.9*(f-26),bg='g_coast',g=.8,x0=2600,
     state=st_combo,fx=fx_cut,cam2=lambda f:(*shake(f,4,.022,7),1.+.05*sm(lin(f,4,24))))
 def fx_boot(p,f,pr,m):
@@ -275,7 +275,7 @@ def fx_dark(p,f,pr,m):
 def shade(img,f,pr,m):
     """his shadow climbs over the kneeling one"""
     return img
-SH['3_dark']=Shot(n=26,t0=30,mk=dark,os=1.3,rise=.25,eye=lambda m,f:v3(EDGE+4.4+.04*(f-30),2.4,14.5),look=lambda m,f:v3(EDGE+13.5,9.,-4.),fov=54,roll=-6,bg='g_coast',g=.7,x0=3300,skip=('front',),state=lambda f:dict(A=dict(dmg=2,power=0.,eyes=0.),B=on(1,1,eyes=1.1)),fx=fx_dark,cam2=lambda f:(0,0,1.+.0016*f))
+SH['3_dark']=Shot(n=19,t0=36,mk=dark,os=1.3,rise=.25,eye=lambda m,f:v3(EDGE+4.4+.04*(f-30),2.4,14.5),look=lambda m,f:v3(EDGE+13.5,9.,-4.),fov=54,roll=-6,bg='g_coast',g=.7,x0=3300,skip=('front',),state=lambda f:dict(A=dict(dmg=2,power=0.,eyes=0.),B=on(1,1,eyes=1.1)),fx=fx_dark,cam2=lambda f:(0,0,1.+.006*f))
 def fx_wake(p,f,pr,m):
     for e in('eyeL','eyeR'):
         x,y=pr(pr.spot['A'][e])[:2];u=UN(pr,pr.spot['A'][e])

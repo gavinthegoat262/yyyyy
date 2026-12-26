@@ -72,8 +72,8 @@ def big():
     a.key(0,hip=(-6.8,9.4,0))
     a.key(3.,hip=(-7.6,8.9,0),fn=(-13.,1.2,3.4,10),pel=(10,40,0),ch=(18,44,0),hn=('s',(.6,-3.2,3.)))
     a.key(4.6,ease='drop',hip=(-8.6,8.,0),fn=(-14.4,0,3.6,0),pel=(8,54,0),ch=(14,62,4),hn=('s',(-1.8,-3.,3.8)))
-    a.key(10.,ease='fast',hip=(-9.2,7.7,0),pel=(4,56,0),ch=(6,66,5),hd=(16,30,0),hn=('s',(-1.6,-3.,5.)),hf=('s',(6.2,-3.,-.4)))
-    a.key(16.,hip=(-9.9,7.,0),pel=(0,68,0),ch=(-4,82,7),hd=(20,34,0),hn=('s',(-3.,-2.4,5.4)),hf=('s',(6.4,-2.6,-.4)))
+    a.key(7.,hip=(-7.4,8.8,0),pel=(16,20,0),ch=(26,18,0),hd=(16,30,0),hn=('s',(2.6,-3.4,4.6)),hf=('s',(4.2,-1.,-.4)))
+    a.key(13.4,ease='fast',hip=(-9.9,6.8,0),pel=(0,70,0),ch=(-6,90,9),hd=(20,34,0),hn=('s',(-3.6,-1.2,5.2)),hf=('s',(6.4,-2.6,-.4)));a.key(16.4,hip=(-10.4,6.5,0),pel=(-2,74,0),ch=(-10,98,10),hd=(22,36,0),hn=('s',(-4.,-.9,5.2)),hf=('s',(6.4,-2.6,-.4)))
     a.key(18.2,ease='snap',hip=(-4.6,8.6,0),pel=(14,30,0),ch=(6,56,2),hd=(16,6,0),hn=('s',(-4.6,-1.4,2.8)),hf=('s',(1.6,-1.4,-1.6)),fn=(-12.6,.3,3.4,30))
     a.key(CP,ease='lin',x=1.,hip=(-1.6,9.4,0),pel=(22,-14,0),ch=(26,-34,-6),hd=(20,6,0),hn=('w',lambda f:pn(f)),hf=('s',(-2.8,-1.6,-2.)),pn=(-.5,-.5,.9),fn=(-10.4,.4,3.2,40),ff=(2.6,0,-2.8,0))
     a.key(22.4,ease='fast',x=.8,hip=(2.8,8.9,0),pel=(28,-30,0),ch=(38,-56,-8),hd=(24,0,0),fn=(-7.4,.5,3.,40))
@@ -102,7 +102,7 @@ SK=12;ED=25          # the skip on the turf, and the frame he crosses the rim
 def hurl():
     """back first across the headland, off his shoulders once, and out over the rim"""
     b=limp(((-2,'fold'),(5,'fold'),(9.5,'arch'),(SK,'arch'),(SK+2.4,'curl'),(20,'star'),(27,'arch'),(33,'star'),(42,'limp')))
-    rot=smp((-2,-8),(5,-34),(SK,-74),(SK+3,-150),(20,-236),(ED,-300),(34,-392),(44,-470));x=lambda f:0. if f<ED-1 else 1.25*(f-ED+1)**1.18
+    rot=smp((-2,146),(5,36),(SK,-74),(SK+3,-176),(20,-290),(ED,-400),(34,-560),(44,-700));x=lambda f:0. if f<ED-1 else 1.25*(f-ED+1)**1.18
     m=Put(b,rot,lambda f:(x(f),20.,-1.1*max(0,f-ED)))
     y=lambda f:2.2+9.5*math.sin(math.pi*lin(f,-7,SK+.8))-2.2*lin(f,2,SK) if f<SK else 8.4*math.sin(math.pi*(f-SK)/13.5) if f<ED+.5 else 8.4*math.sin(math.pi*(ED+.5-SK)/13.5)-.45*(f-ED-.5)-.115*(f-ED-.5)**2
     return None,Loose(Ground(m,lambda f:max(y(f),-300) if f>ED else max(y(f),0)),(SK,),.8)
@@ -119,7 +119,7 @@ def stand():
     """he has nothing left, and he is still on his feet"""
     a=Act(A,1);a.key(-3,hip=(0,9.3,0),pel=(6,6,0),ch=(20,-4,5),hd=(26,14,0),hn=('s',(.2,-5.4,2.4)),hf=('s',(2.6,-5.,-1.4)),pn=(-.7,-.5,.6),pf=(-.6,-.5,-.6),ff=(3.2,0,-3.,0),fn=(-2.8,0,3.4,0),yn=40,yf=-6)
     a.key(10,hip=(-.2,9.1,.3),ch=(30,-2,7)).key(22,hip=(.1,10.,.1),ch=(0,-9,3),hd=(-6,14,0)).key(34,hip=(0,9.9,.2),ch=(2,-4,4),hd=(0,64,0)).key(60,ch=(1,-6,3),hd=(0,70,0))
-    return heave(a,0,1.1,.30),None
+    return heave(a,0,2.4,.34),None
 def turnround():
     """the battered head comes round to us, last of all the eyes"""
     a=Act(A,1);a.key(-4,hip=(0,9.4,0),pel=(8,24,0),ch=(20,26,3),hd=(30,8,0),hn=('s',(.8,-5.8,1.)),hf=('s',(1.4,-5.4,-1.)),pn=(-.7,-.6,.4),pf=(-.6,-.6,-.4),ff=(2.8,0,-3.,0),fn=(-2.8,0,3.,0),yn=58,yf=8)
@@ -214,7 +214,9 @@ def trail(p,pr,f,pos,b0,dt=1.,r=1.9,run=None,life=24,seed=0):
         if not 0<=t<life: continue
         R=random.Random(i*13+seed);x,y,un=at_(pr,pos(b));x-=(run(f)-run(b)) if run else 0;u=t/life
         if x<-400 or x>2300: continue
-        q=un*r*(.5+1.5*u**.6)*R.uniform(.8,1.2);y-=un*2.2*u
+        w_=.85+.35*math.sin(b*2.1+seed)*math.sin(b*.77+1.3)
+        if u>.45 and R.random()<(u-.45)*.9: continue
+        q=un*r*(.55+2.6*u**.7)*w_*R.uniform(.8,1.35);y+=un*(R.uniform(-.9,.9)*(.3+1.6*u)-2.2*u);x+=un*R.uniform(-.8,.8)
         G.append([(x+math.cos(a)*q*.6,y+math.sin(a)*q*.5,q*R.uniform(.5,.7),R.uniform(0,6)+t*.05) for a in[R.uniform(0,6.3) for _ in range(4)]]+[(x,y,q*.7,i)])
         H.append([(x+R.uniform(-1,1)*q,y+R.uniform(-.7,.9)*q,q*1.3*((u-.4)/.6)**1.1,i+j) for j in range(3)] if u>.4 else [])
     fxm.mass(p,G,fxm.SMOKE,H)
@@ -310,7 +312,7 @@ def fx_fly(p,f,pr,m):
 def post_fly(img,f,pr,m):
     if SK<=f<SK+7: x,y,un=at_(pr,np.array([W_(SK)-W_(f),0,1.]));img=fxm.ringwave(img,x,y,un*.8,(f-SK)*1.6+.5,y)
     return img
-SH['4_fly']=Shot(n=40,t0=0,mk=hurl,only='B',hits=(SK,),eye=lambda m,f:flycam(m,f)[0],look=lambda m,f:flycam(m,f)[1],fov=44,roll=flyroll,os=1.4,bg='a4_edge',g=.72,x0=0,run=run_,rise=.3,dash=lambda f:.55*(1-lin(f,SK,SK+3)),skip=('front',),
+SH['4_fly']=Shot(streak=26,n=40,t0=0,mk=hurl,only='B',hits=(SK,),eye=lambda m,f:flycam(m,f)[0],look=lambda m,f:flycam(m,f)[1],fov=44,roll=flyroll,os=1.4,bg='a4_edge',g=.72,x0=0,run=run_,rise=.3,dash=lambda f:.55*(1-lin(f,SK,SK+3)),skip=('front',),
     cam2=lambda f:(*sh_(f,(SK,.034,11)),1.),state=st(bp=lambda f:.5,be=lambda f:.5,rb=((0,.4),(SK,1.),(SK+1.6,.5)),land=lambda f:min(400.,exf(f))),under=un_fly,fx=fx_fly,post=post_fly)
 # ---------------------------------------------------------------- (f) the fall and the sea
 def un_fall(p,f,pr,m):
@@ -341,8 +343,8 @@ def un_edge(p,f,pr,m):
 def fx_edge(p,f,pr,m):
     s=m[0].joint(f,'RightArm');X,Y,un=at_(pr,s+[-.4,.6,0]);fxm.smoke(p,X,Y,un,f+40,6,1.2,3.2,.30);pass
     fxm.embers(p,X,Y,un,f+40,6,16,1.6)
-def edgecam(m,f): return (lambda u:(np.array([-12.2+3.4*u,12.6+1.6*u,11.2-.6*u]),np.array([4.4-1.2*u,13.6+.9*u,-3.])))(sm(lin(f,2,36)))
-SH['4_edge']=Shot(n=30,t0=4,mk=stand,only='A',eye=lambda m,f:edgecam(m,f)[0],look=lambda m,f:edgecam(m,f)[1],fov=60,os=1.2,bg='a4_edge',g=.6,x0=1500,skip=('front',),state=st(ap=lambda f:.75+.2*math.sin(f*.3),ae=lambda f:.8),under=un_edge,fx=fx_edge)
+def edgecam(m,f): return (lambda u:(np.array([-12.2+3.4*u,12.6+1.6*u,11.2-.6*u]),np.array([4.4-1.2*u,13.6+.9*u,-3.])))(sm(lin(f,1,30)))
+SH['4_edge']=Shot(n=24,t0=4,mk=stand,only='A',eye=lambda m,f:edgecam(m,f)[0],look=lambda m,f:edgecam(m,f)[1],fov=60,os=1.2,bg='a4_edge',g=.6,x0=1500,skip=('front',),state=st(ap=lambda f:.75+.2*math.sin(f*.3),ae=lambda f:.8),under=un_edge,fx=fx_edge)
 # ---------------------------------------------------------------- (h) and he looks at us
 def eyes_(f): return float(np.interp(f,[0,9,10,12,13,15,17,20,24],[.45,.45,.2,.25,.9,1.5,1.5,1.05,1.]))
 def un_last(p,f,pr,m): x,y,un=at_(pr,m[0].joint(6,'LeftArm')+[-3,1,-4]);fxm.steam(p,x,y,un,f+3,8,-75,1.0);X,Y,un=at_(pr,m[0].joint(f,'Spine1')+[-3.,1.,-3.]);fxm.smoke(p,X,Y,un,f+70,3,.9,2.6,.55)

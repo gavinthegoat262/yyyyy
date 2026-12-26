@@ -103,7 +103,9 @@ def ink(S,d,A,sun,lw=1.,flat=None):
         if a.dmg>=1 and flat is None: v=marks(a,Rf,np.where(wf==a.who,pf,-1),a.dmg,uf);v=[np.where(despeck(x>0,al,24*K*K),np.maximum(x,1),0).ravel()[ix][i] for x in v];soot[i],scr[i]=v
     def join(m,sg):
         f=cv2.GaussianBlur(full(m.astype(F)),(0,0),sg);g=cv2.GaussianBlur(al.astype(F),(0,0),sg);return f>.5*g
-    shp=(fm<.06)|(dl<-.35)|cast;shp=join(shp,1.5*wm);sh=despeck(shp,al,area*3).ravel()[ix]
+    soft=np.zeros(mw,F)
+    for a in A: soft[a.who]=.17 if sum(z['kind']=='matte' for z in a.zones.values())>2 else .08
+    shp=(fm<soft[who])|(dl<-.35)|cast;shp=join(shp,1.5*wm);sh=despeck(shp,al,area*3).ravel()[ix]
     for a in A:
         i=np.flatnonzero(who==a.who)
         for z,zq in a.zones.items():
@@ -116,11 +118,15 @@ def ink(S,d,A,sun,lw=1.,flat=None):
             if k=='steel':  # two flat tones, one straight band of glare, a glint on edges that face the light
                 t=np.where(s[:,None],c[1]*.42+c[2]*.58+np.array((-4,0,8),F),c[0]*.62+c[1]*.38);t[band[m]&~s]=c[0]*.25+np.array((255,255,253),F)*.75;t[r_&~s]=(255,255,252);t[r_&s]=c[0]*.25+c[1]*.75
             else:  # one base, one hard shadow, a thin cool light on upper edges
-                t=np.where(s[:,None],c[2],c[0]*.30+c[1]*.70);t[r_&~s]=c[0]*.45+COOL*.55;t[r_&s]=c[0]*.60+COOL*.25
+                t=np.where(s[:,None],c[2],c[0]*.52+c[1]*.48);t[r_&~s]=c[0]*.45+COOL*.55;t[r_&s]=c[0]*.60+COOL*.25
             so,sc=soot[m],scr[m]
             if k=='steel': t=np.where((so==1)[:,None],t*.52+SOOT*.40,np.where((so==2)[:,None],t*.22+SOOT*.78,t));t[sc==2]=np.minimum(t[sc==2]*1.3+30,255);t[sc==1]=c[2]*.42
             else: t=np.where((so==1)[:,None],t*.62+SOOT*.24,np.where((so==2)[:,None],t*.40+SOOT*.30,t));t[sc==1]=INK*.8;t[sc==2]=c[0]*.6+np.array((168,166,170),F)*.4
             rgb[m]=t
+    if flat is None:  # the limb nearer the lens comes forward, the far one drops back
+        for a in A:
+            i=np.flatnonzero((who==a.who)&(gm==0))
+            if len(i)>50: lo_,hi_=np.percentile(Z[i],(4,96));g_=np.clip((Z[i]-lo_)/max(hi_-lo_,3.),0,1);rgb[i]*=(1.07-.27*np.round(np.clip((g_-.35)/.5,0,1)*3)/3).astype(F)[:,None]
     # ---- light given off: hot heart, coloured rim, and two flat steps of warmth on the plates around it
     if flat is not None: rgb[:]=flat[0]
     elif gm.any():

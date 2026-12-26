@@ -194,9 +194,12 @@ def clash(p,x,y,un,age,seed,ang=0,floor=None,size=1.):
             P=[(r0,0),(r0+(r1-r0)*.22,w*.55),(r0+(r1-r0)*.5,w*.42),(r0+(r1-r0)*.62,w*.7),(r1,0),(r0+(r1-r0)*.55,-w*.2),(r0+(r1-r0)*.25,-w*.5)]
             T=lambda k:[(x+math.cos(b+c*(u-r0)/(r1-r0))*u-math.sin(b)*v_*k,y+math.sin(b+c*(u-r0)/(r1-r0))*u+math.cos(b)*v_*k) for u,v_ in ((r0+(u-r0)*(.5+.5*k)+(r1-r0)*.06*(1-k),v_) for u,v_ in P)]
             _fill(p,T(1.),AMB,ink=RED,iw=un*.05);_fill(p,T(.62),HOT);_fill(p,T(.32),WHITE)
-    if age<3:
+    kind=(int(seed)*7+int(abs(ang)))%3                          # never the same flash twice: a star, a long cross flare, or torn light only
+    if age<(2,2,1)[kind]:
         q=rng(seed,4);K=[(0,10.),(.36,3.4),(.80,6.),(1.2,3.1),(1.62,4.6),(2.1,2.9),(2.62,5.4),(math.pi,8.6),(3.55,3.2),(4.05,6.4),(4.5,2.8),(4.85,4.4),(5.35,5.8),(5.85,3.3)]
-        K=[(da+q.uniform(-.08,.08),r*q.uniform(.8,1.15)) for da,r in K];k=(.8,1.18,.74)[int(age)];sh=(1.,.9,.45)[int(age)]
+        if kind==1: K=[(0,14.),(.5,1.6),(1.5,5.5),(2.6,1.5),(math.pi,12.),(3.7,1.7),(4.6,6.5),(5.8,1.5)]
+        if kind==2: K=[(i*.42,q.uniform(2.,6.)) for i in range(15)]
+        K=[(da+q.uniform(-.14,.14),r*q.uniform(.65,1.25)) for da,r in K];k=(.8,1.18,.74)[int(age)];sh=(1.,.9,.45)[int(age)]
         S=lambda s,ir:_star(x,y,t,un,q,k*s,[(d,r if i in(0,7) else r*sh) for i,(d,r) in enumerate(K)],ir)
         _fill(p,S(1.10,1.5),AMB,ink=RED,iw=un*.07);_fill(p,S(.92,1.25),HOT)
         if age<2: _fill(p,S(.76,1.),WHITE)
