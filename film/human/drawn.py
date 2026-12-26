@@ -3,15 +3,19 @@ Coordinates are those of a 1920x1080 key drawing; the shot moves, scales and til
 import math,numpy as np,skia
 from ink3d import spath,taper,INK
 def hx(c): return tuple(int(c[i:i+2],16) for i in(1,3,5))
+TURN=[0.,0.];MID={'A':(1030,730),'B':(770,730)}
 class Sheet:
+    mid=(1000,730)
+    def bend(s,x,y):
+        g=math.exp(-((x-s.mid[0])/250)**2-((y-s.mid[1])/270)**2);return x+TURN[0]*g,y+TURN[1]*g
     def __init__(s,M):
         s.k=float(np.clip(.62/math.hypot(M[0][0],M[1][0]),1,1.5));s.sf=skia.Surface(1920,1080);s.c=s.sf.getCanvas();s.c.concat(skia.Matrix.MakeAll(M[0][0],M[0][1],M[0][2],M[1][0],M[1][1],M[1][2],0,0,1))
-    def path(s,pts,close=True): return spath(np.array([p[:2] for p in pts],float),[len(p)>2 for p in pts],close)
+    def path(s,pts,close=True): return spath(np.array([s.bend(*p[:2]) for p in pts],float),[len(p)>2 for p in pts],close)
     def fill(s,pts,col,clip=None,a=1.):
         p=pts if isinstance(pts,skia.Path) else s.path(pts);s.c.save();[s.c.clipPath(q,True) for q in(clip if isinstance(clip,(list,tuple)) else [clip] if clip is not None else [])]
         s.c.drawPath(p,skia.Paint(Color=skia.Color(*hx(col) if isinstance(col,str) else col,int(255*a)),AntiAlias=True));s.c.restore();return p
     def edge(s,p,w=4.2,col=INK): s.c.drawPath(p,skia.Paint(Color=skia.Color(*col),AntiAlias=True,Style=skia.Paint.kStroke_Style,StrokeWidth=w*s.k,StrokeJoin=skia.Paint.kRound_Join,StrokeCap=skia.Paint.kRound_Cap))
-    def line(s,pts,w=6.,col=INK,a=.12,b=.08): taper(s.c,np.array([p[:2] for p in pts],float),w*s.k,col if not isinstance(col,str) else hx(col),a,b)
+    def line(s,pts,w=6.,col=INK,a=.12,b=.08): taper(s.c,np.array([s.bend(*p[:2]) for p in pts],float),w*s.k,col if not isinstance(col,str) else hx(col),a,b)
     def out(s): return s.sf.toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32)
 SWAY=[0.,0.];GAZE=[0.,0.]
 def spikes(tips,t,amp,lag=.9):
@@ -48,6 +52,7 @@ def hero(sh,mouth,t,mad=1.):
     for wh,ir,r,lid,low in(([(878,700,1),(912,686),(962,686),(1012,706),(1026,718,1),(980,724),(918,720)],(964,701),24,[(866,700),(908,682),(962,682),(1010,698),(1036,722)],[(902,724),(960,731),(1008,725)]),([(1094,712,1),(1116,696),(1144,684),(1168,678,1),(1160,700),(1130,713)],(1130,697),17,[(1086,718),(1112,694),(1144,680),(1172,674)],[(1106,719),(1138,714),(1158,702)])):
         ir=(ir[0]+GAZE[0],ir[1]+GAZE[1])
         w=F(wh,'#f6f1e8');F([(p[0],p[1]-9,*p[2:]) for p in wh[:4]]+[(wh[3][0],wh[3][1]-30,1),(wh[0][0],wh[0][1]-30,1)],'#cfc4c4',w);sh.c.save();sh.c.clipPath(w,True)
+        ir=sh.bend(*ir)
         for q,cl in((1.,'#3a2115'),(.80,'#7a4a24'),(.42,'#0e0c12')): sh.c.drawOval(skia.Rect.MakeXYWH(ir[0]-r*.86*q,ir[1]-r*q,r*1.72*q,r*2*q),skia.Paint(Color=skia.Color(*hx(cl)),AntiAlias=True))
         sh.c.drawCircle(ir[0]-r*.36,ir[1]-r*.42,r*.2,skia.Paint(Color=skia.Color(255,255,255),AntiAlias=True));sh.c.restore();sh.line(lid,13,a=.3,b=.25);sh.line(low,4.,deep)
     sh.line([(866,690),(850,704)],5);sh.line([(918,752),(968,760),(1012,748)],4,deep)
@@ -92,6 +97,7 @@ def rival(sh,mouth,t,mad=1.):
     F([(930,656,1),(850,634+br,1),(738,672+br,1),(744,712,1),(774,694,1),(842,672,1),(904,678,1)],dark,f)
     for wh,ir,r,lid,low in(([(912,696,1),(878,682),(828,682),(778,702),(764,714,1),(810,719),(872,715)],(826,697),24,[(924,696),(882,678),(828,678),(780,694),(754,718)],[(886,720),(830,726),(782,720)]),([(692,708,1),(670,692),(642,680),(620,676,1),(628,697),(656,708)],(656,692),17,[(700,714),(674,690),(642,676),(614,670)],[(680,714),(648,709),(628,699)])):
         w=F(wh,'#f3eee6');F([(p[0],p[1]-9,*p[2:]) for p in wh[:4]]+[(wh[3][0],wh[3][1]-30,1),(wh[0][0],wh[0][1]-30,1)],'#c8bcbf',w);sh.c.save();sh.c.clipPath(w,True)
+        ir=sh.bend(*ir)
         for q,cl in((1.,'#1d2f3c'),(.80,'#4d7d94'),(.42,'#0e0c12')): sh.c.drawOval(skia.Rect.MakeXYWH(ir[0]-r*.86*q,ir[1]-r*q,r*1.72*q,r*2*q),skia.Paint(Color=skia.Color(*hx(cl)),AntiAlias=True))
         sh.c.drawCircle(ir[0]-r*.36,ir[1]-r*.42,r*.2,skia.Paint(Color=skia.Color(255,255,255),AntiAlias=True));sh.c.restore();sh.line(lid,12,a=.3,b=.25);sh.line(low,4.5,deep)
     if hurt:
@@ -115,7 +121,7 @@ def rival(sh,mouth,t,mad=1.):
     mo=F([(764,836,1),(830,836),(896,872),(914,920,1),(866,890),(800,866),(742,862,1),(690,866),(650,890,1),(646,850),(690,836,1),(728,848,1)],hair);sh.edge(mo,4.4)
     sh.edge(b,4.4)
     F([(976,616-br*.4,1),(900,582-br*.2),(820,602+br*.5),(728,652+br,1),(734,692+br,1),(820,646+br*.6),(906,626)],hair);F([(704,658+br,1),(668,616+br*.4),(602,572,1),(602,602,1),(654,646+br*.4),(698,694+br,1)],hair)
-    for q in([(976,616-br*.4),(900,582-br*.2),(820,602+br*.5),(728,652+br),(734,692+br),(820,646+br*.6),(906,626),(976,616-br*.4)],[(704,658+br),(668,616+br*.4),(602,572),(602,602),(654,646+br*.4),(698,694+br),(704,658+br)]): sh.edge(spath(np.array(q,float),[True]*len(q),False),4.)
+    for q in([(976,616-br*.4),(900,582-br*.2),(820,602+br*.5),(728,652+br),(734,692+br),(820,646+br*.6),(906,626),(976,616-br*.4)],[(704,658+br),(668,616+br*.4),(602,572),(602,602),(654,646+br*.4),(698,694+br),(704,658+br)]): sh.edge(sh.path([(*p[:2],1) for p in q],False),4.)
     # hair: short, combed back hard, grey at the temple
     H=spikes([(606,470),(588,400),(596,330),(640,250),(720,186),(820,146),(920,136),(1010,150),(1130,146,.8),(1100,206),(1220,250,.9),(1160,310),(1260,390,1.),(1176,412),(1238,520,.8),(1160,520),(1128,520),(1098,548),(1092,640,.1),(1056,560),(1044,470),(960,440),(900,414),(820,432),(760,410),(690,440),(650,432)],t,5)
     h=F(H,hair);F([(1230,330,1),(1130,330,1),(1100,420,1),(1010,400,1),(980,450,1),(900,410,1),(840,440,1),(1040,480,1),(1040,660,1),(1240,660,1)],hsh,h);F([(560,340,1),(620,370,1),(640,440,1),(560,500,1)],hsh,h)
@@ -128,7 +134,7 @@ def place(who,u,px,tilt=0.):
     """matrix that puts the key drawing's head joint at u, at px pixels per body unit"""
     x,y,p=KEY[who];k=px/p;c,s=math.cos(math.radians(tilt))*k,math.sin(math.radians(tilt))*k;return [[c,-s,u[0]-c*x+s*y],[s,c,u[1]-s*x-c*y]]
 def draw(img,who,mouth,t,M,mad=1.):
-    s=Sheet(M);HEADS[who](s,mouth,t,mad);p=s.out();return img*(1-p[...,3:]/255)+p[...,2::-1]
+    s=Sheet(M);s.mid=MID[who];HEADS[who](s,mouth,t,mad);p=s.out();return img*(1-p[...,3:]/255)+p[...,2::-1]
 if __name__=='__main__':
     import cv2,sys
     d=sys.argv[1];I=[[1,0,0],[0,1,0]];o=[]
