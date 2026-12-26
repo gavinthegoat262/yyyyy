@@ -219,7 +219,7 @@ def clods(p,f,n=16,seed=4,t0=0.):
     """earth and grass thrown up by the blow, hanging in front of the lens and behind him"""
     R=random.Random(seed)
     for i in range(n):
-        z=R.choice((.5,.7,1.,1.9));x=R.uniform(40,1880);y=R.uniform(60,1000);vx=R.uniform(-26,10)*z;vy=-R.uniform(16,58)*z;u=f-t0;x+=vx*u;y+=vy*u+5.*z*u*u;s_=R.uniform(9,24)*z;a=R.uniform(0,6.3)+u*R.uniform(-.3,.3);k=R.randint(5,7);q=[R.uniform(.7,1.15) for _ in range(k)]
+        z=R.choice((.5,.7,1.,1.9));x=R.choice((R.uniform(30,330),R.uniform(1000,1890),R.uniform(200,1700)));y=R.uniform(60,1000) if not 330<x<1250 else R.uniform(-40,190);vx=R.uniform(-26,10)*z;vy=-R.uniform(16,58)*z;u=f-t0;x+=vx*u;y+=vy*u+5.*z*u*u;s_=R.uniform(9,24)*z;a=R.uniform(0,6.3)+u*R.uniform(-.3,.3);k=R.randint(5,7);q=[R.uniform(.7,1.15) for _ in range(k)]
         P=[(x+math.cos(a+6.283*j/k)*s_*q[j],y+math.sin(a+6.283*j/k)*s_*q[j]*.8) for j in range(k)];O=[(x+(X-x)*(1+2.6/s_),y+(Y-y)*(1+2.6/s_)) for X,Y in P];p.poly(O,(38,28,26));p.poly(P,(134,106,80));p.poly([(x+(X-x)*.8-s_*.1,y+(Y-y)*.62-s_*.22) for X,Y in P],(172,142,108))
 def fxh(p,f,pr,m): auto(p,f,pr,m);f>=53.6 and clods(p,f-53)
 SH['6snap']=Shot(rise=.2,n=24,under=flash,mk=trade,t0=53,slow=[(0,0),(3,.7),(6,1.7),(20,4.3),(24,7.)],os=1.4,blur=(0,lambda f:.8 if f>58 else 0),**by(lambda m:m[0].joint(53,'Head'),[1.6,.9,9.6],[-.1,-.9,0],lambda m,f:np.array([-.8*max(0,f-53.6),.4*max(0,f-54),0])),fov=50,roll=lambda f:-10+1.6*(f-53),bg='cove',g=0.75,x0=3300,cam2=lambda f:(*jolt(f+53),1.+.03*f),fx=fxh,face=fc)
