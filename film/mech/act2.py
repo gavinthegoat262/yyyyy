@@ -139,7 +139,7 @@ kick=lambda T,a=.012:(lambda f:tuple(sum(c) for c in zip(*[shake(f,t,a,5) for t 
 # CINDER straight down the lens, boots first
 SH['2_run']=Shot(n=8,t0=1,only='A',mk=meet,rise=.1,eye=lambda m,f:np.array([hp(m,0,f)+17.-.9*f,7.5-.2*f,4.2]),look=lambda m,f:hx(m,0,f,'Spine')*[1,.7,1]+[.8,4.4+.1*f,0],fov=58,roll=lambda f:9-.5*f,os=1.45,bg='g_meadow',g=.72,x0=900,skip=('front',),state=st0,under=fxrunA,cam2=kick((1,4,7),.012))
 # from under his right hip: the fist goes over us, ARGENT falls out of the sky at it
-SH['2_clash']=Shot(n=10,t0=8,mk=meet,stop=[(MEET,3)],hits=(MEET-1,),neg=(MEET,),rise=.1,eye=lambda m,f:np.array([hp(m,0,f)-5.2+.12*(f-8),8.+.35*(f-8),11.4]),look=lambda m,f:np.array([1.2,14.6+.15*(f-8),-1.]),fov=58,roll=lambda f:-11+.8*(f-8),os=1.4,bg='g_meadow',g=.72,x0=2100,skip=('front',),state=st0,under=both(waves((MEET,)),fxrun),fx=lambda p,f,pr,m:hit2(p,f,pr,m),cam2=lambda f:(*jolt(f+8),1.))
+SH['2_clash']=Shot(n=8,t0=10,mk=meet,stop=[(MEET,3)],hits=(MEET-1,),neg=(MEET,),rise=.1,eye=lambda m,f:np.array([hp(m,0,f)-1.6-.25*(f-8),7.4+.4*(f-8),12.]),look=lambda m,f:np.array([.6,14.+.2*(f-8),-1.]),fov=52,roll=lambda f:-11+.8*(f-8),os=1.4,bg='g_meadow',g=.72,x0=2100,skip=('front',),state=st0,under=both(waves((MEET,)),fxrun),fx=lambda p,f,pr,m:hit2(p,f,pr,m),cam2=lambda f:(*jolt(f+10),1.))
 # knuckle to knuckle, in the lens
 SH['2_fists']=Shot(n=6,t0=14,mk=meet,slow=[(0,.05),(3,.5),(6,1.5)],eye=lambda m,f:PX+[2.8,-2.6,6.4],look=lambda m,f:PX+[-.4,.2,0],fov=56,roll=lambda f:10-3*(f-14),os=1.4,bg='g_coast',g=.8,x0=2600,skip=('front',),state=st0,under=lambda p,f,pr,m:starM(p,f,pr,1.5),fx=fxfists,cam2=lambda f:(*shake(f*3,0,.02,14),1.+.05*f))
 SK=20.
@@ -152,13 +152,13 @@ def skid(p,f,pr,m,b=SK):
             p.poly(side(-1.5)+side(1.5)[::-1],(142,105,72));p.poly(side(-.95)+side(.95)[::-1],(74,52,42))
 def fxshock(p,f,pr,m):
     P=np.array([0,0,0.]);x,y,un=unit_(pr,P);top=float(pr(np.array([0,0,-60.]))[1]);fxm.windgrass(p,un,f-MEET-.5,3,x,y,top=top,n=170);skid(p,f,pr,m)
-    [fxm.dustwall(p,x+d*un*3,y,un,(f-MEET)*1.3,9+d,d,1.) for d in(-1,1)];fxm.groundburst(p,x,y,un,(f-MEET-.5)*1.,9,0,.6)
+    [fxm.dustwall(p,*unit_(pr,m[w].joint(SK,'LeftToeBase')*[1,0,1]+[0,0,-2.]),f-SK+3,9+w,1 if w else -1,.8) for w in(0,1) if f>=SK-2]
 def fxshock2(p,f,pr,m):
     hit2(p,f,pr,m)
     for w,l in((0,.5),(1,-.5)):
         for k,sd in enumerate(('Left','Right')): burst_at(p,pr,m[w].joint(SK-.6,sd+'ToeBase'),f-SK+.6,60+w*2+k,.4,l)
 # on the turf behind his heels: he is thrown back into the lens, CINDER lands beyond
-SH['2_shock']=Shot(n=15,t0=15.6,mk=meet,rise=.14,eye=lambda m,f:np.array([hp(m,1,27)+10.5,1.3+.05*(f-15),9.4]),look=lambda m,f:np.array([hp(m,1,f)*.6+hp(m,0,f)*.4-1.,8.2-.12*(f-15),-.5]),fov=42,roll=lambda f:-9+.35*(f-15),os=1.5,bg='g_coast',g=.7,x0=1500,skip=('front',),state=st0,under=fxshock,fx=fxshock2,cam2=lambda f:(shake(f,5,.022,9)[0],shake(f,5,.022,9)[1],1.))
+SH['2_shock']=Shot(n=12,t0=19,mk=meet,rise=.14,eye=lambda m,f:np.array([hp(m,1,27)+9.4-.12*(f-18),1.4+.05*(f-15),6.4]),look=lambda m,f:np.array([hp(m,1,f)*.5+hp(m,0,f)*.5,8.8-.12*(f-15),-.5]),fov=42,roll=lambda f:-9+.35*(f-15),os=1.5,bg='g_coast',g=.7,x0=500,skip=('front',),state=st0,under=fxshock,fx=fxshock2,cam2=lambda f:(shake(f,1,.024,9)[0],shake(f,1,.024,9)[1],1.))
 wide_=lambda f:1-sm(lin(f,-1.5,3))
 SH['2_combo']=Shot(hits=(-2,7,),rise=.1,n=12,t0=-5,under=under2,mk=trade,eye=lambda m,f:np.array([hp(m,1,2)*.5+hp(m,1,f)*.5+4.6,3.+.35*(f+5),9.6]),look=lambda m,f:hx(m,0,f,'Spine')*[.6,.35,.6]+hx(m,1,f,'Spine')*[.4,.65,.4]+[-1.,-.4,0],fov=53,roll=9,os=1.35,bg='g_coast',g=.62,x0=900,run=lambda f:12*f,cam2=lambda f:(jolt(f-5)[0]+shake(f,3,.018,7)[0],jolt(f-5)[1]+shake(f,3,.018,7)[1],1.),fx=hit2,state=st)
 sw_=lambda f:sm(lin(f,9.5,16.5))

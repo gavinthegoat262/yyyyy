@@ -205,7 +205,7 @@ def farlayer(hz, heads, ramp=None, up=760):
             dx = np.abs((xs - h.xc + W / 2) % W - W / 2); k = dx < h.reach * F / h.D[0] + 4; k2 = (ys > hz + F * (EYE + SEA) / h.D[1] - 2) & (ys < hz + F * (EYE + SEA) / max(h.D[0], 30) + 2)
             if not k.any() or not k2.any(): continue
             I = np.ix_(k2, k); sd = -h.at(xw[I], q[I]); jag = 5 * ground(xw[I], q[I], 22., 30., 51) + 2.5 * fine(xw[I], q[I], r[I], 6., 8., 52); u = c[I]; u = mix(u, C('#6fb0bd'), (ss(46, 40, sd + 3 * jag) * .55)[..., None]); u = mix(u, C('#8cc3c8'), (ss(20, 16, sd + 1.6 * jag) * .6)[..., None])
-            u = mix(u, C('#f4faf9'), np.maximum(ss(9, 7, sd + jag), .8 * ss(1.4, .7, np.abs(sd - 17 - 1.5 * jag)) * (jag > -2))[..., None]); c[I] = u
+            u = mix(u, C('#f4faf9'), np.maximum(ss(9, 7, sd + jag) * ss(-9, -5, sd), .8 * ss(1.4, .7, np.abs(sd - 17 - 1.5 * jag)) * (jag > -2))[..., None]); c[I] = u
         for h in heads:
             dx = np.abs((xs - h.xc + W / 2) % W - W / 2); k = np.nonzero(dx < h.reach * F / h.D[0] + 4)[0]
             if not len(k): continue
@@ -398,7 +398,7 @@ def view(name):
     elif name == 'g_cove':
         heads = [down(500, 1500, 1200, 250, 71, tilt=(-.05, 0)), Head(1900, [(1430, 1560), (1560, 1500), (1850, 1520), (2150, 1500), (2330, 1540), (2360, 1600), (1900, 1640), (1450, 1660)], 190, 72, zig=(8, 26), lean=.16, res=.6, arch=((2010, 250, 96, -26), (1660, 90, 52, -14))), stack(2560, 1430, 90, 150, 73), stack(2700, 1500, 60, 96, 74),
                  block(3150, 3800, 800, 270, 75), down(3900, 1650, 900, 280, 76, tilt=(.05, 0)), stack(3310, 1350, 70, 110, 77), Head(5050, [(4650, 1700), (4800, 1640), (5100, 1660), (5400, 1690), (5420, 1760), (5000, 1800), (4660, 1790)], 170, 78, zig=(8, 26), lean=.16, res=.6, arch=((4920, 210, 84, 24),)), stack(4480, 1500, 60, 130, 79)]
-        m = Meadow(hz, lambda x: 430 * (1 + .18 * np.cos(x / W * 4 * math.pi + .6) + .10 * ring(x, 11, 71) + .03 * ring(x, 90, 72)), track=(3100, 160, -300), seed=9, cycles=2)
+        m = Meadow(hz, lambda x: 430 * (1 + .18 * np.cos(x / W * 4 * math.pi + .6) + .10 * ring(x, 11, 71) + .003 * ring(x, 90, 72)), track=(3100, 160, -300), seed=9, cycles=2)
         walls = [wl((2600, 400), (2900, 300), (3500, 262), (4100, 300), (4400, 380)), wl((5300, 420), (5700, 300), (6200, 260), (6700, 300), (7000, 380)), wl((3500, 262), (3440, 200), (3200, 160))]
         small = dict(walls=walls, stones=60, houses=[(5960, 370, 11), (6090, 385, 8)], light=None)
     elif name == 'g_track':

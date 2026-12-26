@@ -36,6 +36,7 @@ G0=.075
 import atlas_a as _AA
 from mech import Mech,Kit
 from scipy.spatial.transform import Rotation as _Rot
+rise_eye=lambda f:V(AX+14.5-6.4*sm(lin(f,74,108)),1.0+3.*sm(lin(f,84,108)),9.8-3.4*sm(lin(f,70,108)))  # the camera of the long shot; sods keep clear of it
 class Hill(Mech):
     """CINDER with the meadow grown over him. The sods are real pieces of the drawing: they sit on whatever plate was uppermost while he slept,
     ride on him as he stirs, and drop one after another (fall = film frame, set by state)"""
@@ -46,7 +47,7 @@ class Hill(Mech):
             u=s.fall-t0
             if u<=0: continue
             m=s.smask[p];c=W0.mean(0);R=_Rot.from_rotvec(w*u).as_matrix();q=c+(W0-c)@R.T*max(.45,1-.012*u)+v*(8*(1-math.exp(-u/8)))+[0,-.5*G0*u*u,0]
-            if q[:,1].max()<.1: vis[p]=False
+            if q[:,1].max()<.1 or np.linalg.norm(c_:=q.mean(0)-rise_eye(s.fall))<7.5+.8*np.linalg.norm(q-q.mean(0),axis=1).max(): vis[p]=False  # on the ground, or about to hit the lens
             V_[m]=q;N[m]=N0@R.T
         k=vis[s.mp];V_[~k]=G[0];s.mw=V_;S.put(s.n,V_,s.K.F,N,s.mV,np.stack([s.mz,np.full(len(V_),s.who),s.mp],1).astype(float))
 class _Mod:
@@ -100,7 +101,7 @@ def wake():
             q=m.pose(t0);G=q.h_joints();o=np.array(c)-c0
             for p in pid:
                 k=a.mp==p;b=a.mb[k];a.smask[p]=k;W0=np.einsum('nij,nj->ni',a.MB[b],a.mV[k]-a.h.J[b])*a.h.scale+G[b];N0=np.einsum('nij,nj->ni',a.MB[b],a.mN[k])
-                if p==pid[0]: v=V(.05*o[0]+R.uniform(-.05,.05),-.02,max(.02,.06*o[2]+.06));w=V(R.uniform(-.05,.07),R.uniform(-.04,.04),-.03*o[0]+R.uniform(-.05,.05));c_=W0.mean(0)
+                if p==pid[0]: v=V(-.05+.035*o[0]+R.uniform(-.04,.04),-.02,-.05+.03*o[2]);w=V(R.uniform(-.05,.07),R.uniform(-.04,.04),-.03*o[0]+R.uniform(-.05,.05));c_=W0.mean(0)
                 a.sods.append((p,t0,v,w,W0,N0))
         HILL.append((a,m))
     return HILL[0][1],None
@@ -186,9 +187,9 @@ SH['1_eyes']=Shot(n=10,t0=53,mk=wake,only='A',hits=(56,),state=st(A=POW),eye=lam
 # ---------------------------------------------------------------- (d) he gets up
 def fx_rise(p,f,pr,m):
     if f>97:
-        for i,(v_,a_) in enumerate((('ventL',-62),('ventR',-118))): x,y=pr(pr.spot['Ahill'][v_])[:2];fxm.steam(p,x,y,at(pr,m[0].joint(f,'Spine1'))[2],f-97-i*1.5,21+i,a_,.8)
+        for i,(v_,a_) in enumerate((('ventL',-62),('ventR',-118))): x,y=pr(pr.spot['Ahill'][v_])[:2];fxm.steam(p,x,y,at(pr,m[0].joint(f,'Spine1'))[2],f-97-i*1.5,21+i,a_,.45)
     shed(p,f,pr,m);x,y,un=at(pr,V(AX+1,0,3));fxm.dustwall(p,x,y,un*.6,f-86,11,-1,.7);fxm.dustwall(p,x+un*3,y,un*.6,f-88,12,1,.7);skirt(p,f,pr,3,AX-8,AX+11,3.6,1.7*(1-.5*sm(lin(f,62,80))),1+2*pulse(f,86,1,2,10))
-SH['1_rise']=Shot(n=46,t0=62,mk=wake,only='A',state=st(A=POW),eye=lambda m,f:V(AX+14.5-4.*sm(lin(f,70,108)),1.0,9.8-2.2*sm(lin(f,64,108))),look=lambda m,f:V(AX+2.2-2.*sm(lin(f,74,100)),4.8+1.4*(1-sm(lin(f,62,70)))+7.*sm(lin(f,74,102)),0),fov=60,roll=lambda f:-8+13*sm(lin(f,64,106)),bg='g_low',g=.95,x0=1200,rise=.12,os=1.45,cam2=lambda f:(*(np.array(kick(f+62,72,.008,7))+kick(f+62,86,.014,9)+kick(f+62,100,.012,9)),1.),fx=fx_rise,skip=('front',))
+SH['1_rise']=Shot(n=46,t0=62,mk=wake,only='A',state=st(A=POW),eye=lambda m,f:rise_eye(f),look=lambda m,f:V(AX+2.2-3.6*sm(lin(f,74,100)),4.8+1.4*(1-sm(lin(f,62,70)))+8.2*sm(lin(f,74,102)),0),fov=60,roll=lambda f:-8+13*sm(lin(f,64,106)),bg='g_low',g=.95,x0=1200,rise=.12,os=1.45,cam2=lambda f:(*(np.array(kick(f+62,72,.008,7))+kick(f+62,86,.014,9)+kick(f+62,100,.012,9)),1.),fx=fx_rise,skip=('front',))
 # ---------------------------------------------------------------- (e) two faces, a fist
 def mugB():
     """chin up, looks down his nose, then drops the brow"""

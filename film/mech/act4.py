@@ -83,8 +83,8 @@ def big():
     b.key(12,hip=(12.4,8.2,0),ch=(22,28,0),hd=(20,30,0)).key(17,hip=(12.6,8.5,0),pel=(10,28,0),ch=(8,24,0),hd=(-4,26,0),hn=('s',(-.8,-4.8,2.2)))
     b.key(CP,ease='lin',x=1.,hip=(12.8,8.8,0),pel=(6,28,0),ch=(2,22,0),hd=(-6,24,0),hn=('s',(-1.6,-3.4,3.4)),hf=('s',(3.,-2.,-1.6)))
     b.key(21.2,ease='fast',x=.5,hip=(15.,9.6,0),pel=(28,26,0),ch=(40,22,0),hd=(40,20,0),hn=('s',(2.6,-1.6,3.6)),hf=('s',(5.2,-.4,-1.)),ff=(12.,1.2,-2.2,30),fn=(14.6,1.6,2.2,40),kn=(1,-.1,.35),kf=(1,-.1,-.25))
-    b.key(24,ease='lin',x=0.,hip=(22.5,14.5,-1),pel=(34,26,0),ch=(62,20,0),hd=(76,20,0),hn=('s',(5.6,.6,1.)),hf=('s',(5.4,1.4,-1.)),ff=(15.5,8.,-3.2,80),fn=(16.5,9.6,1.2,90))
-    b.key(32,ease='lin',hip=(58.,31.,-12),ff=(50.,26.,-14.2,96),fn=(51.,28.4,-9.8,100))
+    b.key(24,ease='lin',x=0.,hip=(22.5,18.5,-1),pel=(34,26,0),ch=(62,20,0),hd=(76,20,0),hn=('s',(5.6,.6,1.)),hf=('s',(5.4,1.4,-1.)),ff=(15.5,12.,-3.2,80),fn=(16.5,13.6,1.2,90))
+    b.key(32,ease='lin',hip=(54.,42.,-9),ff=(46.,37.,-11.2,96),fn=(47.,39.4,-6.8,100))
     pn=lambda f:b.joint(CP,'Spine1')+np.array([-3.5,-.2,.7])+np.array([sm_i(f,((CP,0),(22,3.8),(24,4.4))),0,0])
     b.grips=[(0,.3),(CP,.2),(21,.05)];HITS.append((CP,b.joint(CP,'Spine1')+[-1.8,0,.6],2.2));return a,b
 # ------- the thrown body: a handful of limp shapes, turned over and over
@@ -118,7 +118,7 @@ def plunge():
 def stand():
     """he has nothing left, and he is still on his feet"""
     a=Act(A,1);a.key(-3,hip=(0,9.3,0),pel=(6,6,0),ch=(20,-4,5),hd=(26,14,0),hn=('s',(.2,-5.4,2.4)),hf=('s',(2.6,-5.,-1.4)),pn=(-.7,-.5,.6),pf=(-.6,-.5,-.6),ff=(3.2,0,-3.,0),fn=(-2.8,0,3.4,0),yn=40,yf=-6)
-    a.key(10,hip=(-.2,9.1,.3),ch=(25,-2,7)).key(22,hip=(.1,10.,.1),ch=(9,-9,3),hd=(6,18,0)).key(34,hip=(0,9.9,.2),ch=(11,-6,4),hd=(2,26,0)).key(60,ch=(8,-8,3),hd=(0,30,0))
+    a.key(10,hip=(-.2,9.1,.3),ch=(30,-2,7)).key(22,hip=(.1,10.,.1),ch=(0,-9,3),hd=(-6,14,0)).key(34,hip=(0,9.9,.2),ch=(2,-4,4),hd=(0,64,0)).key(60,ch=(1,-6,3),hd=(0,70,0))
     return heave(a,0,1.1,.30),None
 def turnround():
     """the battered head comes round to us, last of all the eyes"""
@@ -180,7 +180,7 @@ def wall(*a):
 def jag(z,seed=1): return 1.5*math.sin(z*.31+seed)+1.1*math.sin(z*.83+seed*2)+.6*math.sin(z*1.9+seed*3)
 def rim(p,pr,ex,cam,far=-70.,near=30.,k=1.,roll=0.):
     """cut the meadow off along a broken line at x=ex: open sea beyond, and the rock face below when we are past it"""
-    zc=cam[2]-8;Z=np.concatenate([np.linspace(min(near,zc),0,26),np.linspace(0,far,22)[1:]]);X=[ex+k*jag(z) for z in Z];T=[pr(np.array([x,0,z]))[:2] for x,z in zip(X,Z)];q=sea()
+    zc=cam[2]-8;Z=np.concatenate([np.linspace(min(near,zc),0,26),np.linspace(0,far,22)[1:]]);X=[ex+k*jag(z)*min(1.,.25+(cam[2]-z)/45.) for z in Z];T=[pr(np.array([x,0,z]))[:2] for x,z in zip(X,Z)];q=sea()
     if roll: c=cv2.getRotationMatrix2D((960,540),roll,1.0+abs(roll)*.021);q=cv2.warpAffine(q,c,(1920,1080),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
     y0=max(T[0][1],1080);E=[]
     for i in range(1,70):
@@ -191,11 +191,11 @@ def rim(p,pr,ex,cam,far=-70.,near=30.,k=1.,roll=0.):
     picture(p,q,[(T[0][0],y0+900)]+[tuple(t) for t in T]+[tuple(t) for t in E]+[(E[-1][0],-1500),(4000,-1500),(4000,y0+900)])
     p.poly([tuple(t) for t in E]+[(a,b+2.5) for a,b in E][::-1],GRASS[2])
     if cam[0]>ex+.4:                                                                                                        # we see the face from out here
-        D=-160.;B=[pr(np.array([x-2.2-1.2*jag(z,4),D,z]))[:2] for x,z in zip(X,Z)]
+        D=-160.;lo=lambda y,z:max(y,cam[1]-1.45*(cam[2]-z));B=[pr(np.array([x-2.2-1.2*jag(z,4),lo(D,z),z]))[:2] for x,z in zip(X,Z)]
         for i in range(len(Z)-1):
             s=X[i+1]-X[i];p.poly([T[i],T[i+1],B[i+1],B[i]],ROCK[0] if s>.12 else ROCK[1] if s>-.12 else ROCK[2])
         for d in(-9,-17,-31,-52):
-            u=[pr(np.array([x-.12+.05*d*.1,d+1.2*math.sin(z*.6+d),z]))[:2] for x,z in zip(X,Z)];v=[pr(np.array([x-.12+.05*d*.1,d-.5-.5*math.sin(z*1.1+d),z]))[:2] for x,z in zip(X,Z)];p.poly(u+v[::-1],ROCK[3],.7)
+            u=[pr(np.array([x-.12+.05*d*.1,lo(d+1.2*math.sin(z*.6+d),z),z]))[:2] for x,z in zip(X,Z)];v=[pr(np.array([x-.12+.05*d*.1,lo(d-.5-.5*math.sin(z*1.1+d),z),z]))[:2] for x,z in zip(X,Z)];p.poly(u+v[::-1],ROCK[3],.7)
     U=[pr(np.array([x+.1,-1.1-.9*abs(math.sin(z*2.1)),z]))[:2] for x,z in zip(X,Z)];p.poly(T+U[::-1],ROCK[3]);U=[pr(np.array([x+.15,-.5-.7*abs(math.sin(z*2.1)),z]))[:2] for x,z in zip(X,Z)];V=[pr(np.array([x-.9,0,z]))[:2] for x,z in zip(X,Z)];p.poly(V+U[::-1],GRASS[2]);p.poly(V+T[::-1],GRASS[0])
 # ---------------------------------------------------------------- effects
 LAV=fxm.LAVA;STL=fxm.STEEL
@@ -282,7 +282,7 @@ def un_thru(p,f,pr,m):
     fxm.windgrass(p,un,u*1.2,3,x,y);boom(p,pr,P+[2,0,-3],u,41,.8,.45);fxm.dustwall(p,x+un*3,y,un,u,42,1,.8);fxm.dustwall(p,x-un*3,y,un,u,43,-1,.8)
 def post_thru(img,f,pr,m):
     x,y,un=at_(pr,PC(m));g=at_(pr,PC(m)*[1,0,1])[1];u=f-CP;img=fxm.ringwave(img,x,y,un*1.9,u*1.5+1,g);img=fxm.ringwave(img,x,y,un*1.2,u*1.4-1.5,g);X,Y,q=at_(pr,pr.spot['A']['fistR']);return fxm.glowcore(img,X,Y,q*2.2,.9*(1-lin(u,1,11)))
-SH['4_thru']=Shot(n=12,t0=20.4,mk=big,hits=(21.4,22.4,23.4),eye=lambda m,f:np.array([-5.6+.2*(f-20),5.6,11.]),look=lambda m,f:np.array([9.+.9*min(f-20,6),14.+.25*min(f-20,8),-1.]),fov=64,roll=lambda f:-13+8*sm(lin(f,20,27)),os=1.35,bg='g_coast',g=.75,x0=3300,skip=('front',),
+SH['4_thru']=Shot(n=12,t0=20.4,mk=big,hits=(21.4,22.4,23.4),eye=lambda m,f:np.array([-5.6+.2*(f-20),5.6,11.]),look=lambda m,f:np.array([9.+.9*min(f-20,6),13.6+.62*min(f-20,8),-1.]),fov=64,roll=lambda f:-13+8*sm(lin(f,20,27)),os=1.35,bg='g_coast',g=.75,x0=3300,skip=('front',),
     cam2=lambda f:(*sh_(f,(0,.040,11)),1.),state=st(ap=lambda f:1.5-.5*lin(f,22,31),ae=lambda f:1.4,rb=((CP,1.),(22,.6)),be=lambda f:.5,ag=lambda f:{8:2.2-1.2*lin(f,22,31)}),under=un_thru,fx=fx_thru,post=post_thru)
 # ---------------------------------------------------------------- (e) across the headland and over
 FD=lambda f:34-9*sm(lin(f,1,SK-2))+37*sm(lin(f,ED-3,ED+11))
@@ -300,7 +300,7 @@ def un_fly(p,f,pr,m):
         if X[-1]>-60:
             L=lambda a,c:[tuple(pr(np.array([x,0,1.5+q*a]))[:2]) for x,q in zip(X,w)]+[tuple(pr(np.array([x,0,1.5+q*c]))[:2]) for x,q in zip(X,w)][::-1]
             p.poly(L(-1.9,2.1),fxm.SOIL[2]);p.poly(L(-1.3,1.3),fxm.SOIL[1]);p.poly(L(-1.2,-.1),fxm.SOIL[0])
-    if exf(f)<70: rim(p,pr,exf(f),cam,roll=flyroll(f),near=cam[2])
+    if exf(f)<50: rim(p,pr,exf(f),cam,roll=flyroll(f),near=cam[2])
     trail(p,pr,f,lambda b:m[1].joint(b,'Spine1')+[X0(b),0,-1.5],0,.2,1.2)
 def fx_fly(p,f,pr,m):
     X0=lambda b:W_(b)-W_(f)
@@ -340,12 +340,12 @@ def vent(p,f,pr,P,seed,t,ang,k=1.):
 def un_edge(p,f,pr,m):
     rim(p,pr,6.6,edgecam(m,f)[0],far=-60,near=11,k=.8);x,y=pr(np.array([380.,-24,-230]))[:2]
     x,y,un=at_(pr,np.array([330.,-24,-230]));fxm.splash(p,x,y,un*6,26+f*.55,11)
-    a=m[0].joint(f,'Spine1');X,Y,un=at_(pr,a+[-1.6,1.2,-1.2]);fxm.smoke(p,X,Y,un,f+58,3,1.1,2.6,.62)
+    a=m[0].joint(f,'Spine1');X,Y,un=at_(pr,a+[-1.6,1.2,-1.2]);fxm.smoke(p,X,Y,un,f+58,3,1.1,2.6,.62);vent(p,f,pr,a+[-1.5,1.,.5],4,(-9,14),-140,1.)
 def fx_edge(p,f,pr,m):
-    s=m[0].joint(f,'RightArm');X,Y,un=at_(pr,s+[-.4,.6,0]);fxm.smoke(p,X,Y,un,f+40,6,1.2,3.2,.30);vent(p,f,pr,m[0].joint(f,'Spine1')+[-1.8,.2,1.2],4,(-7,16),-165,.6);vent(p,f,pr,m[0].joint(f,'LeftArm')+[-.5,.4,.6],5,(-2,21),-60,.5)
-    if int(f)%13<7: fxm.sparks(p,X,Y,un*.8,f%13,int(f)//13+2,-70,60,9)
-def edgecam(m,f): return np.array([-12.6+.06*f,3.2,13.6-.07*f]),np.array([3.4,12.4,-2.])
-SH['4_edge']=Shot(n=36,t0=4,mk=stand,only='A',eye=lambda m,f:edgecam(m,f)[0],look=lambda m,f:edgecam(m,f)[1],fov=60,os=1.2,bg='a4_edge',g=.6,x0=1500,skip=('front',),state=st(ap=lambda f:.75+.2*math.sin(f*.3),ae=lambda f:.8),under=un_edge,fx=fx_edge)
+    s=m[0].joint(f,'RightArm');X,Y,un=at_(pr,s+[-.4,.6,0]);fxm.smoke(p,X,Y,un,f+40,6,1.2,3.2,.30);pass
+    fxm.embers(p,X,Y,un,f+40,6,16,1.6)
+def edgecam(m,f): return (lambda u:(np.array([-12.2+3.4*u,12.6+1.6*u,11.2-.6*u]),np.array([4.4-1.2*u,13.6+.9*u,-3.])))(sm(lin(f,2,36)))
+SH['4_edge']=Shot(n=30,t0=4,mk=stand,only='A',eye=lambda m,f:edgecam(m,f)[0],look=lambda m,f:edgecam(m,f)[1],fov=60,os=1.2,bg='a4_edge',g=.6,x0=1500,skip=('front',),state=st(ap=lambda f:.75+.2*math.sin(f*.3),ae=lambda f:.8),under=un_edge,fx=fx_edge)
 # ---------------------------------------------------------------- (h) and he looks at us
 def eyes_(f): return float(np.interp(f,[0,9,10,12,13,15,17,20,24],[.45,.45,.2,.25,.9,1.5,1.5,1.05,1.]))
 def un_last(p,f,pr,m): x,y,un=at_(pr,m[0].joint(6,'LeftArm')+[-3,1,-4]);fxm.steam(p,x,y,un,f+3,8,-75,1.0);X,Y,un=at_(pr,m[0].joint(f,'Spine1')+[-3.,1.,-3.]);fxm.smoke(p,X,Y,un,f+70,3,.9,2.6,.55)
@@ -355,5 +355,5 @@ def post_last(img,f,pr,m):
         if k>0 and n in pr.spot.get('A',{}): x,y,un=at_(pr,pr.spot['A'][n]);img=fxm.glowcore(img,x,y,un*(.5+.55*k),.75*k)
     return img
 def fx_last(p,f,pr,m):
-    X,Y,un=at_(pr,m[0].joint(f,'Neck')+[-1.2,-.4,1.6]);fxm.steam(p,-60,1010,un*1.1,f+4,7,-28,.75);fxm.embers(p,960,1150,un*.5,f+40,4,20,9)
+    X,Y,un=at_(pr,m[0].joint(f,'Neck')+[-1.2,-.4,1.6]);fxm.steam(p,2010,1090,un*1.,f-2,7,-118,.42);fxm.embers(p,960,1150,un*.5,f+40,4,20,9)
 SH['4_last']=Shot(n=32,t0=0,mk=turnround,only='A',eye=lambda m,f:m[0].joint(15,'Head')+np.array([9.5-.02*f,-1.,15.5-.03*f]),look=lambda m,f:m[0].joint(15,'Head')*.7+m[0].joint(f,'Head')*.3+np.array([-.2,.55,0]),fov=21,roll=5,os=1.25,bg='g_low',g=1.,x0=3300,skip=('front',),shadow=0,state=st(ap=lambda f:.8,ae=eyes_),under=un_last,fx=fx_last,post=post_last)
