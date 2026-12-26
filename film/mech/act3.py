@@ -127,7 +127,13 @@ def swish(p,f,pr,m,s='Left',back=2.4,u0=.12,col=(255,255,255),lo=1.6):
     """the sheet of air the edge has just gone through: follows the real path of the blade"""
     v=np.linalg.norm(blade(m[1],f,s)[1]-blade(m[1],f-1,s)[1])
     if v<lo: return
-    T=np.linspace(f-back,f,13);B=[blade(m[1],t,s) for t in T];o=[pr(b[1])[:2] for b in B];k=[(i/12)**.8 for i in range(13)];i_=[pr(b[1]+(b[0]-b[1])*(1-u0)*q)[:2] for b,q in zip(B,k)];i2=[pr(b[1]+(b[0]-b[1])*(1-u0)*q*.42)[:2] for b,q in zip(B,k)]
+    T=np.linspace(f-back,f,13);B=[blade(m[1],t,s) for t in T];W=[B[0]]
+    for b in B[1:]:
+        if np.linalg.norm(b[1]-W[-1][1])>.6: W.append(b)
+    if len(W)<3: return
+    from scipy.interpolate import PchipInterpolator as PI
+    W=W[-6:];q_=np.array([np.r_[b[0],b[1]-b[0]] for b in W]);r_=np.linalg.norm(q_[:,3:],axis=1).mean();Q=PI(np.arange(len(W)),q_,axis=0)(np.linspace(0,len(W)-1,37));B=[(c[:3],c[:3]+c[3:]/(np.linalg.norm(c[3:])+1e-9)*r_) for c in Q]
+    o=[pr(b[1])[:2] for b in B];k=[(i/36)**.8 for i in range(37)];i_=[pr(b[1]+(b[0]-b[1])*(1-u0)*q)[:2] for b,q in zip(B,k)];i2=[pr(b[1]+(b[0]-b[1])*(1-u0)*q*.42)[:2] for b,q in zip(B,k)]
     p.poly(o+i_[::-1],(178,214,238),.50);p.poly(o+i2[::-1],col,.93)
 def hitfx(p,f,pr,ang=None,size=1.,seed=5):
     for i,(t,P,k) in enumerate(film.HITS):
@@ -239,8 +245,8 @@ def fx_cut(p,f,pr,m):
     standin(p,f,pr,m);swish(p,f,pr,m,'Left',2.2)
     t,P,k=film.HITS[3];x,y=pr(P)[:2];u=UN(pr,P)
     if f>=t:
-        a=f-t;fxm.clash(p,x,y,u,a*2.4,41,115,size=.55);fxm.sparks(p,x,y,u*1.7,a*1.6,9,-60,70,50);fxm.plates(p,x,y,u*.55,a*1.2,12,-75,fxm.LAVA,10);Q,R=plate_path(m,f);slab(p,pr,Q,R,.62,hot=1-lin(a,2,7))
-SH['3_cut']=Shot(n=24,t0=26,mk=press,slow=[(0,0),(4,4),(5,4.12),(8,4.7),(18,7.2),(24,11.)],os=1.5,rise=.2,hits=(29,30,31),**by(lambda m:m[0].joint(T4,'RightArm'),[-4.6,-4.2,12.2],[1.0,.8,0],lambda m,f:v3(.45*(hp(m,0,f)-hp(m,0,T4)),-.12*max(0,f-T4),0)),fov=48,roll=lambda f:9-.9*(f-26),bg='g_coast',g=.8,x0=2600,
+        a=f-t;fxm.clash(p,x,y,u,a*2.4+(1.2 if a>.1 else 0),41,115,size=.5);fxm.sparks(p,x,y,u*1.7,a*1.6,9,-60,70,50);fxm.plates(p,x,y,u*.55,a*1.2,12,-75,fxm.LAVA,10);Q,R=plate_path(m,f);slab(p,pr,Q,R,.62,hot=1-lin(a,2,7))
+SH['3_cut']=Shot(n=24,t0=26,mk=press,slow=[(0,0),(4,4),(5,4.12),(8,4.7),(18,7.2),(24,11.)],os=1.5,rise=.2,hits=(29,30,31),**by(lambda m:m[0].joint(T4,'RightArm'),[-4.6,-4.2,12.2],[1.0,-2.0,0],lambda m,f:v3(.45*(hp(m,0,f)-hp(m,0,T4)),-.12*max(0,f-T4),0)),fov=48,roll=lambda f:9-.9*(f-26),bg='g_coast',g=.8,x0=2600,
     state=st_combo,fx=fx_cut,cam2=lambda f:(*shake(f,4,.022,7),1.+.05*sm(lin(f,4,24))))
 def fx_boot(p,f,pr,m):
     standin(p,f,pr,m);hitfx(p,f,pr,190,.8,60);feet(p,f,pr,m,0,((13,'Right',1.3),(14,'Left',1.)),.62,5,-.6)
