@@ -21,10 +21,13 @@ class Stage:
         o=s.ob[name];o.hide_render=False;me=o.data;me.vertices.foreach_set('co',np.asarray(V,'f').ravel());me.attributes['snrm'].data.foreach_set('vector',np.asarray(nrm,'f').ravel());me.update()
     def hide(s,name):
         if name in s.ob: s.ob[name].hide_render=True
-    def shoot(s,eye,look,fov,roll=0,sun=(-.5,.75,.55)):
+    def aim(s,eye,look,fov,roll=0):
         """camera at eye facing look; fov is vertical, degrees. y is up."""
         eye,look=np.array(eye,float),np.array(look,float);z=eye-look;z/=np.linalg.norm(z);x=np.cross([0,1,0],z);x/=np.linalg.norm(x);y=np.cross(z,x);r=np.radians(roll);x,y=x*np.cos(r)+y*np.sin(r),y*np.cos(r)-x*np.sin(r)
-        s.view=np.array([x,y,z]);s.eye=eye;s.foc=s.h/2/np.tan(np.radians(fov)/2);M=np.eye(4);M[:3,:3]=s.view.T;M[:3,3]=eye;s.cam.matrix_world=Matrix(M.tolist());s.cam.data.angle_y=np.radians(fov)
+        s.view=np.array([x,y,z]);s.eye=eye;s.foc=s.h/2/np.tan(np.radians(fov)/2)
+    def shoot(s,eye,look,fov,roll=0,sun=(-.5,.75,.55)):
+        s.aim(eye,look,fov,roll)
+        M=np.eye(4);M[:3,:3]=s.view.T;M[:3,3]=s.eye;s.cam.matrix_world=Matrix(M.tolist());s.cam.data.angle_y=np.radians(fov)
         d=np.array(sun,float);d/=np.linalg.norm(d);a=np.cross([0,1,0],d);a/=np.linalg.norm(a);b=np.cross(d,a);M=np.eye(4);M[:3,:3]=np.array([a,b,d]).T;s.sun.matrix_world=Matrix(M.tolist())
         s.sc.render.filepath=s.tmp+'/o.exr';bpy.ops.render.render(write_still=True);out={}
         with OpenEXR.File(s.tmp+'/o.exr') as f:
