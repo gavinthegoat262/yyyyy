@@ -245,7 +245,7 @@ def fx_cut(p,f,pr,m):
     standin(p,f,pr,m);swish(p,f,pr,m,'Left',2.2)
     t,P,k=film.HITS[3];x,y=pr(P)[:2];u=UN(pr,P)
     if f>=t:
-        a=f-t;fxm.clash(p,x,y,u,a*2.4+(1.2 if a>.1 else 0),41,115,size=.5);fxm.sparks(p,x,y,u*1.7,a*1.6,9,-60,70,50);fxm.plates(p,x,y,u*.55,a*1.2,12,-75,fxm.LAVA,10);Q,R=plate_path(m,f);slab(p,pr,Q,R,.62,hot=1-lin(a,2,7))
+        a=f-t;fxm.clash(p,x,y,u,a*3.+(1. if a>.15 else 0),41,115,size=.36);fxm.sparks(p,x,y,u*1.7,a*1.6,9,-60,70,50);fxm.plates(p,x,y,u*.55,a*1.2,12,-75,fxm.LAVA,10);Q,R=plate_path(m,f);slab(p,pr,Q,R,.62,hot=1-lin(a,2,7))
 SH['3_cut']=Shot(n=24,t0=26,mk=press,slow=[(0,0),(4,4),(5,4.12),(8,4.7),(18,7.2),(24,11.)],os=1.5,rise=.2,hits=(29,30,31),**by(lambda m:m[0].joint(T4,'RightArm'),[-4.6,-4.2,12.2],[1.0,-2.0,0],lambda m,f:v3(.45*(hp(m,0,f)-hp(m,0,T4)),-.12*max(0,f-T4),0)),fov=48,roll=lambda f:9-.9*(f-26),bg='g_coast',g=.8,x0=2600,
     state=st_combo,fx=fx_cut,cam2=lambda f:(*shake(f,4,.022,7),1.+.05*sm(lin(f,4,24))))
 def fx_boot(p,f,pr,m):
