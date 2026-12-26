@@ -310,6 +310,6 @@ def sketch(ms,f,pr,W=480,H=270,label=''):
         hd=G[ix('Head')];M=Q[ix('Head')];c=pr(hd+M@[0,.75,.1]*m.scale);n=pr(hd+M@[0,.75,1.7]*m.scale);L.append((c[3],c,n,-1.05,(70,60,60) if m.face>0 else (240,240,240)))
     for z,p,q,w,c in sorted(L,key=lambda t:-t[0]):
         P,Q_=tuple((p[:2]*2).astype(int)),tuple((q[:2]*2).astype(int));t=max(2,int(abs(w)*p[2]*2*1.15))
-        if w<0: cv2.circle(im,P,int(t*1.05)+2,(20,20,20),-1);cv2.circle(im,P,int(t*1.05),c,-1);cv2.line(im,P,Q_,(120,170,230),max(2,t//3))
+        if w<0: cv2.circle(im,P,int(t*1.05)+2,(20,20,20),-1);cv2.circle(im,P,int(t*1.05),c,-1);cv2.line(im,P,Q_,(120,170,230),min(240,max(2,t//3)))
         else: t=min(t,240);cv2.line(im,P,Q_,(20,20,20),t+4);cv2.line(im,P,Q_,c,t)
     im=cv2.resize(im,(W,H),interpolation=cv2.INTER_AREA);cv2.putText(im,label,(5,16),0,.5,(0,0,200),1,cv2.LINE_AA);return im
