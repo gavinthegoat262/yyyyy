@@ -1,0 +1,373 @@
+{
+ "updated": "2026-12-27T21:30:00Z",
+ "nation": {
+  "name": "Qing Dynasty",
+  "leader": "GodEmperorEyzzi",
+  "capital": "Sichuan Oblast",
+  "residents": "65",
+  "flag": "",
+  "min_fighters": "2"
+ },
+ "sessions": [
+  {
+   "from": "2026-12-25",
+   "to": "2026-12-27",
+   "note": "Christmas"
+  }
+ ],
+ "towns": [
+  {
+   "name": "Sichuan Oblast",
+   "mayor": "GodEmperorEyzzi",
+   "occupied": ""
+  },
+  {
+   "name": "Aceh",
+   "mayor": "modacosta",
+   "occupied": ""
+  },
+  {
+   "name": "Kilinochchi",
+   "mayor": "WRJplayz",
+   "occupied": ""
+  },
+  {
+   "name": "Wilhelmina",
+   "mayor": "limao_mao",
+   "occupied": ""
+  },
+  {
+   "name": "CheapXP JUNTA",
+   "mayor": "FishFishFishF1sh",
+   "occupied": "yes"
+  },
+  {
+   "name": "Everest",
+   "mayor": "revivle",
+   "occupied": ""
+  },
+  {
+   "name": "Hanoi",
+   "mayor": "9vyk",
+   "occupied": ""
+  },
+  {
+   "name": "Kaliningrad",
+   "mayor": "Rentner09090909",
+   "occupied": ""
+  },
+  {
+   "name": "Neijiang",
+   "mayor": "DonaldTrump47",
+   "occupied": ""
+  },
+  {
+   "name": "Norte",
+   "mayor": "mollA008",
+   "occupied": ""
+  },
+  {
+   "name": "North Sumatra",
+   "mayor": "Moaiscoool",
+   "occupied": ""
+  }
+ ],
+ "members": [
+  {
+   "username": "KqDamowam",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Deltab2minus4ac",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "BalleroPhon",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "kvg0n",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Ca1_sh",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "MossadMember",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "NEBula__34",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Commendo",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "MevilTheJester",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "samurin_YouTube",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "EZ_OOF",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "etps_",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Tmcry",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "_coody",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "tatetyann",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "KENNSUKE1",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "DubaisLastHope",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "woofleaf",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "CubanSwagger",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "CLUTCHBhai",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Sugar_U",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "doggoLOLL",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "cruuy",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "bcafe",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Yim1_",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "lucioathigh",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "7Alexis",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "feelrare",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "GodEmperorEyzzi",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Gloogles121",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "gizum0o",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Telemovel",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "FestiveFanta",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Eustacion",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "derGongus",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "LaBatataPVP",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Gabrielhulk10",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "YukiHasNoSkill",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "yAstros",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "qyvl",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "NotLoaded_",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "_NaHa_",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "NeverGoesMyWay",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "modacosta",
+   "town": "Aceh"
+  },
+  {
+   "username": "WRJplayz",
+   "town": "Kilinochchi"
+  },
+  {
+   "username": "limao_mao",
+   "town": "Wilhelmina"
+  },
+  {
+   "username": "FishFishFishF1sh",
+   "town": "CheapXP JUNTA"
+  },
+  {
+   "username": "revivle",
+   "town": "Everest"
+  },
+  {
+   "username": "9vyk",
+   "town": "Hanoi"
+  },
+  {
+   "username": "Rentner09090909",
+   "town": "Kaliningrad"
+  },
+  {
+   "username": "DonaldTrump47",
+   "town": "Neijiang"
+  },
+  {
+   "username": "mollA008",
+   "town": "Norte"
+  },
+  {
+   "username": "Moaiscoool",
+   "town": "North Sumatra"
+  }
+ ],
+ "sieges": [
+  {
+   "date": "2026-12-25",
+   "town": "PVP",
+   "against": "Zorngur (no nation)",
+   "result": "called off",
+   "balance": "+19,895 Qing",
+   "chest": "3850",
+   "note": "Qing attacking"
+  },
+  {
+   "date": "2026-12-25",
+   "town": "Everest",
+   "against": "Korea",
+   "result": "called off",
+   "balance": "+23,178 Korea",
+   "chest": "210",
+   "note": "Qing defending"
+  },
+  {
+   "date": "2026-12-12",
+   "town": "Kuala Lumpur",
+   "against": "Korea",
+   "result": "lost",
+   "balance": "",
+   "chest": "",
+   "note": ""
+  },
+  {
+   "date": "2026-11-21",
+   "town": "CheapXP JUNTA",
+   "against": "",
+   "result": "won",
+   "balance": "",
+   "chest": "",
+   "note": ""
+  },
+  {
+   "date": "2026-11-07",
+   "town": "Venisium",
+   "against": "China",
+   "result": "lost",
+   "balance": "",
+   "chest": "",
+   "note": ""
+  },
+  {
+   "date": "2026-11-07",
+   "town": "Otsuki",
+   "against": "",
+   "result": "won",
+   "balance": "",
+   "chest": "",
+   "note": ""
+  },
+  {
+   "date": "2026-10-24",
+   "town": "Lijiang",
+   "against": "",
+   "result": "won",
+   "balance": "",
+   "chest": "",
+   "note": ""
+  },
+  {
+   "date": "2026-10-03",
+   "town": "Honshu",
+   "against": "",
+   "result": "won",
+   "balance": "",
+   "chest": "",
+   "note": ""
+  },
+  {
+   "date": "2026-09-26",
+   "town": "Lijiang",
+   "against": "",
+   "result": "lost",
+   "balance": "",
+   "chest": "",
+   "note": ""
+  }
+ ],
+ "screenshots": []
+}
