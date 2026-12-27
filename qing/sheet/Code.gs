@@ -16,7 +16,11 @@ const TABS = {
 function setup() {
   const ss = SpreadsheetApp.getActive();
   const d = JSON.parse(UrlFetchApp.fetch(SITE + 'data.json').getContentText());
-  d.nation = Object.keys(d.nation).map(k => ({ key: k, value: d.nation[k] }));
+  // Only names go in. Blank cells mean "use what the wiki says", so the site keeps up by itself.
+  d.nation = Object.keys(d.nation).map(k => ({ key: k, value: k === 'min_fighters' ? d.nation[k] : '' }));
+  d.members = d.members.map(m => ({ username: m.username }));
+  d.towns = d.towns.map(t => ({ name: t.name }));
+  d.sieges = [];
   Object.keys(TABS).forEach(name => {
     const cols = TABS[name], sh = ss.getSheetByName(name) || ss.insertSheet(name);
     if (sh.getLastRow() > 1) return; // never overwrite someone's edits

@@ -12,17 +12,17 @@ Nation site. Live at https://gavinthegoat262.github.io/qing/
 Share the Sheet only with people who should see ranks and sign-ups.
 
 ## Editing the Sheet
-Once it's connected, the Sheet is what the site shows. Edit a cell and reload the page. Don't rename tabs or the first row.
+Towns, mayors, members and sieges update from the DiplomaticaMC wiki every 3 hours. **Leave a cell blank to use the wiki. Type in it to override the wiki.** Then reload the page. Don't rename tabs or the first row.
 
 - **nation**: name, leader, capital, resident count, flag (an image address, or a file you add here such as `flag.png`), min_fighters.
-- **members**: username, town, rank, times. Rank and times need the passcode to see.
-- **towns**: occupied is `yes` or blank.
+- **members**: username, town, rank, times. Rank and times need the passcode to see. To remove someone, put `hide` as their town.
+- **towns**: name, mayor, occupied (`yes` or `no`). Put `hide` as the mayor to remove one.
 - **sessions**: days that are called off. `from` and `to` like `2026-12-25`, plus a reason.
-- **sieges**: result is `active`, `won`, `lost` or `called off`. Only `active` ones show on the front page.
+- **sieges**: empty unless you want to add or fix one. Date (like `2026-12-19`) and town must match the wiki to change its entry. Result is `active`, `won`, `lost` or `hide`.
 - **posts**: date and text. Shown on the front page after sign-in.
 - **signups** and **log**: filled in by the site. The log records every join and leave, under the name the person typed.
 
 Changed the passcode? Edit the Script Property. Everyone has to sign in again.
 Changed `Code.gs`? **Deploy > Manage deployments > Edit > New version**, or the change won't go live.
 
-Until the Sheet is connected, the site reads `data.json`. Screenshots are listed there: `"screenshots": [{"src": "shot1.png", "caption": "..."}]`.
+Until the Sheet is connected, called-off days are listed in `data.json` under `sessions`. Screenshots are always listed there: `"screenshots": [{"src": "shot1.png", "caption": "..."}]`.

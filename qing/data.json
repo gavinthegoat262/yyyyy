@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-27T21:30:00Z",
+ "updated": "2026-12-27T22:14:11Z",
  "nation": {
   "name": "Qing Dynasty",
   "leader": "GodEmperorEyzzi",
   "capital": "Sichuan Oblast",
   "residents": "65",
-  "flag": "",
+  "flag": "flag.webp",
   "min_fighters": "2"
  },
  "sessions": [
@@ -74,11 +74,19 @@
  ],
  "members": [
   {
-   "username": "KqDamowam",
+   "username": "GodEmperorEyzzi",
    "town": "Sichuan Oblast"
   },
   {
-   "username": "Deltab2minus4ac",
+   "username": "_coody",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "_NaHa_",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "7Alexis",
    "town": "Sichuan Oblast"
   },
   {
@@ -86,11 +94,99 @@
    "town": "Sichuan Oblast"
   },
   {
-   "username": "kvg0n",
+   "username": "bcafe",
    "town": "Sichuan Oblast"
   },
   {
    "username": "Ca1_sh",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "CLUTCHBhai",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Commendo",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "cruuy",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "CubanSwagger",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Deltab2minus4ac",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "derGongus",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "doggoLOLL",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "DubaisLastHope",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "etps_",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Eustacion",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "EZ_OOF",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "feelrare",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "FestiveFanta",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Gabrielhulk10",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "gizum0o",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Gloogles121",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "KENNSUKE1",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "KqDamowam",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "kvg0n",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "LaBatataPVP",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "lucioathigh",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "MevilTheJester",
    "town": "Sichuan Oblast"
   },
   {
@@ -102,135 +198,7 @@
    "town": "Sichuan Oblast"
   },
   {
-   "username": "Commendo",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "MevilTheJester",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "samurin_YouTube",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "EZ_OOF",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "etps_",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "Tmcry",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "_coody",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "tatetyann",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "KENNSUKE1",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "DubaisLastHope",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "woofleaf",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "CubanSwagger",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "CLUTCHBhai",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "Sugar_U",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "doggoLOLL",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "cruuy",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "bcafe",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "Yim1_",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "lucioathigh",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "7Alexis",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "feelrare",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "GodEmperorEyzzi",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "Gloogles121",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "gizum0o",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "Telemovel",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "FestiveFanta",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "Eustacion",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "derGongus",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "LaBatataPVP",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "Gabrielhulk10",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "YukiHasNoSkill",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "yAstros",
-   "town": "Sichuan Oblast"
-  },
-  {
-   "username": "qyvl",
+   "username": "NeverGoesMyWay",
    "town": "Sichuan Oblast"
   },
   {
@@ -238,11 +206,43 @@
    "town": "Sichuan Oblast"
   },
   {
-   "username": "_NaHa_",
+   "username": "qyvl",
    "town": "Sichuan Oblast"
   },
   {
-   "username": "NeverGoesMyWay",
+   "username": "samurin_YouTube",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Sugar_U",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "tatetyann",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Telemovel",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Tmcry",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "woofleaf",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "yAstros",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "Yim1_",
+   "town": "Sichuan Oblast"
+  },
+  {
+   "username": "YukiHasNoSkill",
    "town": "Sichuan Oblast"
   },
   {
@@ -250,11 +250,59 @@
    "town": "Aceh"
   },
   {
+   "username": "abdrzakk",
+   "town": "Aceh"
+  },
+  {
+   "username": "carrat_",
+   "town": "Aceh"
+  },
+  {
+   "username": "Corino_",
+   "town": "Aceh"
+  },
+  {
+   "username": "Purple_Panda0",
+   "town": "Aceh"
+  },
+  {
+   "username": "SourFlowers",
+   "town": "Aceh"
+  },
+  {
+   "username": "wbr__",
+   "town": "Aceh"
+  },
+  {
+   "username": "xLekaa",
+   "town": "Aceh"
+  },
+  {
    "username": "WRJplayz",
    "town": "Kilinochchi"
   },
   {
+   "username": "DutchMapper",
+   "town": "Kilinochchi"
+  },
+  {
+   "username": "supersascha",
+   "town": "Kilinochchi"
+  },
+  {
+   "username": "wallwall5715",
+   "town": "Kilinochchi"
+  },
+  {
    "username": "limao_mao",
+   "town": "Wilhelmina"
+  },
+  {
+   "username": "Ciptoprolol",
+   "town": "Wilhelmina"
+  },
+  {
+   "username": "Foxy_0",
    "town": "Wilhelmina"
   },
   {
@@ -288,26 +336,26 @@
  ],
  "sieges": [
   {
-   "date": "2026-12-25",
-   "town": "PVP",
-   "against": "Zorngur (no nation)",
-   "result": "called off",
-   "balance": "+19,895 Qing",
-   "chest": "3850",
-   "note": "Qing attacking"
-  },
-  {
-   "date": "2026-12-25",
+   "date": "2026-12-19",
    "town": "Everest",
    "against": "Korea",
-   "result": "called off",
-   "balance": "+23,178 Korea",
+   "result": "active",
+   "balance": "23,178 for Korea",
    "chest": "210",
-   "note": "Qing defending"
+   "note": ""
+  },
+  {
+   "date": "2026-12-19",
+   "town": "PVP",
+   "against": "",
+   "result": "active",
+   "balance": "19,895 for Qing Dynasty",
+   "chest": "3850",
+   "note": "Qing Dynasty attacking"
   },
   {
    "date": "2026-12-12",
-   "town": "Kuala Lumpur",
+   "town": "kuala Lumpur",
    "against": "Korea",
    "result": "lost",
    "balance": "",
@@ -321,7 +369,7 @@
    "result": "won",
    "balance": "",
    "chest": "",
-   "note": ""
+   "note": "Qing Dynasty attacking"
   },
   {
    "date": "2026-11-07",
@@ -339,7 +387,7 @@
    "result": "won",
    "balance": "",
    "chest": "",
-   "note": ""
+   "note": "Qing Dynasty attacking"
   },
   {
    "date": "2026-10-24",
@@ -348,7 +396,7 @@
    "result": "won",
    "balance": "",
    "chest": "",
-   "note": ""
+   "note": "Qing Dynasty attacking"
   },
   {
    "date": "2026-10-03",
@@ -357,7 +405,7 @@
    "result": "won",
    "balance": "",
    "chest": "",
-   "note": ""
+   "note": "Qing Dynasty attacking"
   },
   {
    "date": "2026-09-26",
@@ -366,7 +414,7 @@
    "result": "lost",
    "balance": "",
    "chest": "",
-   "note": ""
+   "note": "Qing Dynasty attacking"
   }
  ],
  "screenshots": []

@@ -13,7 +13,7 @@ header{background:var(--yellow);border-bottom:3px double var(--ink)}
 .mast>div:nth-child(2){flex:1;min-width:0}
 .mast p{margin:.1rem 0 0;font-size:.9rem}
 #flag{flex:none;width:3.9rem;height:2.6rem;border:1px solid var(--ink);display:grid;place-items:center;font-size:.8rem}
-#flag img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+#flag img{width:100%;height:100%;object-fit:cover}
 nav{display:flex;flex-wrap:wrap;gap:0 1.1rem;border-top:1px solid var(--ink);padding:.15rem 0}
 nav a{color:var(--ink);text-decoration:none;padding:.45rem 0 .3rem;border-bottom:3px solid transparent}
 nav a:hover{border-color:var(--ink)}

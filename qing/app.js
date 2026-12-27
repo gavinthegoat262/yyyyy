@@ -98,13 +98,13 @@ const pages = {
     }
     const now = data.sieges.filter(active), cur = weekend(friday(Date.now())).find(x => x.off && x.end > Date.now());
     return [
-      cur && h("p.notice", h("b", "No battles this weekend. "), `Called off: ${cur.off.note || "no reason given"}.`),
+      cur && h("p.notice", h("b", "No battles this weekend. "), `Called off: ${cur.off.note || "no reason given"}.${now.length ? " Open sieges are on hold." : ""}`),
       h("div.split",
         h("section", h("h2", live ? "Battle on now" : "Next battle"),
           s ? h("div.ledger",
             row("", h("time", wday(s.start), h("br"), clock(s.start)), cd, h("p", live ? "until it ends. " : "", `${day(s.start)}, ${clock(s.start)} to ${clock(s.end)} your time (${zone()}).`)),
             row("", "Going", whoText(s), joinBtn(s)),
-            row("", "Sieges", now.length ? h("p", `${now.length} on right now: ${now.map(x => x.town).join(", ")}.`) : h("p", "None on right now. New ones start on a Friday or Saturday, so check back."))) : h("p", "No sessions set."),
+            row("", "Sieges", now.length ? h("p", `${now.length} still open: ${now.map(x => x.town).join(", ")}.`) : h("p", "None on right now. New ones start on a Friday or Saturday, so check back."))) : h("p", "No sessions set."),
           h("p", h("a", { href: "#war" }, "See all 15 sessions"))),
         h("section", h("h2", "Active sieges"),
           now.length ? siegeTable(now) : h("p", "None."),
@@ -142,7 +142,7 @@ const pages = {
     const run = () => {
       const f = all.filter(m => m.username.toLowerCase().includes(q.value.trim().toLowerCase()) && (!town.value || m.town === town.value) && (!rank.value || m.rank === rank.value));
       n.textContent = f.length === all.length ? `${all.length} names listed.` + (total > all.length ? ` The wiki counts ${total}, so some are missing.` : "") : f.length ? `${f.length} of ${all.length}.` : "Nobody matches that.";
-      body.replaceChildren(...f.map(m => h("tr", h("td", { style: "overflow-wrap:anywhere" }, m.username), h("td", m.town), priv && h("td", m.rank || "not set"), priv && h("td", m.times || "not set"))));
+      body.replaceChildren(...f.map(m => h("tr", h("td", { style: "overflow-wrap:break-word" }, m.username), h("td", m.town), priv && h("td", m.rank || "not set"), priv && h("td", m.times || "not set"))));
     };
     [q, town, rank].forEach(e => e.addEventListener("input", run)); run();
     return [h("h2", "Roster"), h("div.bar", h("label", "Name", q), h("label", "Town", town), priv && h("label", "Rank", rank)), n,
@@ -158,7 +158,7 @@ const pages = {
   towns() {
     return [h("h2", "Towns"), h("p", `${data.towns.length} towns. Capital: ${data.nation.capital}.`),
       h("div.scroll", h("table", h("thead", h("tr", h("th", "Town"), h("th", "Mayor"), h("th", "Occupied"))),
-        h("tbody", data.towns.map(t => h("tr", h("td", t.name, t.name === data.nation.capital ? " (capital)" : ""), h("td", { style: "overflow-wrap:anywhere" }, t.mayor), h("td", /^(yes|true)$/i.test(t.occupied) ? h("span.need", "Yes") : "No"))))))];
+        h("tbody", data.towns.map(t => h("tr", h("td", t.name, t.name === data.nation.capital ? " (capital)" : ""), h("td", { style: "overflow-wrap:break-word" }, t.mayor), h("td", /^(yes|true)$/i.test(t.occupied) ? h("span.need", "Yes") : "No"))))))];
   },
   tools() {
     const end = h("input", { type: "date" }), ro = h("output"), ch = h("input", { type: "number", min: "0", step: "1", inputmode: "numeric", placeholder: "42" }), co = h("output");
@@ -180,14 +180,21 @@ const pages = {
   },
   new() {
     return [h("h2", "New members"), h("h3", { style: "margin-top:1rem" }, "Your first battle"), h("div.ledger",
-      row("", "Rank", h("p", `Ask ${data.nation.leader} or your mayor for a military rank. Without one you earn no points.`)),
+      row("", "Rank", h("p", `Ask ${data.nation.leader} or your mayor for a military rank. No rank, no points.`)),
       row("", "Pick", h("p", "Open the ", h("a", { href: "#war" }, "schedule"), ". Times are already in your time zone."), h("p", API_URL ? "Tap Join on the ones you can make. Can't come after all? Tap Leave so someone can cover." : "Say in Discord which ones you can make.")),
-      row("", "Show up", h("p", "Sessions are 75 minutes. Get to the siege a few minutes early.")),
+      row("", "Show up", h("p", "Once a session starts, type ", h("span.mono", "/sw spawn <town>"), " to get to our commander. If that fails, spawn at the nearest town and walk."), h("p", "Sessions are 75 minutes. ", h("span.mono", "/sw nextsession"), " tells you when the next one is.")),
+      row("", "Score", h("p", "Stand within 16 blocks of the siege banner for 7 minutes without dying. Then you earn points every 20 seconds: 5 if we're attacking, 3 if we're defending."), h("p", "Kills count too: 120 points for killing a defender, 100 for killing an attacker.")),
+      row("", "Dying", h("p", "You keep your items within 250 blocks of the banner. Gear still takes damage, but it won't break.")),
       row("", "After", h("p", "Points count at the end of Sunday, server time."))),
-      h("h3", "What ranks do"), h("p", "Only players with a military rank earn siege points for the nation. You can still turn up without one, but you won't score."),
+      h("h3", "What ranks do"), h("p", "Don't walk into a siege without a rank. After a 15 second warning you get war sickness: poison, weakness, blindness and slowness."),
+      h("div.ledger",
+        row("", "Guard", h("p", "Fights in sieges by or against their own town. Your mayor gives this one.")),
+        row("", "Private to Colonel", h("p", "Fights in any siege by or against the nation or its alliance. The leader or a general gives these.")),
+        row("", "General", h("p", "Same, and can give nation ranks, start or abandon sieges, and capture towns.")),
+        row("", "Mayor", h("p", "Already ranked for sieges on their own town."))),
       h("h3", { style: "margin-top:1.4rem" }, "Good to know"), h("div.ledger",
         row("", "Start", h("p", "Sieges start on a Friday or Saturday.")),
-        row("", "Besieged", h("p", "A town under siege can't leave or join a nation.")),
+        row("", "Besieged", h("p", "A town under siege can't leave or join a nation, take new residents or claim land.")),
         row("", "Immunity", h("p", "After a siege, the town can't be sieged again for 14 days.")),
         row("", "Revolt", h("p", "A captured town can revolt 10 days after the siege ends."))),
       h("p", "Full rules: ", h("a", { href: "https://diplomaticamc.com/docs/siegewar/" }, "DiplomaticaMC siege guide"))];
@@ -233,8 +240,23 @@ addEventListener("hashchange", () => { message = ""; draw(); scrollTo(0, 0); });
   try { data = await get("data.json"); } catch { $("page").textContent = "Couldn't load. Check your connection and reload."; return; }
   draw();
   if (!API_URL) return;
-  // The Sheet wins over data.json for any tab that has rows.
-  const pub = get(API_URL).then(s => { for (const k of ["towns", "members", "sieges"]) if (s[k] && s[k].length) data[k] = s[k]; if (s.sessions) data.sessions = s.sessions; Object.assign(data.nation, s.nation); if (s.updated) data.updated = s.updated; }).catch(() => { message = "Couldn't reach the sheet, so this may be out of date."; });
+  const pub = get(API_URL).then(s => {
+    // data.json comes from the wiki. Anything filled in on the Sheet wins; blank cells don't.
+    const merge = (k, key, need) => {
+      const m = new Map(data[k].map(x => [key(x), x]));
+      for (const x of s[k] || []) {
+        const filled = Object.fromEntries(Object.entries(x).filter(([, v]) => v !== "")), id = key(x);
+        if (m.has(id) || filled[need]) m.set(id, { ...m.get(id), ...filled });
+        if (/^hide$/i.test(x[need])) m.delete(id);
+      }
+      data[k] = [...m.values()];
+    };
+    merge("members", x => x.username.toLowerCase(), "town");
+    merge("towns", x => x.name.toLowerCase(), "mayor");
+    merge("sieges", x => x.date + x.town.toLowerCase(), "result");
+    data.sessions = s.sessions;
+    for (const k in s.nation) if (s.nation[k]) data.nation[k] = s.nation[k];
+  }).catch(() => { message = "Couldn't reach the sheet, so this may be out of date."; });
   const pr = me.code ? api({ action: "read" }).then(p => priv = p).catch(e => { if (e.badcode) { me = { name: me.name }; save("qing", me); } }) : null;
   await Promise.all([pub, pr]); draw();
 })();
